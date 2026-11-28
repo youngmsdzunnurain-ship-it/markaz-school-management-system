@@ -1317,3 +1317,5 @@ body.finance-workspace-page #tab-fees .fee-support-grid>.panel{
 #financeAuditPanel .finance-audit-details>div{display:flex;gap:5px;align-items:baseline;padding:5px 8px;border:1px solid #e3ebe4;border-radius:7px;background:#f8fbf8}
 #financeAuditPanel .finance-audit-details b{font-size:9px;color:#617366}
 #financeAuditPanel .finance-audit-details span{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+
+body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:left}
