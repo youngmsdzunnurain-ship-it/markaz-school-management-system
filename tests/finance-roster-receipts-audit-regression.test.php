@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+
+function financeLayoutCheck(bool $ok, string $message): void
+{
+    if (!$ok) {
+        fwrite(STDERR, "FAIL: {$message}\n");
+        exit(1);
+    }
+    echo "PASS: {$message}\n";
+}
+
+$root = dirname(__DIR__);
+$page = file_get_contents($root . '/public/finance.html');
+$js = file_get_contents($root . '/public/js/finance.js');
+$css = file_get_contents($root . '/public/css/finance.css');
+$payrollApi = file_get_contents($root . '/api/finance/payroll.php');
+$attendanceJs = file_get_contents($root . '/public/js/teacher-attendance.js');
+$attendanceApi = file_get_contents($root . '/api/attendance/teachers.php');
+
+financeLayoutCheck(str_contains($page, 'class="receipt-history-table"') && str_contains($page, 'id="paymentHistory"'), 'recent payments and receipts use a semantic column table');
+financeLayoutCheck(str_contains($page, '<th>Admission number</th>') && str_contains($page, '<th>Actions</th>'), 'receipt listing separates student identity and actions into readable columns');
+financeLayoutCheck(str_contains($js, 'receipt-history-table') && str_contains($js, 'data-decision="reject"'), 'payment rows render into the receipt table and retain verification actions');
+financeLayoutCheck(str_contains($js, 'finance-action-reject') && str_contains($js, 'finance-action-cancel'), 'reject and cancel actions have explicit styling hooks');
+financeLayoutCheck(str_contains($css, '.receipt-history-wrap') && str_contains($css, '.receipt-history-table'), 'receipt columns stay aligned inside a horizontally scrollable table');
+financeLayoutCheck(str_contains($css, '#financeAuditPanel .finance-audit-table tbody tr:nth-child(odd)'), 'Finance audit trail uses alternating light-green rows');
+financeLayoutCheck(str_contains($css, '#financeAuditPanel .finance-audit-table tbody tr:nth-child(even)'), 'Finance audit trail alternates back to white rows');
+financeLayoutCheck(str_contains($css, '.finance-audit-details') && str_contains($css, 'padding: 13px 14px'), 'audit details receive readable spacing and structured presentation');
+financeLayoutCheck(str_contains($js, 'formatFinanceAuditDetails') && str_contains($js, 'finance-audit-details'), 'audit JSON details are presented as readable key/value entries');
+financeLayoutCheck(str_contains($attendanceApi, 'FROM finance_staff') && str_contains($attendanceApi, 'INNER JOIN staff_salary_profiles'), 'attendance roster is based on Finance staff with an effective salary profile');
+financeLayoutCheck(str_contains($attendanceJs, 'Academic teacher login accounts are separate') && str_contains($attendanceJs, 'Finance staff register'), 'empty attendance roster explains the separate Finance staff setup');
+financeLayoutCheck(str_contains($payrollApi, 'No active Finance staff have an effective salary profile'), 'payroll calculation refuses to create an empty payroll period');
+financeLayoutCheck(str_contains($payrollApi, 'COUNT(DISTINCT s.id)'), 'payroll checks eligible staff before opening a calculation transaction');
+
+echo "MARKAZ Finance roster, receipts and audit presentation regression checks passed.\n";
