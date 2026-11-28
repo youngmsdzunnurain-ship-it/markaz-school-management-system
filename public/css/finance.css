@@ -1238,3 +1238,36 @@ body.finance-workspace-page #tab-fees .fee-support-grid>.panel{
   #financeAuditPanel .finance-audit-wrap{border-radius:10px}
   #financeAuditPanel .finance-audit-table{min-width:960px}
 }
+
+/* Compact payroll layout overrides. */
+#tab-payroll{gap:10px}
+#tab-payroll>.info-note{padding:10px 12px;margin:0 0 8px;gap:9px;font-size:11px;line-height:1.45}
+#tab-payroll .payroll-staff-create-layout{margin:7px 0 10px}
+#tab-payroll .finance-staff-create>summary{min-height:36px;padding:8px 12px;font-size:11px}
+#tab-payroll .payroll-period-panel,#tab-payroll .payroll-attendance-panel,#tab-payroll .payroll-history-panel{padding:13px;margin:0 0 10px}
+#tab-payroll .panel-heading{margin-bottom:7px}
+#tab-payroll .panel-heading h2{font-size:16px}
+#tab-payroll .panel-heading .muted{font-size:11px;line-height:1.4}
+#tab-payroll .payroll-controls{max-width:760px;gap:8px;margin:0 0 7px}
+#tab-payroll .payroll-controls input,#tab-payroll .payroll-controls select{height:35px;min-height:35px;padding:6px 9px;font-size:11px}
+#tab-payroll .button-row{margin:7px 0;gap:7px}
+#tab-payroll .button-row .btn{min-height:32px;padding:6px 10px;font-size:10px}
+#tab-payroll .table-wrap{margin-top:6px;max-width:100%;border-radius:9px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#tab-payroll .table-wrap th,#tab-payroll .table-wrap td{padding:7px 8px;font-size:10px;line-height:1.35}
+#tab-payroll .table-wrap th{white-space:normal}
+#tab-payroll .table-wrap table{min-width:850px}
+#tab-payroll .payroll-history-panel .table-wrap table{min-width:1000px}
+#tab-payroll .payroll-attendance-panel .table-wrap table{min-width:730px}
+#tab-payroll .finance-staff-create[open] .form-panel{gap:9px;padding:12px}
+#tab-payroll .finance-staff-create[open] .form-panel label{font-size:11px}
+#tab-payroll .finance-staff-create[open] .form-panel input,#tab-payroll .finance-staff-create[open] .form-panel select{min-height:35px;padding:6px 9px;font-size:11px}
+@media(max-width:850px){#tab-payroll .payroll-controls{grid-template-columns:repeat(3,minmax(0,1fr))}#tab-payroll .payroll-controls>label:last-child{grid-column:auto}}
+@media(max-width:600px){
+ #tab-payroll .payroll-period-panel,#tab-payroll .payroll-attendance-panel,#tab-payroll .payroll-history-panel{padding:10px}
+ #tab-payroll .payroll-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #tab-payroll .payroll-controls>label:last-child{grid-column:1/-1}
+ #tab-payroll .table-wrap table{min-width:820px}
+ #tab-payroll .payroll-history-panel .table-wrap table{min-width:1000px}
+ #tab-payroll .payroll-attendance-panel .table-wrap table{min-width:730px}
+ #tab-payroll .finance-staff-create[open] .form-panel{grid-template-columns:minmax(0,1fr)}
+}
