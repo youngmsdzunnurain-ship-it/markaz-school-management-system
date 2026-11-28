@@ -31,3 +31,71 @@
  .teacher-attendance-table{min-width:690px}
  .teacher-attendance-table th,.teacher-attendance-table td{padding:7px 8px}
 }
+/* Complete visual treatment for the Finance-backed teacher register. */
+.attendance-page{background:linear-gradient(180deg,#eef4ef 0%,#f7f9f6 280px,#f3f6f2 100%);color:#173125}
+.attendance-shell{max-width:1440px;padding-top:18px}
+.attendance-header{min-height:118px;padding:20px 24px;border:1px solid rgba(200,164,58,.24);border-radius:18px;background:linear-gradient(118deg,#0d2b1c 0%,#145b36 58%,#1c7043 100%);box-shadow:0 14px 30px rgba(13,43,28,.14)}
+.attendance-brand{flex:1 1 100%;padding:0}
+.attendance-brand h1{font-size:clamp(22px,2.7vw,30px);letter-spacing:-.5px}
+.attendance-brand p{font-size:12px}
+.attendance-intro{margin:12px 0;padding:16px 18px;border:1px solid #dce8df;border-radius:15px;background:linear-gradient(110deg,#fff 0%,#f7fbf7 100%);box-shadow:0 6px 18px rgba(20,55,38,.045)}
+.attendance-intro h2{font-size:18px}
+.attendance-intro p{font-size:11px;line-height:1.5}
+.attendance-date-chip{padding:9px 12px;border-radius:11px}
+.attendance-date-chip>i{width:34px;height:34px;font-size:14px}
+.attendance-filter-panel,.attendance-register-panel{border-color:#dce7df;border-radius:15px;box-shadow:0 7px 20px rgba(20,55,38,.055)}
+.attendance-filter-panel{padding:15px 17px}
+.attendance-filter-panel .section-heading h2,.register-panel-header h2{font-size:16px}
+.attendance-filter-panel .secure-note{padding:6px 9px;border-radius:20px;background:#edf6ef;color:#27623e;font-size:10px}
+.teacher-attendance-tools{margin:10px 0 0;padding:0;gap:8px}
+.teacher-attendance-tools label{color:#52665a;font-size:10px;font-weight:750}
+.teacher-attendance-tools input{min-width:185px;min-height:36px;border:1px solid #d6e2d9;border-radius:8px;background:#fbfdfb;color:#173125}
+.teacher-attendance-tools input:focus,.teacher-attendance-table input:focus,.teacher-attendance-table select:focus{outline:0;border-color:#267447;box-shadow:0 0 0 3px rgba(38,116,71,.12)}
+.teacher-attendance-tools .button{min-height:36px;border-radius:8px;font-size:10px}
+.teacher-attendance-tools .button-light{border-color:#d5e2d8;background:#f3f8f4;color:#28563b}
+.teacher-attendance-message{margin:9px 0 0;padding:8px 10px;border:1px solid #dce9df;border-left:3px solid #267447;border-radius:8px;background:#f2f8f3;color:#45634f;font-size:10px}
+.teacher-attendance-message.error{border-color:#f0d2ce;border-left-color:#b84439;background:#fff4f2;color:#9e3a32}
+.attendance-register-panel{overflow:hidden}
+.register-panel-header{padding:14px 17px 11px;border-bottom:1px solid #e8eee9}
+.register-panel-header p{font-size:10px;line-height:1.45}
+.attendance-table-wrap{border-top:0}
+.teacher-attendance-table{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;color:#233a2d}
+.teacher-attendance-table th{padding:10px 9px;border-bottom:1px solid #dbe7de;background:#eaf3ec;color:#315a40;font-size:9px;font-weight:850;letter-spacing:.045em;text-align:left;text-transform:uppercase;white-space:normal}
+.teacher-attendance-table td{padding:9px 9px;border-bottom:1px solid #edf1ed;color:#31463a;font-size:10px;line-height:1.35;vertical-align:middle}
+.teacher-attendance-table tbody tr:nth-child(even):not(.teacher-attendance-group){background:#f8fbf8}
+.teacher-attendance-table tbody tr:hover:not(.teacher-attendance-group){background:#eef7f0}
+.teacher-attendance-table th:first-child,.teacher-attendance-table td:first-child{width:42px;text-align:center;color:#819087}
+.teacher-attendance-table th:nth-child(2){width:21%}
+.teacher-attendance-table th:nth-child(3),.teacher-attendance-table th:nth-child(4){width:11%}
+.teacher-attendance-table th:nth-child(5){width:17%}
+.teacher-attendance-table th:nth-child(6){width:23%}
+.teacher-attendance-table th:nth-child(7){width:9%}
+.teacher-attendance-table .teacher-attendance-group th{padding:9px 12px;background:#174b30;color:#f8f4df;font-size:10px;letter-spacing:.02em;text-transform:none}
+.teacher-attendance-table .staff-name{display:block;color:#193d29;font-size:11px;font-weight:850}
+.teacher-attendance-table .staff-meta{display:block;margin-top:3px;color:#7a887f;font-size:9px;line-height:1.35}
+.teacher-attendance-table input,.teacher-attendance-table select{width:100%;min-width:0;min-height:33px;padding:6px 7px;border:1px solid #dbe5dd;border-radius:7px;background:#fff;color:#233a2d;font:inherit;font-size:10px}
+.teacher-attendance-table input[type=time]{font-variant-numeric:tabular-nums}
+.teacher-attendance-table input[data-notes]{min-width:110px}
+.teacher-attendance-table [data-late]{font-weight:800;color:#6d5a1a;white-space:nowrap}
+.teacher-attendance-table .register-empty{padding:22px 16px;background:#f7faf7;color:#68776d;font-size:11px;line-height:1.6;text-align:center}
+.markaz-global-footer{margin-top:15px;padding:12px 4px;color:#75847a;font-size:10px}
+.markaz-global-footer .footer-brand{color:#1c6540;font-weight:900;letter-spacing:.12em}
+@media(max-width:700px){
+ .attendance-shell{padding:10px 9px 18px}
+ .attendance-header{min-height:0;padding:14px;border-radius:13px}
+ .attendance-brand h1{font-size:20px}
+ .attendance-brand p{font-size:10px}
+ .attendance-intro{display:grid;gap:10px;margin:9px 0;padding:12px}
+ .attendance-intro h2{font-size:16px}
+ .attendance-date-chip{justify-self:start}
+ .attendance-filter-panel{padding:11px}
+ .attendance-filter-panel .section-heading{align-items:flex-start;flex-direction:column;gap:6px}
+ .teacher-attendance-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .teacher-attendance-tools label{grid-column:1/-1}
+ .teacher-attendance-tools input{width:100%;min-width:0}
+ .teacher-attendance-tools .button{width:100%;padding:7px 8px}
+ .register-panel-header{padding:11px}
+ .teacher-attendance-table{min-width:860px}
+ .teacher-attendance-table th,.teacher-attendance-table td{padding:7px 7px}
+}
+@media(prefers-reduced-motion:reduce){.attendance-page *{scroll-behavior:auto;transition:none!important}}
