@@ -352,6 +352,43 @@ try {
         financeJson(['success'=>true,'message'=>'Finance staff member deactivated. Historical attendance and payroll records were retained.']);
     }
 
+    if ($action === 'delete_staff') {
+        $id = (int)($input['finance_staff_id'] ?? 0);
+        if ($id < 1) financeJson(['success'=>false,'message'=>'Choose a valid Finance staff member.'],422);
+        $pdo->beginTransaction();
+        try {
+            $personQuery = $pdo->prepare('SELECT id,full_name FROM finance_staff WHERE id=? FOR UPDATE');
+            $personQuery->execute([$id]);
+            $person = $personQuery->fetch(PDO::FETCH_ASSOC);
+            if (!$person) {
+                $pdo->rollBack();
+                financeJson(['success'=>false,'message'=>'Finance staff member not found.'],404);
+            }
+            $historyQuery = $pdo->prepare(
+                'SELECT
+                    (SELECT COUNT(*) FROM staff_attendance WHERE finance_staff_id=?) AS attendance_count,
+                    (SELECT COUNT(*) FROM finance_payroll_items WHERE finance_staff_id=?) AS payroll_count'
+            );
+            $historyQuery->execute([$id,$id]);
+            $history = $historyQuery->fetch(PDO::FETCH_ASSOC) ?: [];
+            if ((int)($history['attendance_count'] ?? 0) > 0 || (int)($history['payroll_count'] ?? 0) > 0) {
+                $pdo->rollBack();
+                financeJson([
+                    'success'=>false,
+                    'message'=>'This staff member has attendance or payroll history and cannot be permanently deleted. Deactivate the record to preserve its history.'
+                ],409);
+            }
+            $pdo->prepare('DELETE FROM staff_salary_profiles WHERE finance_staff_id=?')->execute([$id]);
+            $pdo->prepare('DELETE FROM finance_staff WHERE id=?')->execute([$id]);
+            financeAudit($pdo,'finance_staff_deleted','finance_staff',$id,['name'=>$person['full_name'],'reason'=>'No attendance or payroll history']);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+        financeJson(['success'=>true,'message'=>'Finance staff member and unused salary profiles deleted.']);
+    }
+
     if($action==='create_fee_plan'){
         $name=trim((string)($input['name']??''));
         $feeCode=strtolower(trim((string)($input['fee_code']??'general')));
