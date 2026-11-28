@@ -60,7 +60,7 @@ async function save() {
  } catch(error){show(error.message,true);}
  finally{busy=false;saveButton.disabled=!staff.length;}
 }
-const backLink=$("teacherAttendanceBack");if(backLink&&new URLSearchParams(location.search).get("return")==="payroll")backLink.href="./finance.html#payroll";
+const backLink=$("teacherAttendanceBack");if(backLink&&new URLSearchParams(location.search).get("return")==="payroll"){backLink.href="./finance.html#payroll";backLink.innerHTML='<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Teacher Payroll';}
 dateInput.max=today();dateInput.value=today();
 $("teacherTodayLabel").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date(today()+"T12:00:00"));
 $("loadTeacherAttendance").addEventListener("click",load);
