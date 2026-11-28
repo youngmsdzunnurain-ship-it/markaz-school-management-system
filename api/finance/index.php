@@ -354,7 +354,7 @@ try {
             ||($notes!==null&&mb_strlen($notes)>500)){
             financeJson(['success'=>false,'message'=>'Enter valid teacher contact, bank and employment details.'],422);
         }
-        $check=$pdo->prepare('SELECT id FROM finance_staff WHERE id=? FOR UPDATE');
+        $check=$pdo->prepare('SELECT id FROM finance_staff WHERE id=?');
         $check->execute([$id]);
         if(!$check->fetchColumn())financeJson(['success'=>false,'message'=>'Finance staff member not found.'],404);
         $update=$pdo->prepare('UPDATE finance_staff SET full_name=?,phone=?,email=?,job_title=?,teaching_type=?,age=?,bank_account_number=?,bank_account_name=?,bank_name=?,employment_date=?,notes=? WHERE id=?');
