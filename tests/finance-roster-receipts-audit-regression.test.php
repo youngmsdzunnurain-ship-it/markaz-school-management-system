@@ -26,7 +26,7 @@ financeLayoutCheck(str_contains($js, 'finance-action-reject') && str_contains($p
 financeLayoutCheck(str_contains($css, '.receipt-history-wrap') && str_contains($css, '.receipt-history-table'), 'receipt columns stay aligned inside a horizontally scrollable table');
 financeLayoutCheck(str_contains($css, '#financeAuditPanel .finance-audit-table tbody tr:nth-child(odd)'), 'Finance audit trail uses alternating light-green rows');
 financeLayoutCheck(str_contains($css, '#financeAuditPanel .finance-audit-table tbody tr:nth-child(even)'), 'Finance audit trail alternates back to white rows');
-financeLayoutCheck(str_contains($css, '.finance-audit-details') && str_contains($css, 'padding: 13px 14px'), 'audit details receive readable spacing and structured presentation');
+financeLayoutCheck(str_contains($css, '.finance-audit-details') && str_contains($css, 'padding:13px 14px'), 'audit details receive readable spacing and structured presentation');
 financeLayoutCheck(str_contains($js, 'formatFinanceAuditDetails') && str_contains($js, 'finance-audit-details'), 'audit JSON details are presented as readable key/value entries');
 financeLayoutCheck(str_contains($attendanceApi, 'FROM finance_staff') && str_contains($attendanceApi, 'INNER JOIN staff_salary_profiles'), 'attendance roster is based on Finance staff with an effective salary profile');
 financeLayoutCheck(str_contains($previewSeed, 'INSERT INTO admins') && !str_contains($previewSeed, 'INSERT INTO finance_staff'), 'teacher preview seed creates login accounts only and never silently creates payroll identities');
