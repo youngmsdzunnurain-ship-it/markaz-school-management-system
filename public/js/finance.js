@@ -109,7 +109,7 @@ async function loadReport(){try{const d=await request('reports',null,{from:$('#r
 function financeAuditActionLabel(action){
  const labels={finance_staff_created:'Staff member added',finance_staff_deactivated:'Staff member deactivated',finance_staff_deleted:'Staff member deleted',finance_staff_details_updated:'Staff details updated',teacher_attendance_register_saved:'Teacher attendance saved',payroll_calculated:'Payroll calculated',payroll_approved:'Payroll approved',payroll_salary_paid:'Salary payment recorded',payment_recorded:'Student payment recorded',payment_confirmed:'Student payment confirmed',payment_rejected:'Student payment rejected',expense_submitted:'Expense submitted',expense_approved:'Expense approved',other_income_confirmed:'Other income confirmed'};
  if(labels[action])return labels[action];
- return String(action||'Finance activity').replaceAll('_',' ').replace(/\\b\\w/g,c=>c.toUpperCase());
+ return String(action||'Finance activity').replaceAll('_',' ');
 }
 function formatFinanceAuditDetails(raw){
  let details;try{details=typeof raw==='string'?JSON.parse(raw||'{}'):raw}catch(error){details={}};
