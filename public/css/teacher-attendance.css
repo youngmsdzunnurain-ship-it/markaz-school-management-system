@@ -60,7 +60,7 @@
 .register-panel-header p{font-size:10px;line-height:1.45}
 .attendance-table-wrap{border-top:0}
 .teacher-attendance-table{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;color:#233a2d}
-.teacher-attendance-table th{padding:10px 9px;border-bottom:1px solid #dbe7de;background:#eaf3ec;color:#315a40;font-size:9px;font-weight:850;letter-spacing:.045em;text-align:left;text-transform:uppercase;white-space:normal}
+.teacher-attendance-table thead th{padding:10px 9px;border-bottom:1px solid #dbe7de;background:#eaf3ec;color:#315a40;font-size:9px;font-weight:850;letter-spacing:.045em;text-align:left;text-transform:uppercase;white-space:normal}
 .teacher-attendance-table td{padding:9px 9px;border-bottom:1px solid #edf1ed;color:#31463a;font-size:10px;line-height:1.35;vertical-align:middle}
 .teacher-attendance-table tbody tr:nth-child(even):not(.teacher-attendance-group){background:#f8fbf8}
 .teacher-attendance-table tbody tr:hover:not(.teacher-attendance-group){background:#eef7f0}
