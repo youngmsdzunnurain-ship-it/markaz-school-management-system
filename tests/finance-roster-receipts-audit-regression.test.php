@@ -17,7 +17,7 @@ $css = file_get_contents($root . '/public/css/finance.css');
 $payrollApi = file_get_contents($root . '/api/finance/payroll.php');
 $attendanceJs = file_get_contents($root . '/public/js/teacher-attendance.js');
 $attendanceApi = file_get_contents($root . '/api/attendance/teachers.php');
-$previewSeed = file_get_contents($root . '/scripts/dev/seed-teacher-preview.php');
+$previewCleanup = file_get_contents($root . '/scripts/dev/disable-teacher-preview.php');
 
 financeLayoutCheck(str_contains($page, 'class="receipt-history-table"') && str_contains($page, 'id="paymentHistory"'), 'recent payments and receipts use a semantic column table');
 financeLayoutCheck(str_contains($page, '<th>Admission number</th>') && str_contains($page, '<th>Actions</th>'), 'receipt listing separates student identity and actions into readable columns');
@@ -29,7 +29,7 @@ financeLayoutCheck(str_contains($css, '#financeAuditPanel .finance-audit-table t
 financeLayoutCheck(str_contains($css, '.finance-audit-details') && str_contains($css, 'padding:13px 14px'), 'audit details receive readable spacing and structured presentation');
 financeLayoutCheck(str_contains($js, 'formatFinanceAuditDetails') && str_contains($js, 'finance-audit-details'), 'audit JSON details are presented as readable key/value entries');
 financeLayoutCheck(str_contains($attendanceApi, 'FROM finance_staff') && str_contains($attendanceApi, 'INNER JOIN staff_salary_profiles'), 'attendance roster is based on Finance staff with an effective salary profile');
-financeLayoutCheck(str_contains($previewSeed, 'INSERT INTO admins') && !str_contains($previewSeed, 'INSERT INTO finance_staff'), 'teacher preview seed creates login accounts only and never silently creates payroll identities');
+financeLayoutCheck(str_contains($previewCleanup, 'UPDATE admins SET is_active = 0') && !str_contains($previewCleanup, 'finance_staff'), 'retired teacher preview accounts are disabled without touching Finance payroll identities');
 financeLayoutCheck(str_contains($attendanceJs, 'Academic teacher login accounts are separate') && str_contains($attendanceJs, 'Finance staff register'), 'empty attendance roster explains the separate Finance staff setup');
 financeLayoutCheck(str_contains($payrollApi, 'No active Finance staff have an effective salary profile'), 'payroll calculation refuses to create an empty payroll period');
 financeLayoutCheck(str_contains($payrollApi, 'COUNT(DISTINCT s.id)'), 'payroll checks eligible staff before opening a calculation transaction');
