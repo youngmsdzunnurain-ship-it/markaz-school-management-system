@@ -24,7 +24,8 @@ teacherPolicyCheck(str_contains($migration, 'ADD COLUMN attendance_mode'), 'atte
 teacherPolicyCheck(str_contains($attendanceApi, "['time_based','attendance_only']"), 'attendance API validates the two permitted staff policies');
 teacherPolicyCheck(str_contains($attendanceApi, '$mode === \'time_based\''), 'only time-based staff require arrival-time entry and lateness calculation');
 teacherPolicyCheck(str_contains($attendanceApi, "'attendance_only'"), 'attendance-only staff are recorded without arrival times or lateness deductions');
-teacherPolicyCheck(str_contains($attendanceApi, "['present','absent','approved_leave','excused']"), 'teacher attendance supports present, absent, approved leave and excused statuses');
+teacherPolicyCheck(str_contains($attendanceApi, "['present','absent','excused']"), 'teacher attendance accepts only Present, Absent and Excused');
+teacherPolicyCheck(str_contains($attendanceApi, "CASE WHEN a.status='approved_leave' THEN 'excused'"), 'historical approved-leave records remain visible as Excused');
 teacherPolicyCheck(str_contains($attendanceApi, "lateness_deduction"), 'attendance records persist payroll deductions from the attendance workflow');
 teacherPolicyCheck(str_contains($attendanceApi, '$notes===\'\''), 'excused and approved-leave entries require an auditable reason');
 teacherPolicyCheck(str_contains($payrollApi, "attendance_mode='time_based'") || str_contains($payrollApi, "attendance_mode']"), 'payroll applies lateness deductions only to time-based attendance');
@@ -34,6 +35,9 @@ teacherPolicyCheck(str_contains($financeApi, '$attendanceMode') && str_contains(
 teacherPolicyCheck(str_contains($financeJs, 'Attendance-only staff'), 'Finance explains that attendance-only staff are not timed for payroll');
 teacherPolicyCheck(str_contains($attendancePage, 'Time-based staff') && str_contains($attendancePage, 'attendance-only staff'), 'Teacher Attendance presents the two staff groups separately');
 teacherPolicyCheck(str_contains($attendanceJs, 'attendance_mode') && str_contains($attendanceJs, 'attendance_only'), 'teacher register UI omits arrival-time requirements for attendance-only staff');
-teacherPolicyCheck(str_contains($attendanceJs, 'Excused') && str_contains($attendanceJs, 'Approved leave'), 'teacher register clearly exposes authorised absence statuses');
+teacherPolicyCheck(str_contains($attendanceJs, 'Excused') && str_contains($attendanceJs, 'Absent — ₦300 deduction') && !str_contains($attendanceJs, 'Approved leave'), 'teacher register exposes the three simple statuses and the ₦300 absence rule');
+teacherPolicyCheck(str_contains($attendanceJs, 'placeholder="Optional"') && !str_contains($attendanceJs, 'Add a reason for every'), 'attendance notes are visibly optional and never block saving');
+teacherPolicyCheck(str_contains($attendanceJs, 'expected-arrival-badge'), 'scheduled arrival time uses a dedicated green badge');
+teacherPolicyCheck(str_contains($payrollApi, '$absenceDeductionCents+=30000;'), 'each unexcused absence deducts exactly ₦300 from payroll');
 teacherPolicyCheck(str_contains($installer, '20261125_teacher_attendance_modes.sql'), 'Finance installer applies the teacher attendance policy migration');
 echo "Teacher attendance policy regression checks passed.\n";
