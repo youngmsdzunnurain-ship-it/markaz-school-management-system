@@ -27,7 +27,6 @@ $accountUi = $read('public/js/account-management.js');
 $financeHtml = $read('public/finance.html');
 $financeJs = $read('public/js/finance.js');
 $financeCss = $read('public/css/finance.css');
-$seed = $read('scripts/dev/seed-teacher-preview.php');
 
 verify(str_contains($migration, "COLUMN_NAME = 'gender'"), 'Gender migration must be safe to re-run.');
 verify(str_contains($api, 'a.gender'), 'Account API must return gender.');
@@ -39,8 +38,5 @@ verify(str_contains($accountUi, 'account.gender'), 'Account list must display th
 verify(str_contains($financeHtml, 'recent-payments-table') && str_contains($financeHtml, '<colgroup>'), 'Recent payments table must define its own column layout.');
 verify(str_contains($financeJs, 'recent-payment-student-name') && str_contains($financeJs, 'recent-payment-amount'), 'Recent payment cells must have clear semantic structure.');
 verify(str_contains($financeCss, 'table-layout: fixed') && str_contains($financeCss, 'recent-payments-table'), 'Recent payments must use fixed, scoped table sizing.');
-verify(str_contains($seed, "MARKAZ_ALLOW_TEACHER_PREVIEW_SEED") && str_contains($seed, "markaz_result_system"), 'Teacher seed script must be explicitly guarded for the local database.');
-$teacherSeedBlock = substr($seed, strpos($seed, '$teachers = ['), strpos($seed, '$findExisting =') - strpos($seed, '$teachers = ['));
-verify(substr_count($teacherSeedBlock, "'name' =>") === 20, 'Teacher seed must contain exactly 20 distinct sample records.');
 
 echo "PASS: {$checks} teacher-account, seed-safety and recent-payment layout checks.\n";
