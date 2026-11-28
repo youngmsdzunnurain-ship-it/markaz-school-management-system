@@ -1108,7 +1108,7 @@ document.querySelectorAll(".quick-actions button").forEach((button) => {
             "Attendance": "attendance.html",
             "MARKAZ Online Class": "online-class.html",
             "Online Class": "online-class.html",
-            "School Fees": "school-fees.html",
+            "Finance": "finance.html",
             "Settings": "settings.html",
             "Let's Chat": "staff-chat.html"
         };
