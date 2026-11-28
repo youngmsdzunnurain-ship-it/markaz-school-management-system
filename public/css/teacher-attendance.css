@@ -1,0 +1,33 @@
+/* Compact responsive Teacher Attendance styles. */
+.teacher-attendance-tools{display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:12px 14px;margin:10px 0;border-radius:12px}
+.teacher-attendance-tools label{display:grid;gap:5px;font-size:11px}
+.teacher-attendance-tools input{min-width:170px;min-height:36px;padding:7px 9px;border-radius:8px;font-size:12px}
+.teacher-attendance-tools .button{min-height:36px;padding:8px 11px;border-radius:8px;font-size:11px}
+.teacher-attendance-table{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;font-size:12px}
+.teacher-attendance-table th,.teacher-attendance-table td{padding:8px 9px}
+.teacher-attendance-table th{font-size:10px}
+.teacher-attendance-table input,.teacher-attendance-table select{min-height:35px;padding:6px 8px;border-radius:8px;font-size:11px}
+.teacher-attendance-table .staff-name{font-size:12px}
+.teacher-attendance-table .staff-meta{font-size:10px;line-height:1.35}
+.teacher-attendance-message{padding:9px 12px;margin:9px 0;border-radius:9px;font-size:11px;line-height:1.45}
+.attendance-intro{gap:12px;padding:15px 18px}
+.attendance-intro h2{font-size:19px;margin:4px 0}
+.attendance-intro p,.register-panel-header p{font-size:11px;line-height:1.5}
+.attendance-filter-panel,.attendance-register-panel{padding:14px;margin-bottom:12px;border-radius:13px}
+.attendance-filter-panel .section-heading,.register-panel-header{margin-bottom:8px}
+.attendance-filter-panel h2,.register-panel-header h2{font-size:16px}
+.attendance-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:9px}
+@media(max-width:700px){
+ .attendance-shell{padding:10px}
+ .attendance-header{margin-bottom:10px}
+ .attendance-brand{padding:13px 14px}
+ .attendance-brand h1{font-size:19px}
+ .attendance-intro{padding:12px;align-items:flex-start}
+ .attendance-filter-panel,.attendance-register-panel{padding:11px;margin-bottom:9px}
+ .teacher-attendance-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
+ .teacher-attendance-tools label{grid-column:1/-1}
+ .teacher-attendance-tools input{width:100%;min-width:0}
+ .teacher-attendance-tools .button{width:100%;justify-content:center}
+ .teacher-attendance-table{min-width:690px}
+ .teacher-attendance-table th,.teacher-attendance-table td{padding:7px 8px}
+}
