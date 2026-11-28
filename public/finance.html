@@ -84,7 +84,7 @@
       <h2><span id="welcomeGreeting">Good morning</span>, <span id="adminName">Administrator</span></h2>
       <p id="dashboardWelcomeDescription">Your school finance workspace is ready. Review collections, expenses and outstanding fees below.</p>
     </div>
-    <div class="finance-welcome-meta"><time class="today" id="todayLabel" aria-label="Today's date"></time></div>
+
   </div>
   <div class="metric-grid finance-overview-metrics">
     <article class="metric"><div class="metric-topline"><span class="metric-label">Fees collected today</span><span class="metric-icon" aria-hidden="true"><i class="fa-solid fa-wallet"></i></span></div><strong id="feesToday">₦0.00</strong><small>Confirmed student payments</small></article>
@@ -199,7 +199,7 @@
 </section>
 <section class="tab-panel" id="tab-payments">
  <div class="two-col">
-  <form class="panel form-panel" id="paymentForm"><div class="panel-heading"><div><span class="eyebrow">FEE COLLECTION</span><h2>Record student payment</h2></div></div>
+  <form class="panel form-panel payment-record-form" id="paymentForm"><div class="panel-heading"><div><span class="eyebrow">FEE COLLECTION</span><h2>Record student payment</h2></div></div>
    <label>Student search<input id="paymentStudentSearch" list="paymentStudentOptions" autocomplete="off" required placeholder="Admission number or student name"><datalist id="paymentStudentOptions"></datalist><input type="hidden" name="student_id" id="paymentStudentId"></label>
    <label>Amount received (₦)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Payment date and time<input name="paid_at" id="paymentPaidAt" type="datetime-local" required></label>
    <label>Payment method<select name="method" id="paymentMethod"><option value="bank_transfer">Bank transfer / deposit</option><option value="cash">Cash received</option><option value="pos">POS</option><option value="online">Online payment (manual record pending verification)</option><option value="other">Other</option></select></label>
@@ -249,7 +249,7 @@
  </div>
 </section>
 <section class="tab-panel" id="tab-payroll">
- <div class="info-note"><i class="fa-solid fa-clock"></i><div><b>Teacher attendance is managed in the Attendance workspace</b><p>Use the dedicated Teacher Attendance register alongside student attendance. Only Admin and Management accounts with full Attendance access can open it. Approved arrival records are the single source used for payroll deductions.</p><a href="./teacher-attendance.html" class="action-link" data-role-access="teacher_attendance">Open Teacher Attendance <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div>
+ <div class="info-note"><i class="fa-solid fa-clock"></i><div><b>Teacher attendance is managed in the Attendance workspace</b><p>Use the dedicated Teacher Attendance register alongside student attendance. Only Admin and Management accounts with full Attendance access can open it. Approved arrival records are the single source used for payroll deductions.</p><a href="./teacher-attendance.html?return=payroll" class="action-link" data-role-access="teacher_attendance">Open Teacher Attendance <i class="fa-solid fa-arrow-up-right-from-square"></i></a></div></div>
  
  <div class="payroll-staff-create-layout">
   <details class="finance-staff-create"><summary class="btn btn-primary"><i class="fa-solid fa-user-plus"></i> Add Teacher / Staff</summary><form class="panel form-panel" id="financeStaffForm"><div class="panel-heading"><div><span class="eyebrow">INDEPENDENT STAFF REGISTER</span><h2>Add Finance staff member</h2><p class="muted">This does not create or modify an academic login account.</p></div></div>
