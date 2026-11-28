@@ -27,7 +27,7 @@ teacherPolicyCheck(str_contains($attendanceApi, "'attendance_only'"), 'attendanc
 teacherPolicyCheck(str_contains($attendanceApi, "['present','absent','excused']"), 'teacher attendance accepts only Present, Absent and Excused');
 teacherPolicyCheck(str_contains($attendanceApi, "CASE WHEN a.status='approved_leave' THEN 'excused'"), 'historical approved-leave records remain visible as Excused');
 teacherPolicyCheck(str_contains($attendanceApi, "lateness_deduction"), 'attendance records persist payroll deductions from the attendance workflow');
-teacherPolicyCheck(str_contains($attendanceApi, '$notes===\'\''), 'excused and approved-leave entries require an auditable reason');
+teacherPolicyCheck(str_contains($attendanceApi, 'mb_strlen($notes)>500') && !str_contains($attendanceApi, 'approved_leave\\', true), 'attendance notes are optional and only length-limited');
 teacherPolicyCheck(str_contains($payrollApi, "attendance_mode='time_based'") || str_contains($payrollApi, "attendance_mode']"), 'payroll applies lateness deductions only to time-based attendance');
 teacherPolicyCheck(str_contains($payrollApi, "status") && str_contains($payrollApi, "'present'"), 'payroll excludes excused and non-present records from lateness deductions');
 teacherPolicyCheck(str_contains($financePage, 'name="attendance_mode"'), 'Finance salary setup lets authorised users choose the staff attendance policy');
