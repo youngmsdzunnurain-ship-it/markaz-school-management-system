@@ -1,0 +1,48 @@
+name: MARKAZ Finance UX Regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'api/attendance/teachers.php'
+      - 'api/finance/index.php'
+      - 'public/finance.html'
+      - 'public/js/finance.js'
+      - 'public/js/teacher-attendance.js'
+      - 'public/css/finance.css'
+      - 'public/css/teacher-attendance.css'
+      - 'public/teacher-attendance.html'
+      - 'public/dashboard.html'
+      - 'public/js/dashboard.js'
+      - 'tests/finance-roster-receipts-audit-regression.test.php'
+      - 'tests/teacher-attendance-policy-regression.test.php'
+      - 'tests/finance-term-fees-regression.test.php'
+jobs:
+  finance-ux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate PHP and JavaScript syntax
+        run: |
+          set -e
+          php -l api/attendance/teachers.php
+          php -l api/finance/index.php
+          php -l tests/finance-roster-receipts-audit-regression.test.php
+          php -l tests/teacher-attendance-policy-regression.test.php
+          php -l tests/finance-term-fees-regression.test.php
+          node --check public/js/finance.js
+          node --check public/js/teacher-attendance.js
+          node --check public/js/dashboard.js
+      - name: Run Finance and teacher attendance regressions
+        run: |
+          set -e
+          php tests/finance-roster-receipts-audit-regression.test.php
+          php tests/teacher-attendance-policy-regression.test.php
+          php tests/finance-term-fees-regression.test.php
