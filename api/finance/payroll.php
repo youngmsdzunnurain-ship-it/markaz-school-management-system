@@ -114,6 +114,17 @@ if($action==='calculate'){
     $first=sprintf('%04d-%02d-01',$year,$month);$last=date('Y-m-t',strtotime($first));
     $attendanceStart=max($first,(string)$academicPeriod['starts_on']);$attendanceEnd=min($last,(string)$academicPeriod['ends_on']);
     if($attendanceStart>$attendanceEnd)financeJson(['success'=>false,'message'=>'The selected month does not fall within the dates of this academic term.'],422);
+    $eligibleStaffQuery=$pdo->prepare(
+        "SELECT COUNT(DISTINCT s.id)
+         FROM finance_staff s
+         INNER JOIN staff_salary_profiles p ON p.finance_staff_id=s.id
+         WHERE s.is_active=1 AND p.effective_from<=?
+           AND (p.effective_until IS NULL OR p.effective_until>=?)"
+    );
+    $eligibleStaffQuery->execute([$last,$first]);
+    if((int)$eligibleStaffQuery->fetchColumn()<1){
+        financeJson(['success'=>false,'message'=>'No active Finance staff have an effective salary profile for this month. Add the employees to the Finance staff register and save their salary profiles before calculating payroll. Academic teacher login accounts are separate from Finance payroll records.'],422);
+    }
     $pdo->beginTransaction();
     $legacyQuery=$pdo->prepare('SELECT id,status FROM finance_payroll_periods WHERE academic_period_id IS NULL AND period_year=? AND period_month=? ORDER BY id DESC LIMIT 1 FOR UPDATE');
     $legacyQuery->execute([$year,$month]);$legacyPeriod=$legacyQuery->fetch(PDO::FETCH_ASSOC);

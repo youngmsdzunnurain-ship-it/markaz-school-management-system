@@ -20,7 +20,7 @@ async function request(url,options={}) {
 function render() {
  const timed=staff.filter(s=>(s.attendance_mode||"time_based")==="time_based");
  const untimed=staff.filter(s=>(s.attendance_mode||"time_based")==="attendance_only");
- if(!staff.length){rowsHost.innerHTML='<tr><td colspan="7" class="register-empty">No active Finance staff have an approved salary profile for this date. Configure staff and salary details in Finance first.</td></tr>';saveButton.disabled=true;return;}
+ if(!staff.length){rowsHost.innerHTML='<tr><td colspan="7" class="register-empty">No eligible staff found. Add each employee to the Finance staff register and save an effective salary profile in Finance → Teacher Payroll. Academic teacher login accounts are separate from Finance payroll records.</td></tr>';saveButton.disabled=true;return;}
  const options=[["","Choose status"],["present","Present"],["absent","Absent"],["approved_leave","Approved leave"],["excused","Excused — no deduction"]];
  const renderGroup=(people,label,mode)=>people.length?'<tr class="teacher-attendance-group"><th colspan="7">'+label+' ('+people.length+')</th></tr>'+people.map((s,i)=>{
   const selected=options.map(([v,l])=>'<option value="'+v+'" '+(v===(s.status||"")?'selected':'')+'>'+l+'</option>').join("");
