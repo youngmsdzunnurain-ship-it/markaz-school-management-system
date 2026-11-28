@@ -332,6 +332,37 @@ try {
         }
         financeJson(['success'=>true,'id'=>$id,'message'=>'Finance staff member added. No academic login account was created.'],201);
     }
+    if ($action === 'update_staff') {
+        $id=(int)($input['finance_staff_id']??0);
+        $name=trim((string)($input['full_name']??''));
+        $jobTitle=trim((string)($input['job_title']??'Teacher'));
+        if($jobTitle==='Others')$jobTitle=trim((string)($input['other_job_title']??''));
+        $teachingType=trim((string)($input['teaching_type']??''))?:null;
+        $age=($input['age']??'')===''?null:(int)$input['age'];
+        $phone=trim((string)($input['phone']??''))?:null;
+        $email=strtolower(trim((string)($input['email']??'')))?:null;
+        $bankNumber=trim((string)($input['bank_account_number']??''));
+        $bankName=trim((string)($input['bank_account_name']??''));
+        $bank=trim((string)($input['bank_name']??''));
+        $employmentDate=trim((string)($input['employment_date']??''))?:null;
+        $notes=trim((string)($input['notes']??''))?:null;
+        if($id<1||$name===''||mb_strlen($name)>160||$jobTitle===''||mb_strlen($jobTitle)>100
+            ||$phone===null||$email===null||!filter_var($email,FILTER_VALIDATE_EMAIL)
+            ||!preg_match('/^\d{6,34}$/',$bankNumber)||$bankName===''||$bank===''
+            ||($age!==null&&($age<16||$age>100))
+            ||($employmentDate!==null&&!financeValidDate($employmentDate))
+            ||($notes!==null&&mb_strlen($notes)>500)){
+            financeJson(['success'=>false,'message'=>'Enter valid teacher contact, bank and employment details.'],422);
+        }
+        $check=$pdo->prepare('SELECT id FROM finance_staff WHERE id=?');
+        $check->execute([$id]);
+        if(!$check->fetchColumn())financeJson(['success'=>false,'message'=>'Finance staff member not found.'],404);
+        $update=$pdo->prepare('UPDATE finance_staff SET full_name=?,phone=?,email=?,job_title=?,teaching_type=?,age=?,bank_account_number=?,bank_account_name=?,bank_name=?,employment_date=?,notes=? WHERE id=?');
+        $update->execute([$name,$phone,$email,$jobTitle,$teachingType,$age,$bankNumber,$bankName,$bank,$employmentDate,$notes,$id]);
+        financeAudit($pdo,'finance_staff_details_updated','finance_staff',$id,['updated_fields'=>['full_name','phone','email','job_title','teaching_type','age','bank_details','employment_date','notes'],'salary_and_attendance_history_preserved'=>true]);
+        financeJson(['success'=>true,'message'=>'Teacher details updated. Existing salary settings, attendance and payroll history were preserved.']);
+    }
+
     if ($action === 'deactivate_staff') {
         $id=(int)($input['finance_staff_id']??0);
         if($id<1) financeJson(['success'=>false,'message'=>'Choose a valid Finance staff member.'],422);

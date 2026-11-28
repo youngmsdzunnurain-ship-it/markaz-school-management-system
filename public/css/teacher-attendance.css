@@ -99,3 +99,7 @@
  .teacher-attendance-table th,.teacher-attendance-table td{padding:7px 7px}
 }
 @media(prefers-reduced-motion:reduce){.attendance-page *{scroll-behavior:auto;transition:none!important}}
+
+/* Clear expected-time badge and compact optional notes. */
+.teacher-attendance-table .expected-arrival-badge{display:inline-flex;align-items:center;justify-content:center;min-width:66px;padding:6px 11px;border:1px solid #b9dfc4;border-radius:999px;background:#e6f6e9;color:#176438;font-size:11px;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.teacher-attendance-table input[data-notes]{min-width:90px}

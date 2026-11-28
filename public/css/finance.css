@@ -1233,7 +1233,7 @@ body.finance-workspace-page #tab-fees .fee-support-grid>.panel{
 #financeAuditPanel #financeAuditCount{margin:8px 0 4px;line-height:1.5}
 @media(max-width:760px){
   #financeAuditPanel .finance-audit-wrap{border-radius:10px}
-  #financeAuditPanel .finance-audit-table{min-width:960px}
+  #financeAuditPanel .finance-audit-table{min-width:760px}
 }
 
 /* Compact payroll layout overrides. */
@@ -1303,3 +1303,19 @@ body.finance-workspace-page #tab-fees .fee-support-grid>.panel{
 #tab-payroll #staffRows details small{max-width:320px;padding:8px 10px;border-left:2px solid #d5e5d8;background:#f6faf6;border-radius:0 8px 8px 0}
 .receipt-history-table th,.receipt-history-table td{padding:9px 9px;line-height:1.35}
 .receipt-history-table .receipt-actions{min-width:105px}
+
+/* Finance overview spacing and compact right-to-left payment entry. */
+.finance-workspace-page #tab-overview .finance-overview-metrics{margin-top:24px}
+#tab-payments #paymentForm.payment-record-form{direction:rtl;text-align:right;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:12px;align-content:start}
+#tab-payments #paymentForm.payment-record-form>.panel-heading,#tab-payments #paymentForm.payment-record-form>label:first-of-type,#tab-payments #paymentForm.payment-record-form>label:nth-last-of-type(1),#tab-payments #paymentForm.payment-record-form>button,#tab-payments #paymentForm.payment-record-form>p{grid-column:1/-1}
+#tab-payments #paymentForm.payment-record-form label{display:grid;gap:6px;min-width:0;text-align:right}
+#tab-payments #paymentForm.payment-record-form input,#tab-payments #paymentForm.payment-record-form select,#tab-payments #paymentForm.payment-record-form textarea{width:100%;min-width:0;text-align:right}
+#tab-payments #paymentForm.payment-record-form .panel-heading{direction:rtl}
+#tab-payments #paymentForm.payment-record-form button{justify-self:start}
+@media(max-width:720px){#tab-payments #paymentForm.payment-record-form{grid-template-columns:minmax(0,1fr)}#tab-payments #paymentForm.payment-record-form>*{grid-column:1/-1}}
+#financeAuditPanel .finance-audit-details{display:flex;flex-wrap:wrap;gap:6px;min-width:180px}
+#financeAuditPanel .finance-audit-details>div{display:flex;gap:5px;align-items:baseline;padding:5px 8px;border:1px solid #e3ebe4;border-radius:7px;background:#f8fbf8}
+#financeAuditPanel .finance-audit-details b{font-size:9px;color:#617366}
+#financeAuditPanel .finance-audit-details span{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
+
+body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:left}

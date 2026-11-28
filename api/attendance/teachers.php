@@ -18,7 +18,7 @@ if ($method === 'GET') {
     $stmt = $pdo->prepare(
         "SELECT s.id AS finance_staff_id,s.staff_number,s.full_name,s.job_title,
                 p.expected_arrival,p.attendance_mode,p.lateness_rate_per_minute,p.deduct_lateness,
-                a.id AS attendance_id,a.actual_arrival,a.status,a.late_minutes,
+                a.id AS attendance_id,a.actual_arrival,CASE WHEN a.status='approved_leave' THEN 'excused' ELSE a.status END AS status,a.late_minutes,
                 a.lateness_deduction,a.notes
          FROM finance_staff s
          INNER JOIN staff_salary_profiles p ON p.finance_staff_id=s.id
@@ -75,8 +75,8 @@ try {
         $status = (string)($record['status'] ?? '');
         $actual = trim((string)($record['actual_arrival'] ?? ''));
         $notes = trim((string)($record['notes'] ?? ''));
-        if (!$staffId || $staffId < 1 || isset($seenStaffIds[$staffId]) || !in_array($status,['present','absent','approved_leave','excused'],true) || mb_strlen($notes)>500 || (in_array($status,['approved_leave','excused'],true) && $notes==='')) {
-            throw new InvalidArgumentException('A staff attendance row is invalid. Add a reason for approved leave or an excused absence.');
+        if (!$staffId || $staffId < 1 || isset($seenStaffIds[$staffId]) || !in_array($status,['present','absent','excused'],true) || mb_strlen($notes)>500) {
+            throw new InvalidArgumentException('A staff attendance row is invalid. Choose Present, Absent or Excused.');
         }
         $seenStaffIds[$staffId] = true;
         $staffQuery->execute([$staffId]);
@@ -100,7 +100,7 @@ try {
             $rate = (int)($profile['deduct_lateness'] ?? 0) === 1 ? financeToCents((string)$profile['lateness_rate_per_minute']) : 0;
             $deduction = financeFromCents($lateMinutes * $rate);
         }
-        // Excused/approved leave and attendance-only staff never incur lateness deductions.
+        // Excused absences and attendance-only staff never incur lateness deductions.
         $expectedArrival = $mode === 'time_based' ? $profile['expected_arrival'] : null;
         $save->execute([$staffId,$date,$expectedArrival,$mode,$actualValue,$status,$lateMinutes,$deduction,$notes?:null,$actor,$actor]);
         $saved++;

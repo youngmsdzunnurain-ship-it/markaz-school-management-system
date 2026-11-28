@@ -21,12 +21,12 @@ function render() {
  const timed=staff.filter(s=>(s.attendance_mode||"time_based")==="time_based");
  const untimed=staff.filter(s=>(s.attendance_mode||"time_based")==="attendance_only");
  if(!staff.length){rowsHost.innerHTML='<tr><td colspan="7" class="register-empty">No eligible staff found. Add each employee to the Finance staff register and save an effective salary profile in Finance → Teacher Payroll. Academic teacher login accounts are separate from Finance payroll records.</td></tr>';saveButton.disabled=true;return;}
- const options=[["","Choose status"],["present","Present"],["absent","Absent"],["approved_leave","Approved leave"],["excused","Excused — no deduction"]];
+ const options=[["","Choose status"],["present","Present"],["absent","Absent — ₦300 deduction"],["excused","Excused — no absence deduction"]];
  const renderGroup=(people,label,mode)=>people.length?'<tr class="teacher-attendance-group"><th colspan="7">'+label+' ('+people.length+')</th></tr>'+people.map((s,i)=>{
   const selected=options.map(([v,l])=>'<option value="'+v+'" '+(v===(s.status||"")?'selected':'')+'>'+l+'</option>').join("");
   const late=mode==="time_based"?Number(s.late_minutes||0):0;
   const arrivalCell=mode==="time_based"?'<input type="time" data-arrival value="'+esc(String(s.actual_arrival||"").slice(0,5))+'" aria-label="Actual arrival for '+esc(s.full_name)+'">':'<span class="staff-meta">Not applicable</span>';
-  return '<tr data-staff-row="'+esc(s.finance_staff_id)+'" data-attendance-mode="'+mode+'"><td>'+(i+1)+'</td><td><span class="staff-name">'+esc(s.full_name)+'</span><span class="staff-meta">'+esc(s.staff_number)+' · '+esc(s.job_title)+'</span></td><td>'+(mode==="time_based"?esc(String(s.expected_arrival||"").slice(0,5)):'Not applicable')+'</td><td>'+arrivalCell+'</td><td><select data-status aria-label="Attendance status for '+esc(s.full_name)+'">'+selected+'</select></td><td><input type="text" maxlength="500" data-notes value="'+esc(s.notes||"")+'" aria-label="Notes for '+esc(s.full_name)+'"></td><td data-late>'+(mode==="time_based"?late+' min':'Not timed')+'</td></tr>';
+  return '<tr data-staff-row="'+esc(s.finance_staff_id)+'" data-attendance-mode="'+mode+'"><td>'+(i+1)+'</td><td><span class="staff-name">'+esc(s.full_name)+'</span><span class="staff-meta">'+esc(s.staff_number)+' · '+esc(s.job_title)+'</span></td><td>'+(mode==="time_based"?'<span class="expected-arrival-badge">'+esc(String(s.expected_arrival||"").slice(0,5))+'</span>':'<span class="staff-meta">Not applicable</span>')+'</td><td>'+arrivalCell+'</td><td><select data-status aria-label="Attendance status for '+esc(s.full_name)+'">'+selected+'</select></td><td><input type="text" maxlength="500" data-notes value="'+esc(s.notes||"")+'" aria-label="Optional notes for '+esc(s.full_name)+'" placeholder="Optional"></td><td data-late>'+(mode==="time_based"?late+' min':'Not timed')+'</td></tr>';
  }).join(""):"";
  rowsHost.innerHTML=renderGroup(timed,"Time-based staff — arrival and lateness affect salary","time_based")+renderGroup(untimed,"Attendance-only staff — arrival time does not affect salary","attendance_only");
  saveButton.disabled=false;
@@ -50,7 +50,7 @@ async function save() {
   notes:row.querySelector("[data-notes]").value
  }));
  if(records.some(r=>!r.status)){show("Choose an attendance status for every staff member before saving.",true);return;}
- if([...rowsHost.querySelectorAll("[data-staff-row]")].some(row=>["excused","approved_leave"].includes(row.querySelector("[data-status]").value)&&!row.querySelector("[data-notes]").value.trim())){show("Add a reason for every excused or approved-leave entry.",true);return;}
+ 
  if([...rowsHost.querySelectorAll("[data-staff-row]")].some(row=>row.dataset.attendanceMode==="time_based"&&row.querySelector("[data-status]").value==="present"&&!row.querySelector("[data-arrival]").value)){show("Enter the actual arrival time for every time-based staff member marked Present.",true);return;}
  if(!confirm("Save and approve this teacher attendance register for payroll?"))return;
  busy=true;saveButton.disabled=true;show("Saving attendance register…");
@@ -60,6 +60,7 @@ async function save() {
  } catch(error){show(error.message,true);}
  finally{busy=false;saveButton.disabled=!staff.length;}
 }
+const backLink=$("teacherAttendanceBack");if(backLink&&new URLSearchParams(location.search).get("return")==="payroll"){backLink.href="./finance.html#payroll";backLink.innerHTML='<i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Teacher Payroll';}
 dateInput.max=today();dateInput.value=today();
 $("teacherTodayLabel").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date(today()+"T12:00:00"));
 $("loadTeacherAttendance").addEventListener("click",load);
