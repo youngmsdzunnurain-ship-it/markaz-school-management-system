@@ -1233,7 +1233,7 @@ body.finance-workspace-page #tab-fees .fee-support-grid>.panel{
 #financeAuditPanel #financeAuditCount{margin:8px 0 4px;line-height:1.5}
 @media(max-width:760px){
   #financeAuditPanel .finance-audit-wrap{border-radius:10px}
-  #financeAuditPanel .finance-audit-table{min-width:960px}
+  #financeAuditPanel .finance-audit-table{min-width:760px}
 }
 
 /* Compact payroll layout overrides. */
