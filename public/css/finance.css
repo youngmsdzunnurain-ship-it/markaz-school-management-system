@@ -1077,3 +1077,164 @@ body.finance-workspace-page #tab-fees .fee-support-grid>.panel{
         min-width: 780px;
     }
 }
+
+
+/* Finance receipts: a full-width, aligned register rather than cramped stacked cards. */
+#tab-payments .payment-history-panel{
+  grid-column:1/-1;
+  width:100%;
+  min-width:0;
+}
+.receipt-history-wrap{
+  width:100%;
+  max-width:100%;
+  margin-top:12px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  border:1px solid #dce8df;
+  border-radius:12px;
+  background:#fff;
+}
+.receipt-history-table{
+  width:100%;
+  min-width:1040px;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+  white-space:normal;
+}
+.receipt-history-table th,
+.receipt-history-table td{
+  padding:13px 12px;
+  text-align:left;
+  vertical-align:middle;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+  border-bottom:1px solid #e8eee9;
+}
+.receipt-history-table th{
+  background:#f2f7f2;
+  color:#385344;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+}
+.receipt-history-table tbody tr:last-child td{border-bottom:0}
+.receipt-history-table tbody tr:hover{background:#f7fbf7}
+.receipt-history-table .receipt-number{font-weight:800;color:#245b3c}
+.receipt-history-table .receipt-student-name{display:block;font-weight:750;color:var(--text-primary,#20382a)}
+.receipt-history-table .receipt-payer{display:block;margin-top:3px;color:var(--text-muted,#718096);font-size:11px}
+.receipt-history-table .receipt-amount{font-variant-numeric:tabular-nums;white-space:nowrap}
+.receipt-history-table .receipt-amount strong{font-weight:800}
+.receipt-history-table .pill{display:inline-flex;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.receipt-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.finance-action-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:32px;
+  padding:6px 10px;
+  border:1px solid #d8e4db;
+  border-radius:8px;
+  background:#f5f8f5;
+  color:#365443;
+  font:700 11px/1.2 Manrope, sans-serif;
+  text-decoration:none;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.finance-action-button:hover{transform:translateY(-1px);background:#eaf3ec;border-color:#b8d0bf}
+.finance-action-button:focus-visible{outline:3px solid rgba(37,112,67,.22);outline-offset:2px}
+.finance-action-button.finance-action-print{background:#f3f6f8;border-color:#d7e0e7;color:#40576a}
+.finance-action-button.finance-action-confirm{background:#edf7ef;border-color:#c9e2ce;color:#23643a}
+.finance-action-button.finance-action-reject{background:#fff1ef;border-color:#f0c9c3;color:#a33b31}
+.finance-action-button.finance-action-reject:hover{background:#ffe5e1;border-color:#e8aaa1}
+.finance-action-cancel{
+  border-color:#d7e0da!important;
+  background:#f3f5f3!important;
+  color:#536259!important;
+}
+.finance-action-cancel:hover{background:#e9eeea!important;border-color:#c3d0c6!important}
+@media(max-width:850px){
+  #tab-payments .payment-history-panel{grid-column:1/-1;padding:14px}
+  .receipt-history-wrap{border-radius:10px}
+  .receipt-history-table{min-width:1040px}
+  .receipt-actions{gap:5px}
+  .finance-action-button{min-height:34px;padding:7px 9px}
+}
+
+/* Finance audit trail: alternating rows, generous spacing and readable detail fields. */
+#financeAuditPanel .finance-audit-wrap{
+  width:100%;
+  max-width:100%;
+  margin-top:12px;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  border:1px solid #dce8df;
+  border-radius:12px;
+}
+#financeAuditPanel .finance-audit-table{
+  width:100%;
+  min-width:960px;
+  table-layout:fixed;
+  border-collapse:separate;
+  border-spacing:0;
+}
+#financeAuditPanel .finance-audit-table th,
+#financeAuditPanel .finance-audit-table td{
+  padding:13px 14px;
+  text-align:left;
+  vertical-align:top;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+  border-bottom:1px solid #e2ebe4;
+}
+#financeAuditPanel .finance-audit-table th{
+  background:#e8f2e9;
+  color:#315640;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+}
+#financeAuditPanel .finance-audit-table tbody tr:nth-child(odd){background:#eff7ef}
+#financeAuditPanel .finance-audit-table tbody tr:nth-child(even){background:#fff}
+#financeAuditPanel .finance-audit-table tbody tr:hover{background:#e6f1e7}
+#financeAuditPanel .finance-audit-table tbody tr:last-child td{border-bottom:0}
+#financeAuditPanel .finance-audit-table td:nth-child(3){font-weight:700;color:#315640}
+#financeAuditPanel .finance-audit-details{
+  display:grid;
+  gap:7px;
+  min-width:220px;
+}
+#financeAuditPanel .finance-audit-details>div{
+  display:grid;
+  grid-template-columns:minmax(105px,32%) minmax(0,1fr);
+  align-items:start;
+  gap:10px;
+  padding:7px 9px;
+  border:1px solid rgba(67,111,78,.12);
+  border-radius:7px;
+  background:rgba(255,255,255,.78);
+}
+#financeAuditPanel .finance-audit-details b{
+  color:#52695a;
+  font-size:10px;
+  font-weight:800;
+  text-transform:capitalize;
+}
+#financeAuditPanel .finance-audit-details span{
+  min-width:0;
+  color:#263b2d;
+  font-size:11px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+}
+#financeAuditPanel #financeAuditCount{margin:8px 0 4px;line-height:1.5}
+@media(max-width:760px){
+  #financeAuditPanel .finance-audit-wrap{border-radius:10px}
+  #financeAuditPanel .finance-audit-table{min-width:960px}
+}
