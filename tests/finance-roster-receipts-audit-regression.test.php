@@ -15,6 +15,7 @@ $page = file_get_contents($root . '/public/finance.html');
 $js = file_get_contents($root . '/public/js/finance.js');
 $css = file_get_contents($root . '/public/css/finance.css');
 $payrollApi = file_get_contents($root . '/api/finance/payroll.php');
+$financeApi = file_get_contents($root . '/api/finance/index.php');
 $attendanceJs = file_get_contents($root . '/public/js/teacher-attendance.js');
 $attendanceApi = file_get_contents($root . '/api/attendance/teachers.php');
 $previewCleanup = file_get_contents($root . '/scripts/dev/disable-teacher-preview.php');
@@ -32,7 +33,7 @@ financeLayoutCheck(str_contains($attendanceApi, 'FROM finance_staff') && str_con
 financeLayoutCheck(str_contains($previewCleanup, 'UPDATE admins SET is_active = 0') && !str_contains($previewCleanup, 'finance_staff'), 'retired teacher preview accounts are disabled without touching Finance payroll identities');
 financeLayoutCheck(str_contains($attendanceJs, 'Academic teacher login accounts are separate') && str_contains($attendanceJs, 'Finance staff register'), 'empty attendance roster explains the separate Finance staff setup');
 financeLayoutCheck(str_contains($js, 'data-edit-finance-staff') && str_contains($js, "action=form.dataset.editingId?'update_staff':'save_staff'"), 'Finance staff register exposes a real Edit action');
-financeLayoutCheck(str_contains($payrollApi, 'update_staff') && str_contains(file_get_contents($root . '/api/finance/index.php'), 'salary_and_attendance_history_preserved'), 'editing staff updates personal details without replacing salary or attendance history');
+financeLayoutCheck(str_contains($financeApi, 'update_staff') && str_contains($financeApi, 'salary_and_attendance_history_preserved'), 'editing staff updates personal details without replacing salary or attendance history');
 financeLayoutCheck(str_contains($page, 'payment-record-form') && str_contains($css, 'direction:rtl') && str_contains($css, 'grid-template-columns:repeat(2,minmax(0,1fr))'), 'student payment form uses a deliberate right-to-left two-column layout');
 financeLayoutCheck(str_contains($css, '.finance-overview-metrics{margin-top:24px}') && !str_contains($page, 'id="todayLabel"'), 'Finance overview separates its cards from the welcome header and removes the calendar date');
 financeLayoutCheck(str_contains($js, 'Staff details updated') && str_contains($js, 'Finance activity'), 'audit events use understandable activity labels');
