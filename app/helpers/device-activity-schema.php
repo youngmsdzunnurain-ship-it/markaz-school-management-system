@@ -21,9 +21,18 @@ function ensureDeviceActivitySchema(PDO $pdo): void
          LIMIT 1"
     )->fetchColumn();
 
-    if (!$exists) {
+    $onlineStudentColumn = $pdo->query(
+        "SELECT 1
+         FROM information_schema.columns
+         WHERE table_schema = DATABASE()
+           AND table_name = 'device_activity_sessions'
+           AND column_name = 'online_student_id'
+         LIMIT 1"
+    )->fetchColumn();
+
+    if (!$exists || !$onlineStudentColumn) {
         throw new RuntimeException(
-            'Device activity schema is missing. Apply database/migrations/20261109_account_device_activity.sql and the later Online Class extension migration.'
+            'Device activity schema is incomplete. Apply database/migrations/20261109_account_device_activity.sql and database/migrations/20261112_online_class_archives_device_activity.sql.'
         );
     }
 }
