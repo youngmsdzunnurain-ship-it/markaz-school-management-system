@@ -23,7 +23,7 @@ INSERT INTO tmp_demo_utility_expenses (id, journal_id)
 SELECT id, journal_id
 FROM finance_expenses
 WHERE @apply_utility_cleanup = 1
-  AND LOWER(CONCAT_WS(' ', category, description)) REGEXP 'utility|utilities|electricity|power bill|water bill|water supply|internet|wi-fi|wifi|waste disposal|waste collection|sewage|gas bill';
+  AND LOWER(CONCAT_WS(' ', category, description)) REGEXP 'utility|utilities|electricity|power bill|water|internet|wi-fi|wifi|waste disposal|waste collection|sewage|gas bill';
 
 CREATE TEMPORARY TABLE tmp_demo_utility_income (
     id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
