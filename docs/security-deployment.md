@@ -75,6 +75,14 @@ Put the HSTS header only in the TLS server block. Do not enable includeSubDomain
 
 A Content Security Policy is intentionally not included yet: the application has existing inline scripts and external assets that need a complete inventory and nonce/hash migration before a restrictive policy can be safely enforced.
 
+## Online Learning backup cryptography
+
+New downloadable Online Learning device backups use a version-2 AES-256-GCM envelope with PBKDF2-HMAC-SHA256 at 600,000 iterations. Version-1 backups remain decryptable with their original derivation settings so existing offline backups are not stranded. Do not remove the V1 decrypt path until the school confirms that all retained V1 backups have been migrated or retired.
+
+Compressed archive JSON is limited to 64 MiB before compression and the decoder applies the same 64 MiB output ceiling. Student result restoration uses this bounded decoder rather than calling gzdecode without a maximum output length.
+
+The 600,000 PBKDF2-HMAC-SHA256 work factor follows the current OWASP recommendation where PBKDF2 is used; benchmark backup import/export on the actual hosting device before increasing it further.
+
 ## Student photo uploads
 
 Student photo uploads now require an actual supported image, verify MIME using both image decoding and Fileinfo, reject dimensions over 12 megapixels or 6000 pixels on either side, and re-encode to a maximum 1600-pixel JPEG. Re-encoding removes EXIF metadata and appended payloads. Uploaded image directories deny executable script files.
