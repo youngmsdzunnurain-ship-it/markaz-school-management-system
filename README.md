@@ -389,7 +389,7 @@ GitHub Actions workflows under `.github/workflows/` run selected PHP and JavaScr
 
 ## Deployment checklist
 
-1. Provision PHP 8.1+ with PDO MySQL and the required PHP extensions.
+1. Provision PHP 8.1+ with PDO MySQL, GD and Fileinfo extensions, plus the other extensions used by the application.
 2. Provision MariaDB/MySQL and create or restore the `markaz_result_system` database.
 3. Back up the database and apply only the unapplied migrations.
 4. Configure `app/config/database.php` for the production database.
@@ -415,7 +415,8 @@ The production-hardening branch adds these controls:
 - Session-backed POST, PUT, PATCH and DELETE requests for staff and student sessions require a same-origin Origin or Referer value; missing or cross-origin provenance is rejected.
 - Outside development, database connections reject missing credentials, an empty password, and the MariaDB/MySQL root account.
 - Password-reset links require a validated APP_URL and are never derived from the request Host header; production reset links must use HTTPS.
-- Student photo uploads verify MIME type and image dimensions, decode and re-encode accepted images to JPEG, strip metadata and appended payloads, and deny executable files in the image directory.
+- New student photos are stored outside the public document root and served only through an authenticated, class-scoped endpoint. Existing public photos require the documented CLI migration before they become private.
+- Student photo uploads verify MIME type and image dimensions, decode and re-encode accepted images to JPEG, and strip metadata and appended payloads.
 - Downloadable Online Learning device backups now use versioned AES-256-GCM encryption with PBKDF2-HMAC-SHA256 at 600,000 iterations; legacy V1 backups remain decryptable, and archive decompression is capped at 64 MiB.
 - The Apache public web-root rules disable directory listings, set baseline browser security headers, enable HSTS only over HTTPS, and deny common secret, export and backup files.
 
@@ -427,7 +428,7 @@ These code changes do not configure the hosting environment automatically. Befor
 - Audit every API endpoint for server-side authentication, role, record ownership and class/subject assignment checks. Hiding a link or page in JavaScript is not authorization.
 - Review every non-session endpoint and integration for appropriate request-origin protection, authentication and rate limiting.
 - Keep .env, logs, session storage, backups, SQL dumps and private uploads outside the public document root.
-- Important: student photos are still stored under public/images. The authenticated photo-path API does not make the underlying static files private; anyone who knows a photo URL can request it. Moving them to authenticated private storage requires coordinated changes to roster, result, print and portal consumers.
+- Run the documented student-photo migration on the deployed host after taking verified database and file backups. Until it succeeds, pre-existing public photo files remain accessible at their old URLs.
 - Add a carefully tested Content Security Policy after inventorying existing inline scripts and external assets; a restrictive policy has not yet been enabled.
 - Keep PHP, MariaDB/MySQL, Composer dependencies and the hosting operating system patched; review dependency advisories and remove unused packages.
 - Enable reliable off-server database and file backups, restrict backup access, and test restoration periodically.
