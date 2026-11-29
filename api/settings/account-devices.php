@@ -11,6 +11,19 @@ requireSeniorAdmin();
 $pdo = db();
 $actorId = (int) ($_SESSION['admin_id'] ?? 0);
 
+$schemaStmt = $pdo->query(
+    "SELECT table_name FROM information_schema.tables
+     WHERE table_schema = DATABASE()
+       AND table_name IN ('login_devices', 'login_device_blocks')"
+);
+$availableTables = $schemaStmt->fetchAll(PDO::FETCH_COLUMN);
+if (!in_array('login_devices', $availableTables, true)
+    || !in_array('login_device_blocks', $availableTables, true)) {
+    http_response_code(503);
+    echo json_encode(['success' => false, 'message' => 'Apply the account-device security migrations before using this page.']);
+    exit;
+}
+
 $pdo->exec("CREATE TABLE IF NOT EXISTS login_devices (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     account_id BIGINT UNSIGNED NOT NULL,
