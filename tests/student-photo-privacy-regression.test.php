@@ -13,6 +13,8 @@ $root = dirname(__DIR__);
 $read = static fn(string $path): string => (string) file_get_contents($root . '/' . $path);
 $helper = $read('app/helpers/student-photos.php');
 $photoApi = $read('api/students/photo.php');
+$photoWrapper = $read('public/api/students/photo.php');
+$photosWrapper = $read('public/api/students/photos.php');
 $photosApi = $read('api/students/photos.php');
 $studentsApi = $read('api/students/list.php');
 $resultsApi = $read('api/results/student.php');
@@ -26,6 +28,11 @@ studentPhotoPrivacyCheck(
         && str_contains($helper, "return 'private/student-photos/'")
         && !str_contains($helper, "/public/images/"),
     'new student uploads must be written outside the public document root'
+);
+studentPhotoPrivacyCheck(
+    str_contains($photoWrapper, "require_once __DIR__ . '/../../../api/students/photo.php'")
+        && str_contains($photosWrapper, "require_once __DIR__ . '/../../../api/students/photos.php'"),
+    'both private photo routes must be exposed through the actual public document root'
 );
 studentPhotoPrivacyCheck(
     str_contains($photoApi, 'studentPortalResultScope')
