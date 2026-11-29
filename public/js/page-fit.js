@@ -1,4 +1,4 @@
-/* MARKAZ: the same "fit to screen" scaling the Dashboard uses, for the MARKAZ Online Class workspace.
+/* MARKAZ: the same "fit to screen" scaling the Dashboard uses, for the Online Learning workspace.
    Desktop screens narrower than the 1600px design show the SAME layout scaled to fit (so the sidebar and
    every card keep the same proportions as the Dashboard). Phones (850px and below) keep the mobile layout. */
 (function () {
