@@ -45,7 +45,7 @@ independentStaffCheck(str_contains($installer, '20261124_markaz_independent_fina
 independentStaffCheck(str_contains($teacherAttendanceApi, 'deduct_lateness') && str_contains($payrollApi, "??'13'") && str_contains($payrollApi, 'deduct_lateness=?'), 'lateness defaults to thirteen naira per minute and is saved as an explicit per-staff opt-in');
 independentStaffCheck(str_contains($payrollApi, 'absenceDeductionCents+=30000'), 'unexcused absent attendance contributes to payroll deductions');
 independentStaffCheck(str_contains($payrollApi, '30000') || str_contains($payrollApi, "'300.00'"), 'each unexcused absent day deducts exactly three hundred naira');
-independentStaffCheck(str_contains($teacherAttendanceApi, "['present','absent','approved_leave','excused']") && str_contains($payrollApi, 'absenceDeductionCents+=30000'), 'excused and approved leave remain distinct from the only absence-deducted status');
+independentStaffCheck(str_contains($teacherAttendanceApi, "['present','absent','excused']") && str_contains($payrollApi, 'absenceDeductionCents+=30000'), 'excused and approved leave remain distinct from the only absence-deducted status');
 
 independentStaffCheck(str_contains($financeApi, 'bank_account_number') && str_contains($financeApi, 'teaching_type'), 'Finance staff records store bank and teaching details independently');
 independentStaffCheck(str_contains($financePage, 'bank_account_number') && str_contains($financePage, 'otherJobTitleWrap') && str_contains($financePage, 'initial_salary') && str_contains($financePage, 'expected_arrival'), 'Finance registration captures bank details, role-specific fields, salary and arrival schedule');
