@@ -83,7 +83,7 @@ if (!preg_match('/^[a-f0-9]{64}$/i', $deviceToken)) {
     setcookie('MARKAZ_DEVICE_TOKEN', $deviceToken, [
         'expires' => time() + 31536000,
         'path' => '/',
-        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'secure' => markazSessionCookieSecure(),
         'httponly' => true,
         'samesite' => 'Lax'
     ]);
