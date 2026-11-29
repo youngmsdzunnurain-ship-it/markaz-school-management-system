@@ -14,6 +14,8 @@ $api = file_get_contents(__DIR__ . '/../public/api/settings/website-images.php')
 $polishCss = file_get_contents(__DIR__ . '/../public/css/website-image-polish.css');
 $storageHelperPath = __DIR__ . '/../app/helpers/website-image-storage.php';
 $storageHelper = file_get_contents($storageHelperPath);
+$catalogueHelper = file_get_contents(__DIR__ . '/../app/helpers/website-image-catalogue.php');
+$migration = file_get_contents(__DIR__ . '/../scripts/migrate-website-image-settings.php');
 
 websiteImageWorkflowCheck(
     str_contains($manager, 'pendingUploads') &&
@@ -93,8 +95,20 @@ websiteImageWorkflowCheck(
         && str_contains($storageHelper, 'rename(')
         && str_contains($api, 'markazEnsureWebsiteImageDirectory')
         && substr_count($api, 'storeWebsiteImageUpload(') >= 2
+        && str_contains($storageHelper, 'is_link($directory)')
+        && str_contains($api, 'readWebsiteImageManifest($manifestPath)')
+        && !str_contains($api, 'CREATE TABLE IF NOT EXISTS markaz_app_settings')
         && !str_contains($api, 'move_uploaded_file('),
     'public website image uploads must be decoded, MIME-verified, size-bounded and atomically stored in a verified public directory'
+);
+
+websiteImageWorkflowCheck(
+    str_contains($catalogueHelper, 'function discoverImages')
+        && str_contains($migration, 'SELECT setting_value FROM markaz_app_settings')
+        && str_contains($migration, 'DRY RUN')
+        && str_contains($migration, "in_array('--apply', \$argv, true)")
+        && !str_contains($migration, 'CREATE TABLE'),
+    'legacy image settings must migrate explicitly from a read-only CLI path, never during public GET requests'
 );
 
 websiteImageWorkflowCheck(
