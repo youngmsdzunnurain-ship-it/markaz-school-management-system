@@ -32,6 +32,7 @@ jobs:
           php -l tests/admin-password-reset.test.php
           php -l app/helpers/student-photos.php
           php -l api/students/photo.php
+          php -l api/students/photos.php
           php -l scripts/migrate-student-photos-private.php
           php -l tests/account-device-activity-regression.test.php
           php -l tests/online-class-architecture-regression.test.php
@@ -46,6 +47,9 @@ jobs:
           php -l tests/student-photo-privacy-regression.test.php
           php -l tests/security-headers.test.php
           php -l tests/ss-curriculum-read-only-regression.test.php
+          node --check public/js/students.js
+          node --check public/js/student-result.js
+          node --check student-result-check.js
       - name: Run security regressions
         run: |
           set -e
