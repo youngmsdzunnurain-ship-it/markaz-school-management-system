@@ -33,7 +33,7 @@ $checks=[
  'student portal uses separate online student credentials and sessions'=>str_contains($login,'online_class_students')&&str_contains($login,'online_student_id')&&str_contains($portal,'onlineClassStudentSession'),
  'results release is level and term specific'=>str_contains($schema,'online_class_result_releases')&&str_contains($api,'release_results'),
  'staff and student result options use only active database levels'=>str_contains($api,'WHERE is_active = 1 ORDER BY sort_order, id')&&str_contains($portalOptions,'WHERE is_active=1')&&str_contains($login,'l.is_active=1'),
- 'archiving a level removes it from active use without deleting academic history'=>str_contains($api,"$action==='archive_level'")&&str_contains($api,'SET is_active=0 WHERE id=?')&&str_contains($js,"archive_level")&&str_contains($js,'data-archive-level')&&str_contains($helper,'l.is_active=1'),
+ 'archiving a level removes it from active use without deleting academic history'=>str_contains($api,"if(\$action==='archive_level')")&&str_contains($api,'SET is_active=0 WHERE id=?')&&str_contains($js,"archive_level")&&str_contains($js,'data-archive-level')&&str_contains($helper,'l.is_active=1'),
  'workspace and landscape report interfaces exist'=>str_contains($page,'online-class.js')&&str_contains($page,'Level Settings')&&str_contains($reportJs,'online-report-title')&&str_contains($js,'window.print()')&&str_contains($portalPage,'online-class-portal.js')&&str_contains($loginPage,'online-class-login.js'),
 ];
 foreach($checks as $label=>$passed){echo ($passed?'PASS ':'FAIL ').$label.PHP_EOL;if(!$passed)exit(1);}
