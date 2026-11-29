@@ -10,6 +10,8 @@ function securityCheck(bool $condition, string $message): void
 }
 
 $login = file_get_contents(__DIR__ . '/../api/auth/login.php');
+$logout = file_get_contents(__DIR__ . '/../api/auth/logout.php');
+$onlineLogout = file_get_contents(__DIR__ . '/../api/online-class/logout.php');
 $auth = file_get_contents(__DIR__ . '/../app/middleware/auth.php');
 $freezes = file_get_contents(__DIR__ . '/../api/settings/account-freezes.php');
 $lockouts = file_get_contents(__DIR__ . '/../api/settings/login-lockouts.php');
@@ -57,6 +59,12 @@ securityCheck(
     str_contains($devices, "['block', 'unblock']") &&
     str_contains($deviceRoute, "api/settings/account-devices.php"),
     'Senior Admin can block and unblock a previously used device for one account'
+);
+
+securityCheck(
+    str_contains($logout, "REQUEST_METHOD") && str_contains($logout, "'POST'")
+        && str_contains($onlineLogout, "REQUEST_METHOD") && str_contains($onlineLogout, "'POST'"),
+    'Staff and Online Learning logout actions accept POST only'
 );
 
 echo "Account lockout and freeze enforcement regression tests passed.\n";
