@@ -39,7 +39,7 @@ function onlineClassStudentSession(): int
         unset($_SESSION['online_student_id'], $_SESSION['online_student_name']);
         onlineClassJsonError(403, 'Online Class student access is currently closed.');
     }
-    $stmt = db()->prepare('SELECT id, is_active FROM online_class_students WHERE id = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT s.id, s.is_active FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id WHERE s.id = ? AND l.is_active=1 LIMIT 1');
     $stmt->execute([$id]);
     $student = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$student || (int)$student['is_active'] !== 1) { unset($_SESSION['online_student_id']); onlineClassJsonError(401, 'This Online Class account is unavailable.'); }
