@@ -1,0 +1,11 @@
+-- MARKAZ production runtime database grants.
+-- Apply as a database administrator only after all database migrations are complete.
+-- The account/host must match DB_USER and DB_HOST in the production .env file.
+-- This template assumes DB_NAME=markaz_result_system and DB_HOST=127.0.0.1.
+-- Create the dedicated account separately with a long unique password.
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON markaz_result_system.*
+TO 'markaz_app'@'127.0.0.1';
+
+FLUSH PRIVILEGES;
