@@ -47,8 +47,8 @@ $_SERVER = [
 originSecurityCheck(markazRequestHasSameOriginForMutation(), 'Local Termux HTTP requests preserve the configured local port');
 
 originSecurityCheck(
-    substr_count($sessionMiddleware, 'markazRequireSameOriginMutation();') === 2,
-    'Both staff and isolated student session middleware enforce the same origin check'
+    substr_count($sessionMiddleware, 'markazRequireSameOriginMutation();') === 3,
+    'Staff, Student Portal and Online Learning session middleware enforce the same origin check'
 );
 
 echo "Authenticated mutation origin-security tests passed.\n";
