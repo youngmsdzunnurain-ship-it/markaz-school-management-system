@@ -1421,13 +1421,8 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 .finance-workspace-page .topbar>.finance-title-group{flex:0 1 auto;min-width:0;text-align:left}
 .finance-workspace-page .topbar>.finance-title-group h1{text-align:left}
 .finance-workspace-page .topbar>.topbar-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;min-width:0;margin-left:auto;overflow:visible}
-.finance-workspace-page .finance-topbar-actions .admin-profile-button{max-width:260px}
-.finance-workspace-page .finance-topbar-actions .admin-profile-avatar{display:grid;place-items:center;overflow:hidden;background:#e6d9a4;color:#14472f}
-.finance-workspace-page .finance-topbar-actions .admin-profile-avatar img{display:block;width:100%;height:100%;object-fit:cover}
-.finance-workspace-page .finance-topbar-actions .profile-dropdown{right:0;left:auto}
-.finance-workspace-page .finance-topbar-actions .profile-dropdown-item{display:flex;align-items:center;width:100%;text-decoration:none}
-.finance-workspace-page .finance-topbar-actions button.profile-dropdown-item{border:0;background:transparent;text-align:left;cursor:pointer}
-.finance-workspace-page .finance-topbar-actions .profile-dropdown-item.logout{color:#a63a38}
+.finance-workspace-page .topbar>.topbar-actions .admin-profile-wrap{margin-left:auto}
+.finance-workspace-page .topbar>.topbar-actions .profile-dropdown{right:0;left:auto}
 .finance-overview-metrics .metric{border-top:4px solid #c8a43a}
 .finance-overview-metrics .metric:nth-child(even){border-top-color:#17643a}
 .finance-overview-metrics .metric:nth-child(odd) .metric-icon{background:#fff7df;color:#8b6813}
@@ -1437,9 +1432,9 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 @media(max-width:850px){
  .finance-workspace-page .topbar>.topbar-actions{flex:0 0 auto!important;width:auto!important;margin-left:auto!important;overflow:visible!important}
  .finance-workspace-page .topbar>.finance-title-group{flex:1 1 auto;overflow:hidden}
+ .finance-workspace-page .topbar>.topbar-actions .admin-profile-text,
+ .finance-workspace-page .topbar>.topbar-actions .admin-profile-arrow{display:none}
+ .finance-workspace-page .topbar>.topbar-actions .admin-profile-button{width:44px;min-width:44px;height:44px;padding:5px;justify-content:center}
 }
 @media(max-width:560px){
- .finance-workspace-page .finance-topbar-actions .admin-profile-text,
- .finance-workspace-page .finance-topbar-actions .admin-profile-arrow{display:none}
- .finance-workspace-page .finance-topbar-actions .admin-profile-button{width:44px;min-width:44px;height:44px;padding:5px;justify-content:center}
-}
+  }
