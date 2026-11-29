@@ -31,7 +31,7 @@ function onlineClassJson(array $data, int $status=200): never
 }
 function onlineClassStudentSession(): int
 {
-    startSecureSession();
+    startOnlineClassStudentSession();
     $id = (int)($_SESSION['online_student_id'] ?? 0);
     if ($id < 1) onlineClassJsonError(401, 'Please sign in to your Online Class account.');
     $portalEnabled = db()->query("SELECT setting_value FROM settings WHERE setting_key = 'online_class_student_access' LIMIT 1")->fetchColumn();
