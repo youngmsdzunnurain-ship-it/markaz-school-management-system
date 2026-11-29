@@ -3,6 +3,50 @@
 declare(strict_types=1);
 
 /**
+ * Resolve the private student-photo root, optionally creating its directories.
+ * Every path component is checked so a symlink cannot redirect private uploads
+ * into the public document root or another filesystem location.
+ */
+function markazStudentPhotoStorageRoot(bool $create = false): ?string
+{
+    $projectRoot = dirname(__DIR__, 2);
+    $realProjectRoot = realpath($projectRoot);
+    if ($realProjectRoot === false) {
+        throw new RuntimeException('The application root could not be verified.');
+    }
+
+    $paths = [
+        $realProjectRoot . '/app',
+        $realProjectRoot . '/app/storage',
+        $realProjectRoot . '/app/storage/private',
+        $realProjectRoot . '/app/storage/private/student-photos',
+    ];
+
+    foreach ($paths as $path) {
+        if (is_link($path)) {
+            throw new RuntimeException('Private student-photo storage cannot contain symbolic links.');
+        }
+        if (!is_dir($path)) {
+            if (!$create) {
+                return null;
+            }
+            if (!mkdir($path, 0750) && !is_dir($path)) {
+                throw new RuntimeException('Unable to create private student-photo storage.');
+            }
+            @chmod($path, 0750);
+        }
+    }
+
+    $root = realpath(end($paths));
+    $expected = $realProjectRoot . '/app/storage/private/student-photos';
+    if ($root === false || $root !== $expected) {
+        throw new RuntimeException('Private student-photo storage resolved outside the application directory.');
+    }
+
+    return $root;
+}
+
+/**
  * Stores student photographs outside the public document root.
  * Persisted paths are opaque relative identifiers, never public URLs.
  */
@@ -97,16 +141,22 @@ function markazStoreStudentPhoto(PDO $db, array $upload): string
 
     // Keep the session name in the storage path for operational organisation,
     // but never place student records beneath the web document root.
-    $storageRoot = dirname(__DIR__, 2) . '/app/storage/private/student-photos';
+    $storageRoot = markazStudentPhotoStorageRoot(true);
+    if ($storageRoot === null) {
+        throw new RuntimeException('Private student-photo storage is unavailable.');
+    }
     $uploadDirectory = $storageRoot . '/' . $sessionFolder;
-
-    if (
-        !is_dir($uploadDirectory)
-        && !mkdir($uploadDirectory, 0750, true)
-        && !is_dir($uploadDirectory)
-    ) {
+    if (is_link($uploadDirectory)) {
+        throw new RuntimeException('The academic-session photo directory cannot be a symbolic link.');
+    }
+    if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0750) && !is_dir($uploadDirectory)) {
         throw new RuntimeException('Unable to prepare the private student photo directory.');
     }
+    $resolvedUploadDirectory = realpath($uploadDirectory);
+    if ($resolvedUploadDirectory === false || dirname($resolvedUploadDirectory) !== $storageRoot) {
+        throw new RuntimeException('The academic-session photo directory resolved outside private storage.');
+    }
+    $uploadDirectory = $resolvedUploadDirectory;
 
     $fileName = bin2hex(random_bytes(16)) . '.jpg';
     $destination = $uploadDirectory . '/' . $fileName;
@@ -136,14 +186,20 @@ function markazResolvePrivateStudentPhoto(string $storedPath): ?string
         return null;
     }
 
-    $root = dirname(__DIR__, 2) . '/app/storage/private/student-photos';
+    $root = markazStudentPhotoStorageRoot(false);
+    if ($root === null || is_link($root . '/' . $matches[1])) {
+        return null;
+    }
     $directory = realpath($root . '/' . $matches[1]);
-    $expectedRoot = realpath($root);
-    if ($directory === false || $expectedRoot === false || dirname($directory) !== $expectedRoot) {
+    if ($directory === false || dirname($directory) !== $root) {
         return null;
     }
 
-    $file = realpath($directory . '/' . $matches[2] . '.jpg');
+    $photoPath = $directory . '/' . $matches[2] . '.jpg';
+    if (is_link($photoPath)) {
+        return null;
+    }
+    $file = realpath($photoPath);
     if ($file === false || dirname($file) !== $directory || !is_file($file) || !is_readable($file)) {
         return null;
     }
