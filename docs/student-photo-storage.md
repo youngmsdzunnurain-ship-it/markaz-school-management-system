@@ -42,7 +42,9 @@ Do not consider the migration complete until the output reports zero failures an
 
 Website-managed public images are intentionally public school-site assets and are stored separately under `public/assets/images/website-managed/`. Only the Senior Admin image-management endpoint can replace them. They must never be used as a destination for student photographs.
 
-The website image replacement manifest is stored at `app/storage/website-image-map.json`, outside the public document root. Manifest writes use a same-directory temporary file followed by rename; they intentionally do not request `LOCK_EX`, because PHP file locking is not supported reliably by Android shared storage used by Termux. The Android-specific read/write behaviour still requires verification on the actual phone.
+The website image replacement manifest is stored at `app/storage/website-image-map.json`, outside the public document root. Manifest writes use a same-directory temporary file followed by rename and an atomic directory lock; they intentionally do not request `LOCK_EX`, because PHP file locking is not supported reliably by Android shared storage used by Termux. Website image uploads are MIME-verified, decoded and re-encoded, dimension-bounded, and written through a same-directory temporary file after checking that the destination directory is not a symlink escape. The Android-specific read/write behaviour still requires verification on the actual phone.
+
+Older database-backed image mappings can be imported with `php scripts/migrate-website-image-settings.php` (dry run) and `php scripts/migrate-website-image-settings.php --apply`. The public catalogue GET no longer creates database tables or writes a manifest. The migration script needs only SELECT access to the legacy settings table and writes the manifest only when explicitly invoked with `--apply`.
 
 ## Cache policy
 
