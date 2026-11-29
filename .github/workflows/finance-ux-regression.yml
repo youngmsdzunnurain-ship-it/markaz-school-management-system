@@ -7,6 +7,11 @@ on:
       - 'api/finance/index.php'
       - 'api/finance/payroll.php'
       - 'api/online-class/student-login.php'
+      - 'api/online-class/index.php'
+      - 'api/online-class/portal-options.php'
+      - 'api/online-class/student-results.php'
+      - 'api/online-class/archives.php'
+      - 'app/middleware/auth.php'
       - 'public/finance.html'
       - 'public/attendance.html'
       - 'public/online-class.html'
@@ -25,12 +30,18 @@ on:
       - 'public/dashboard.html'
       - 'public/js/dashboard.js'
       - 'public/js/online-class-login.js'
+      - 'public/js/online-class.js'
+      - 'public/js/online-class-report.js'
+      - 'public/js/online-class-portal.js'
+      - 'public/js/account-management.js'
+      - 'public/js/settings.js'
       - 'tests/finance-roster-receipts-audit-regression.test.php'
       - 'tests/finance-attendance-polish-regression.test.php'
       - 'tests/teacher-attendance-policy-regression.test.php'
       - 'tests/finance-term-fees-regression.test.php'
       - 'tests/markaz-workspace-consistency-regression.test.php'
       - 'tests/online-class-regression.test.php'
+      - 'tests/online-class-portal-ui-regression.test.php'
 jobs:
   finance-ux:
     runs-on: ubuntu-latest
@@ -51,15 +62,27 @@ jobs:
           php -l api/finance/index.php
           php -l api/finance/payroll.php
           php -l api/online-class/student-login.php
+          php -l api/online-class/index.php
+          php -l api/online-class/portal-options.php
+          php -l api/online-class/student-results.php
+          php -l api/online-class/archives.php
+          php -l app/middleware/auth.php
           php -l tests/finance-attendance-polish-regression.test.php
           php -l tests/finance-roster-receipts-audit-regression.test.php
           php -l tests/teacher-attendance-policy-regression.test.php
           php -l tests/finance-term-fees-regression.test.php
           php -l tests/markaz-workspace-consistency-regression.test.php
+          php -l tests/online-class-regression.test.php
+          php -l tests/online-class-portal-ui-regression.test.php
           node --check public/js/finance.js
           node --check public/js/teacher-attendance.js
           node --check public/js/dashboard.js
           node --check public/js/online-class-login.js
+          node --check public/js/online-class.js
+          node --check public/js/online-class-report.js
+          node --check public/js/online-class-portal.js
+          node --check public/js/account-management.js
+          node --check public/js/settings.js
       - name: Run Finance and teacher attendance regressions
         run: |
           set -e
@@ -68,3 +91,5 @@ jobs:
           php tests/teacher-attendance-policy-regression.test.php
           php tests/finance-term-fees-regression.test.php
           php tests/markaz-workspace-consistency-regression.test.php
+          php tests/online-class-regression.test.php
+          php tests/online-class-portal-ui-regression.test.php
