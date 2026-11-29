@@ -35,6 +35,6 @@ studentPhotoCheck(str_contains($photos, 'Cache-Control') && str_contains($photos
 studentPhotoCheck(str_contains($studentsJs, './api/students/photos.php') && str_contains($studentsJs, 'loading = "lazy"'), 'student management loads photo paths asynchronously and lazily');
 studentPhotoCheck(str_contains($apache, 'private, max-age=31536000, immutable') && str_contains($apache, 'php[0-9]?') && str_contains($apache, 'Require all denied'), 'Apache caches immutable uploads only in private browser caches');
 studentPhotoCheck(str_contains($langInit, 'navigator.serviceWorker.register') && str_contains($worker, 'markaz-public-v6') && str_contains($worker, 'MAX_CACHED_ASSETS') && !str_contains($worker, 'uploads/students'), 'service worker cache version is refreshed without persisting private student photos');
-studentPhotoCheck(str_contains($resultJs, 'image.loading = "lazy"') && str_contains($checkJs, 'image.loading = "lazy"'), 'student result views keep native lazy loading');
+studentPhotoCheck(str_contains($resultJs, 'image.loading = "eager"') && str_contains($checkJs, 'image.loading = "lazy"'), 'the primary result-sheet photo loads eagerly while result-check thumbnails remain lazy');
 
 echo "PASS: academic-session student photo storage, retrieval, privacy-aware caching and lazy loading\n";
