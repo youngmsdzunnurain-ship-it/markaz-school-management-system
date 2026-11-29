@@ -1,5 +1,5 @@
--- Retire the obsolete Level 4 option without deleting any linked records.
+-- Retire the obsolete Level 4 / Level Four option without deleting linked records.
 -- Existing students, attendance, results, releases and archives remain intact.
 UPDATE online_class_levels
 SET is_active = 0
-WHERE name = 'Level 4' OR LOWER(TRIM(name)) = 'level four';
+WHERE LOWER(TRIM(name)) IN ('level 4', 'level four');
