@@ -8,7 +8,8 @@ WHERE DATABASE() = 'markaz_result_system'
   AND (
        (entity_type = 'finance_staff' AND entity_id IN (1,2,3))
     OR (entity_type = 'fee_payment' AND entity_id IN (1,10,11,12))
-    OR (entity_type = 'fee_refund' AND entity_id IN (1,10,11,12))
+    OR (entity_type = 'fee_refund' AND action IN ('fee_refund_requested','fee_refund_rejected','fee_refund_approved')
+        AND JSON_UNQUOTE(JSON_EXTRACT(details_json,'$.payment_id')) IN ('1','10','11','12'))
     OR (entity_type = 'salary_profile' AND entity_id IN (1,2,3,4))
     OR (entity_type = 'payroll_item' AND entity_id IN (19,20,21))
     OR (entity_type = 'payroll_period' AND action IN ('payroll_calculated','payroll_approved'))
