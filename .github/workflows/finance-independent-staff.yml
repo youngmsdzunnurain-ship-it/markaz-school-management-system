@@ -74,7 +74,6 @@ jobs:
           php -l api/finance/index.php
           php -l api/finance/payroll.php
           php -l api/settings/accounts.php
-          php -l scripts/dev/seed-teacher-preview.php
           php -l tests/teacher-account-gender-preview.test.php
           php -l tests/finance-receipts-payroll-workspace-regression.test.php
           php -l api/finance/term-fees.php
