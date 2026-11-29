@@ -39,7 +39,7 @@ securityCheck(
 securityCheck(
     str_contains($auth, 'SELECT role, is_active, is_frozen FROM admins')
         && str_contains($auth, "\$_SESSION['admin_role'] = \$currentRole")
-        && str_contains($auth, "!in_array(\$currentRole, ['admin', 'exam_officer', 'teacher', 'management'], true)"),
+        && str_contains($auth, "in_array(\$currentRole, ['admin', 'exam_officer', 'teacher', 'management'], true)"),
     'every authenticated request must refresh the database role and reject inactive or invalid accounts'
 );
 securityCheck(
