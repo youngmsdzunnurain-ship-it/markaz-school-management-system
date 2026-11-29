@@ -32,6 +32,8 @@ jobs:
           php -l tests/admin-password-reset.test.php
           php -l app/helpers/student-photos.php
           php -l api/students/photo.php
+          php -l public/api/students/photo.php
+          php -l public/api/students/photos.php
           php -l api/students/photos.php
           php -l scripts/migrate-student-photos-private.php
           php -l app/helpers/website-image-storage.php
