@@ -55,7 +55,22 @@ foreach ($rows as $row) {
         continue;
     }
 
+    if (!function_exists('imagecreatefromstring') || !function_exists('imagejpeg')) {
+        fwrite(STDERR, "FAIL: PHP GD is required for photo migration.\\n");
+        exit(1);
+    }
     $info = @getimagesize($source);
+    $validDimensions = is_array($info)
+        && (int) ($info[0] ?? 0) > 0
+        && (int) ($info[1] ?? 0) > 0
+        && (int) $info[0] <= 6000
+        && (int) $info[1] <= 6000
+        && ((int) $info[0] * (int) $info[1]) <= 12000000;
+    if (!$validDimensions) {
+        fwrite(STDERR, "SKIP student {$studentId}: legacy image dimensions exceed the safe limit.\\n");
+        $failed++;
+        continue;
+    }
     $raw = @file_get_contents($source);
     $image = is_string($raw) ? @imagecreatefromstring($raw) : false;
     if (!is_array($info) || $image === false || empty($info[0]) || empty($info[1])) {
