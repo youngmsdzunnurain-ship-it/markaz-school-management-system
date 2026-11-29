@@ -116,8 +116,8 @@
 
                     <div id="accountOnlineClassPermission" hidden>
                         <fieldset class="account-permission-group">
-                            <legend>MARKAZ Online Class access</legend>
-                            <label class="account-check"><input type="checkbox" id="accountCanAccessOnlineClass"> Allow this account to manage Online Class students, subjects, attendance, results and level settings</label>
+                            <legend>Online Learning access</legend>
+                            <label class="account-check"><input type="checkbox" id="accountCanAccessOnlineClass"> Allow this account to manage Online Learning students, subjects, attendance, results and level settings</label>
                         </fieldset>
                     </div>
 

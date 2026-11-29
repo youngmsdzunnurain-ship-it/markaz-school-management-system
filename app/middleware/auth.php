@@ -346,7 +346,7 @@ function requireAdminOrManagementPermission(string $permissionKey): void
     exit;
 }
 
-/** Access to the independent MARKAZ Online Class workspace. */
+/** Access to the independent Online Learning workspace. */
 function onlineClassPermissionAllowed(): bool
 {
     $role = currentAdminRole();
@@ -375,7 +375,7 @@ function requireOnlineClassAccess(): void
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success' => false,
-            'message' => 'MARKAZ Online Class access has not been assigned to this account.'
+            'message' => 'Online Learning access has not been assigned to this account.'
         ]);
         exit;
     }

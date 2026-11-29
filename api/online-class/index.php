@@ -12,7 +12,7 @@ $levels = $levelStmt->fetchAll(PDO::FETCH_ASSOC);
 $levelIds = array_map(static fn($row)=>(int)$row['id'], $levels);
 $validLevel = static function($value) use ($levelIds): int {
     $id = filter_var($value, FILTER_VALIDATE_INT);
-    if (!$id || !in_array((int)$id, $levelIds, true)) onlineClassJsonError(422,'Choose a valid Online Class level.');
+    if (!$id || !in_array((int)$id, $levelIds, true)) onlineClassJsonError(422,'Choose a valid Online Learning level.');
     return (int)$id;
 };
 if ($method === 'GET') {
@@ -102,7 +102,7 @@ if ($method === 'GET') {
         $release->execute([$levelId,$session,$term]);
         onlineClassJson(['success'=>true,'results'=>$stmt->fetchAll(PDO::FETCH_ASSOC),'is_released'=>(bool)$release->fetchColumn(),'level_id'=>$levelId,'academic_session'=>$session,'term'=>$term]);
     }
-    onlineClassJsonError(404,'Unknown Online Class request.');
+    onlineClassJsonError(404,'Unknown Online Learning request.');
 }
 if ($method !== 'POST') onlineClassJsonError(405,'Use GET or POST.');
 attendanceRequireSafePost();
@@ -112,7 +112,7 @@ if($action==='set_portal_access'){
     $enabled=filter_var($data['enabled']??false,FILTER_VALIDATE_BOOLEAN)?'1':'0';
     $stmt=$pdo->prepare("INSERT INTO settings(setting_key,setting_value,setting_type) VALUES('online_class_student_access',?,'boolean') ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value),setting_type='boolean'");
     $stmt->execute([$enabled]);
-    onlineClassJson(['success'=>true,'message'=>$enabled==='1'?'Online Class student login has been enabled.':'Online Class student login has been disabled.']);
+    onlineClassJson(['success'=>true,'message'=>$enabled==='1'?'Online Learning student login has been enabled.':'Online Learning student login has been disabled.']);
 }
 if($action==='create_level'){
     $name=trim((string)($data['name']??''));
@@ -120,7 +120,7 @@ if($action==='create_level'){
     $sort=(int)$pdo->query('SELECT COALESCE(MAX(sort_order),0)+1 FROM online_class_levels')->fetchColumn();
     try{$stmt=$pdo->prepare('INSERT INTO online_class_levels(name,sort_order) VALUES(?,?)');$stmt->execute([$name,$sort]);}
     catch(PDOException $e){if((string)$e->getCode()==='23000') onlineClassJsonError(409,'That level already exists.');throw $e;}
-    onlineClassJson(['success'=>true,'message'=>'New Online Class level created.','level'=>['id'=>(int)$pdo->lastInsertId(),'name'=>$name,'sort_order'=>$sort]],201);
+    onlineClassJson(['success'=>true,'message'=>'New Online Learning level created.','level'=>['id'=>(int)$pdo->lastInsertId(),'name'=>$name,'sort_order'=>$sort]],201);
 }
 if($action==='save_level'){
     $id=$validLevel($data['id']??0);
@@ -155,7 +155,7 @@ if($action==='set_student_status'){
     if(!$id||$active===null) onlineClassJsonError(422,'Choose a valid student and account status.');
     $exists=$pdo->prepare('SELECT id FROM online_class_students WHERE id=? LIMIT 1');
     $exists->execute([$id]);
-    if(!$exists->fetchColumn()) onlineClassJsonError(404,'Online Class student not found.');
+    if(!$exists->fetchColumn()) onlineClassJsonError(404,'Online Learning student not found.');
     $stmt=$pdo->prepare('UPDATE online_class_students SET is_active=? WHERE id=?');
     $stmt->execute([$active?1:0,$id]);
     onlineClassJson(['success'=>true,'message'=>$active?'Online student account reactivated.':'Online student account deactivated.','is_active'=>$active?1:0]);
@@ -177,7 +177,7 @@ if($action==='save_student'){
         $verify=$pdo->prepare('SELECT id,admission_number,first_name,middle_name,last_name,gender,level_id,section,email,phone,is_active FROM online_class_students WHERE id=? LIMIT 1');
         $verify->execute([$id]);
         $updated=$verify->fetch(PDO::FETCH_ASSOC);
-        if(!$updated) onlineClassJsonError(404,'Online Class student not found after saving.');
+        if(!$updated) onlineClassJsonError(404,'Online Learning student not found after saving.');
         onlineClassJson(['success'=>true,'message'=>'Online student details saved successfully.','student'=>$updated]);
     }
     $password='M'.bin2hex(random_bytes(6)).'!';
@@ -201,13 +201,13 @@ if($action==='save_attendance'){
     $rosterStmt=$pdo->prepare($rosterSql);$rosterStmt->execute($levelId?[$levelId]:[]);
     $roster=array_map('intval',$rosterStmt->fetchAll(PDO::FETCH_COLUMN));
     $ids=array_map('intval',array_keys($records));$submitted=$ids;sort($roster);sort($submitted);
-    if($submitted!==$roster) onlineClassJsonError(409,'The selected Online Class roster changed or is incomplete. Reload attendance before saving.');
+    if($submitted!==$roster) onlineClassJsonError(409,'The selected Online Learning roster changed or is incomplete. Reload attendance before saving.');
     $placeholders=implode(',',array_fill(0,count($ids),'?'));
     $check=$pdo->prepare("SELECT id FROM online_class_students WHERE is_active=1 AND id IN ($placeholders)");$check->execute($ids);
     if(count($check->fetchAll(PDO::FETCH_COLUMN))!==count(array_unique($ids))) onlineClassJsonError(422,'An attendance student is invalid.');
     $save=$pdo->prepare('INSERT INTO online_class_attendance(student_id,attendance_date,status,remarks,marked_by) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE status=VALUES(status),remarks=VALUES(remarks),marked_by=VALUES(marked_by)');
     $pdo->beginTransaction();try{foreach($records as $studentId=>$record){$status=(string)($record['status']??'');if(!in_array($status,['present','absent','late','excused'],true)) onlineClassJsonError(422,'Choose a valid attendance status for every student.');$save->execute([(int)$studentId,$date,$status,trim((string)($record['remarks']??''))?:null,$staffId]);}$pdo->commit();}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
-    onlineClassJson(['success'=>true,'message'=>'Online Class attendance saved.']);
+    onlineClassJson(['success'=>true,'message'=>'Online Learning attendance saved.']);
 }
 if($action==='save_result'){
     $studentId=filter_var($data['student_id']??null,FILTER_VALIDATE_INT);$subjectId=filter_var($data['subject_id']??null,FILTER_VALIDATE_INT);
@@ -224,7 +224,7 @@ if($action==='save_result'){
     }
     $stmt=$pdo->prepare('INSERT INTO online_class_results(student_id,subject_id,academic_session,term,attendance_score,test_score,exam_score,teacher_remark,director_remark,created_by,updated_by) VALUES(?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE attendance_score=VALUES(attendance_score),test_score=VALUES(test_score),exam_score=VALUES(exam_score),teacher_remark=VALUES(teacher_remark),director_remark=VALUES(director_remark),updated_by=VALUES(updated_by)');
     $stmt->execute([$studentId,$subjectId,$session,$term,$scores['attendance_score'],$scores['test_score'],$scores['exam_score'],$teacherRemark?:null,$directorRemark?:null,$staffId,$staffId]);
-    onlineClassJson(['success'=>true,'message'=>'Online Class result saved.']);
+    onlineClassJson(['success'=>true,'message'=>'Online Learning result saved.']);
 }
 if($action==='release_results'){
     $levelId=$validLevel($data['level_id']??0);$session=trim((string)($data['academic_session']??''));$term=(string)($data['term']??'');
@@ -244,6 +244,6 @@ if($action==='release_results'){
     }
     $stmt=$pdo->prepare('INSERT INTO online_class_result_releases(level_id,academic_session,term,is_released,released_by,released_at) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE is_released=VALUES(is_released),released_by=VALUES(released_by),released_at=VALUES(released_at)');
     $stmt->execute([$levelId,$session,$term,$released?:0,$released?$staffId:null,$released?date('Y-m-d H:i:s'):null]);
-    onlineClassJson(['success'=>true,'message'=>$released?'Online Class results released.':'Online Class results hidden from students.']);
+    onlineClassJson(['success'=>true,'message'=>$released?'Online Learning results released.':'Online Learning results hidden from students.']);
 }
-onlineClassJsonError(404,'Unknown Online Class action.');
+onlineClassJsonError(404,'Unknown Online Learning action.');

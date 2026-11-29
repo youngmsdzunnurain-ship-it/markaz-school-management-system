@@ -57,4 +57,4 @@ $_SESSION['online_student_id']=(int)$student['id'];
 $_SESSION['online_student_name']=trim($student['first_name'].' '.($student['middle_name']??'').' '.$student['last_name']);
 $_SESSION['online_student_academic_session']=$session;
 $_SESSION['online_student_term']=$term;
-echo json_encode(['success'=>true,'message'=>'Welcome to MARKAZ Online Class.','student'=>['name'=>$_SESSION['online_student_name'],'admission_number'=>$student['admission_number'],'level'=>$student['level_name'],'section'=>$student['section'],'academic_session'=>$session,'term'=>$term]]);
+echo json_encode(['success'=>true,'message'=>'Welcome to Online Learning.','student'=>['name'=>$_SESSION['online_student_name'],'admission_number'=>$student['admission_number'],'level'=>$student['level_name'],'section'=>$student['section'],'academic_session'=>$session,'term'=>$term]]);

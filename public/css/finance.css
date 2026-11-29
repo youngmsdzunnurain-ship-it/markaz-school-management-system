@@ -1392,3 +1392,32 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 .metric-grid:not(.finance-overview-metrics) .metric:nth-child(odd){border-top:3px solid #267247}
 .metric-grid:not(.finance-overview-metrics) .metric:nth-child(even){border-top:3px solid #c8a43a}
 @media(max-width:760px){#financeAuditPanel .finance-audit-disclosure .disclosure-hint{display:none}}
+
+/* Student fee workspace: consistent green/gold hierarchy and generous report sections. */
+.finance-workspace-page .finance-menu-control{display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+.finance-workspace-page .topbar{justify-content:flex-start;gap:14px;}
+.finance-workspace-page .topbar>div{flex:0 1 auto;text-align:left;}
+.finance-workspace-page .topbar h1{text-align:left;}
+.finance-overview-metrics .metric:nth-child(odd){border-top:4px solid #c8a43a;}
+.finance-overview-metrics .metric:nth-child(even){border-top:4px solid #17643a;}
+.finance-overview-metrics .metric:nth-child(odd) .metric-icon{background:#fff7df;color:#8b6813;}
+.finance-overview-metrics .metric:nth-child(even) .metric-icon{background:#e8f4ec;color:#17643a;}
+#studentFeesSummary>div,#studentStatementSummary>div,#feeArrearsSummary>div{position:relative;overflow:hidden;border-top:4px solid #c8a43a;}
+#studentFeesSummary>div:nth-child(even),#studentStatementSummary>div:nth-child(even),#feeArrearsSummary>div:nth-child(even){border-top-color:#17643a;}
+.student-fee-section{position:relative;overflow:hidden;border-top:4px solid #c8a43a;}
+.student-fee-section:nth-child(even){border-top-color:#17643a;}
+.student-fees-register-disclosure,.fee-report-disclosure{display:block;margin-top:14px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden;}
+.student-fees-register-disclosure>summary,.fee-report-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;background:linear-gradient(90deg,#f8f4e7,#edf6ef);color:#244b35;font-weight:800;cursor:pointer;list-style:none;}
+.student-fees-register-disclosure>summary::-webkit-details-marker,.fee-report-disclosure>summary::-webkit-details-marker{display:none;}
+.student-fees-register-disclosure>summary::after,.fee-report-disclosure>summary::after{content:"＋";color:#8b6813;font-size:18px;font-weight:800;}
+.student-fees-register-disclosure[open]>summary::after,.fee-report-disclosure[open]>summary::after{content:"−";}
+.student-fees-register-disclosure>.table-wrap,.fee-report-disclosure-body{padding:14px;}
+.fee-report-panel{width:100%;margin:0 0 18px;}
+.fee-report-disclosure-body>.panel-heading{margin-top:4px;}
+@media(max-width:720px){.student-fees-register-disclosure>summary,.fee-report-disclosure>summary{align-items:flex-start;padding:13px;}.student-fees-register-disclosure>.table-wrap,.fee-report-disclosure-body{padding:9px;}}
+
+/* Keep every student-fee metric and academic-period tile visually distinct. */
+.student-fees-summary>div{border-top:4px solid #c8a43a;}
+.student-fees-summary>div:nth-child(even){border-top-color:#17643a;}
+.student-fees-period-grid>div{border-top:4px solid #c8a43a;}
+.student-fees-period-grid>div:nth-child(even){border-top-color:#17643a;}

@@ -13,8 +13,8 @@ function populateAcademicSessions() {
 async function loadOptions() {
   const response = await fetch('api/online-class/portal-options.php',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
   const data = await response.json().catch(()=>({}));
-  if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load Online Class levels.');
-  if (!Array.isArray(data.levels)) throw new Error('Online Class setup is incomplete. Please contact the school administrator.');
+  if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load Online Learning levels.');
+  if (!Array.isArray(data.levels)) throw new Error('Online Learning setup is incomplete. Please contact the school administrator.');
   const select = $('onlineLevel');
   select.innerHTML = '<option value="">Choose your level</option>' + data.levels.map(level=>'<option value="'+Number(level.id)+'">'+escapeHtml(level.name)+'</option>').join('');
   select.disabled = data.levels.length === 0;
@@ -29,7 +29,7 @@ function showLockoutCountdown(lockout, button) {
  const render = () => {
   const days = Math.floor(remaining / 86400), hours = Math.floor((remaining % 86400) / 3600);
   const minutes = Math.floor((remaining % 3600) / 60), seconds = remaining % 60;
-  showMessage('Online Class access is locked. Time remaining: ' + days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's.', 'error');
+  showMessage('Online Learning access is locked. Time remaining: ' + days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's.', 'error');
   if (remaining <= 0) { clearInterval(lockoutTimer); lockoutTimer = null; button.disabled = false; button.removeAttribute('aria-busy'); showMessage('The lockout period has ended. The server will verify your next sign-in.', 'success'); return; }
   remaining -= 1;
  };

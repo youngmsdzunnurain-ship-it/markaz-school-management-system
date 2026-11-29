@@ -15,7 +15,7 @@ $action = (string) ($_GET['action'] ?? '');
 $validLevel = static function ($value) use ($pdo): int {
     $id = filter_var($value, FILTER_VALIDATE_INT);
     if (!$id || !$pdo->query('SELECT 1 FROM online_class_levels WHERE id=' . (int) $id . ' LIMIT 1')->fetchColumn()) {
-        onlineClassJsonError(422, 'Choose a valid Online Class level.');
+        onlineClassJsonError(422, 'Choose a valid Online Learning level.');
     }
     return (int) $id;
 };
@@ -97,7 +97,7 @@ if ($action === 'import_device_backup') {
         $archiveJson(['success'=>true,'message'=>'Encrypted device backup uploaded as a new online archive. The original device file remains unchanged.','archive_id'=>$archiveId,'record_count'=>count($rows)],201);
     } catch (Throwable $error) {
         if($pdo->inTransaction())$pdo->rollBack();
-        error_log('Online Class backup import failed: '.$error->getMessage());
+        error_log('Online Learning backup import failed: '.$error->getMessage());
         $archiveJson(['success'=>false,'message'=>'The backup could not be added online. No existing archive was replaced.'],500);
     }
 }
@@ -135,7 +135,7 @@ if (in_array($action, ['clear_attendance', 'clear_results'], true)) {
         $archiveJson(['success'=>true,'message'=>$typeToClear === 'attendance' ? 'Attendance records for the selected level have been cleared. Existing backups remain untouched.' : 'Only the selected level, academic session and term results have been cleared. Existing archives remain available.','deleted_count'=>$affected]);
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) $pdo->rollBack();
-        error_log('Online Class clear failed: '.$error->getMessage());
+        error_log('Online Learning clear failed: '.$error->getMessage());
         $archiveJson(['success'=>false,'message'=>'The clear operation failed. No partial changes were kept.'],500);
     }
 }
@@ -197,6 +197,6 @@ try {
     $archiveJson(['success'=>true,'message'=>'Encrypted device backup is ready to download. Keep the password safe; the file is not stored online.','filename'=>'markaz-online-'.$type.'-level-'.$levelId.'-'.date('Ymd-His').'-'.bin2hex(random_bytes(3)).'.mocbackup','mime'=>'application/vnd.markaz.online-class-backup','sha256'=>$encrypted['sha256'],'payload'=>$encrypted['payload'],'record_count'=>count($type === 'attendance' ? $payloadData['records'] : $payloadData['results'])]);
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    error_log('Online Class archive failed: ' . $error->getMessage());
+    error_log('Online Learning archive failed: ' . $error->getMessage());
     $archiveJson(['success'=>false,'message'=>'The backup could not be completed. No active records were changed.'],500);
 }

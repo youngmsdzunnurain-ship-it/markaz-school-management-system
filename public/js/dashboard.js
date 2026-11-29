@@ -135,7 +135,7 @@ async function loadAdmin() {
                 ["students", "Students", "./students.html", "fa-users"],
                 ["attendance", "Attendance", "./attendance.html", "fa-calendar-check"],
                 ["school_fees", "Finance", "./finance.html", "fa-wallet"],
-                ["online_class_access", "MARKAZ Online Class", "./online-class.html", "fa-laptop"],
+                ["online_class_access", "Online Learning", "./online-class.html", "fa-laptop"],
                 ["staff_messaging", "Let\u0027s Chat", "./staff-chat.html", "fa-comments"]
             ];
             const shortcutList = document.getElementById("managementDashboardShortcuts");
@@ -1106,7 +1106,7 @@ document.querySelectorAll(".quick-actions button").forEach((button) => {
             "Enter Results": "classes.html",
             "Print Results": "print-results.html",
             "Attendance": "attendance.html",
-            "MARKAZ Online Class": "online-class.html",
+            "Online Learning": "online-class.html",
             "Online Class": "online-class.html",
             "Finance": "finance.html",
             "Settings": "settings.html",

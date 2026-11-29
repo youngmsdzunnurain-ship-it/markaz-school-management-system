@@ -148,3 +148,9 @@ html[lang] body.online-workspace-page:not(#mkp) .online-stat-grid > * {
 html[lang] body.online-workspace-page:not(#mkp) .online-stat-grid strong,
 html[lang] body.online-workspace-page:not(#mkp) .online-stat-grid b { font-family: "Playfair Display", Georgia, serif; font-weight: 700; color: #123d2a; }
 @media screen { html[data-theme="dark"] body.online-workspace-page:not(#mkp) .online-stat-grid > * { border-color: rgba(255,255,255,.08); background: linear-gradient(180deg, #1f2b25, #1a241f); box-shadow: 0 8px 22px rgba(0,0,0,.3); } }
+
+/* Dashboard headline statistics: alternating MARKAZ green/gold top accents. */
+html[lang] body:not(#mkp) .stats-grid .stat-card{position:relative;overflow:hidden;border-top:4px solid #c8a43a;}
+html[lang] body:not(#mkp) .stats-grid .stat-card:nth-child(even){border-top-color:#17643a;}
+html[lang] body:not(#mkp) .stats-grid .stat-card:nth-child(odd) .stat-icon{background:#fff7df;color:#8b6813;}
+html[lang] body:not(#mkp) .stats-grid .stat-card:nth-child(even) .stat-icon{background:#e8f4ec;color:#17643a;}

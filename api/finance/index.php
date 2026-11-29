@@ -350,7 +350,7 @@ try {
         $attendanceMode=(string)($input['attendance_mode']??'time_based');
         $expectedArrival=trim((string)($input['expected_arrival']??''));
         $validArrival=$attendanceMode==='attendance_only'?$expectedArrival==='':preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/',$expectedArrival)===1;
-        $latenessRate=financeMoney($input['lateness_rate_per_minute']??'13',true);
+        $latenessRate=financeMoney($input['lateness_rate_per_minute']??'10',true);
         $deductLateness=($input['deduct_lateness']??'0')==='1';
         if($attendanceMode==='attendance_only'){$expectedArrival=null;$latenessRate='0.00';$deductLateness=false;}
         if($id<1||$name===''||mb_strlen($name)>160||$jobTitle===''||mb_strlen($jobTitle)>100
@@ -555,21 +555,31 @@ try {
         $id=(int)($input['payment_id']??0);$decision=(string)($input['decision']??'');
         if($id<1||!in_array($decision,['confirm','reject'],true))financeJson(['success'=>false,'message'=>'Invalid payment verification request.'],422);
         $pdo->beginTransaction();
+        $verificationPhase='lock payment';
         try{
             $st=$pdo->prepare('SELECT * FROM finance_fee_payments WHERE id=? FOR UPDATE');$st->execute([$id]);$payment=$st->fetch(PDO::FETCH_ASSOC);
             if(!$payment||$payment['status']!=='pending')financeJson(['success'=>false,'message'=>'Only pending payments can be verified.'],409);
             $new=$decision==='confirm'?'confirmed':'rejected';$actor=(int)$_SESSION['admin_id'];
+            $verificationPhase='update payment status';
             $up=$pdo->prepare('UPDATE finance_fee_payments SET status=?,verified_by=?,verified_at=NOW() WHERE id=?');$up->execute([$new,$actor,$id]);
             if($new==='confirmed'){
+                $verificationPhase='allocate payment to student invoices';
                 financeAllocatePayment($pdo,$id,(int)$payment['student_id'],(string)$payment['amount']);
+                $verificationPhase='post student payment journal';
                 financePostJournal($pdo,'fee_payment',$id,'Verified student fee payment',substr((string)$payment['paid_at'],0,10),[
                     ['account_id'=>financeAccountId($pdo,'1010'),'debit'=>$payment['amount'],'credit'=>'0.00'],
                     ['account_id'=>financeAccountId($pdo,'4000'),'debit'=>'0.00','credit'=>$payment['amount']]
                 ]);
             }
+            $verificationPhase='write payment audit record';
             financeAudit($pdo,'fee_payment_'.$new,'fee_payment',$id,[]);
             $pdo->commit();
-        }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();if($e instanceof DomainException)financeJson(['success'=>false,'message'=>$e->getMessage()],422);throw $e;}
+        }catch(Throwable $e){
+            if($pdo->inTransaction())$pdo->rollBack();
+            error_log('MARKAZ student fee payment verification failed [payment='.$id.', phase='.$verificationPhase.']: '.$e->getMessage());
+            if($e instanceof DomainException)financeJson(['success'=>false,'message'=>$e->getMessage()],422);
+            throw $e;
+        }
         financeJson(['success'=>true,'message'=>'Payment '.$new.'.']);
     }
 

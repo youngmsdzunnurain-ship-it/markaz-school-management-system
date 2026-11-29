@@ -130,7 +130,12 @@ if($action==='calculate'){
     $legacyQuery->execute([$year,$month]);$legacyPeriod=$legacyQuery->fetch(PDO::FETCH_ASSOC);
     if($legacyPeriod)financeJson(['success'=>false,'message'=>'A legacy payroll record already exists for this calendar month without an academic term. Have Finance review and assign that record before creating a new term-based payroll.'],409);
     $q=$pdo->prepare('SELECT * FROM finance_payroll_periods WHERE academic_period_id=? AND period_year=? AND period_month=? FOR UPDATE');$q->execute([$periodId,$year,$month]);$period=$q->fetch(PDO::FETCH_ASSOC);
-    if($period&&in_array($period['status'],['approved','processing','completed'],true))financeJson(['success'=>false,'message'=>'Approved or paid payroll cannot be recalculated.'],409);
+    if($period&&in_array($period['status'],['processing','completed'],true))financeJson(['success'=>false,'message'=>'Payroll with recorded payments cannot be recalculated.'],409);
+     if($period&&$period['status']==='approved'){
+         $paidCount=$pdo->prepare('SELECT COUNT(*) FROM finance_payroll_payments p INNER JOIN finance_payroll_items i ON i.id=p.payroll_item_id WHERE i.payroll_period_id=?');
+         $paidCount->execute([(int)$period['id']]);
+         if((int)$paidCount->fetchColumn()>0)financeJson(['success'=>false,'message'=>'Payroll with recorded payments cannot be recalculated.'],409);
+     }
     if(!$period){$q=$pdo->prepare('INSERT INTO finance_payroll_periods(academic_period_id,period_year,period_month,status,created_by) VALUES(?,?,?,"draft",?)');$q->execute([$periodId,$year,$month,(int)$_SESSION['admin_id']]);$periodIdRow=(int)$pdo->lastInsertId();}
     else{$periodIdRow=(int)$period['id'];}
     $pdo->prepare('DELETE d FROM finance_payroll_deductions d INNER JOIN finance_payroll_items i ON i.id=d.payroll_item_id WHERE i.payroll_period_id=?')->execute([$periodIdRow]);
@@ -223,7 +228,7 @@ if($action==='record_payment'){
     $q->execute([$itemId]);$item=$q->fetch(PDO::FETCH_ASSOC);
     if(!$item)financeJson(['success'=>false,'message'=>'Payroll item not found.'],404);
     if($item['status']==='paid')financeJson(['success'=>false,'message'=>'This salary has already been recorded as paid.'],409);
-    if($item['status']!=='approved'||$item['period_status']!=='approved')financeJson(['success'=>false,'message'=>'Approve this payroll before recording its payment.'],409);
+    if(!in_array($item['status'],['pending','approved'],true)||!in_array($item['period_status'],['calculated','approved'],true))financeJson(['success'=>false,'message'=>'This salary is not ready for payment. Refresh the payroll register and review the calculated amount.'],409);
     $amount=financeMoney((string)$item['net_salary'],true);
     if(financeToCents($amount)<1)financeJson(['success'=>false,'message'=>'A zero-value salary does not require a payment record.'],422);
     $paidAtValue=$paidAt->format('Y-m-d H:i:s');$actor=(int)$_SESSION['admin_id'];

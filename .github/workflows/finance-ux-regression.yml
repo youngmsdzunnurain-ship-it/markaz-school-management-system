@@ -5,21 +5,52 @@ on:
     paths:
       - 'api/attendance/teachers.php'
       - 'api/finance/index.php'
+      - 'api/finance/payroll.php'
+      - 'api/online-class/student-login.php'
+      - 'api/online-class/index.php'
+      - 'api/online-class/portal-options.php'
+      - 'api/online-class/student-results.php'
+      - 'api/online-class/archives.php'
+      - 'api/settings/account-device-activity.php'
+      - 'app/middleware/auth.php'
       - 'public/finance.html'
       - 'public/attendance.html'
+      - 'public/online-class.html'
+      - 'public/online-class-login.html'
+      - 'public/online-class-portal.html'
+      - 'public/home.html'
+      - 'public/settings.html'
+      - 'README.md'
+      - 'tools/THEMES-README.md'
+      - 'tools/i18n/dictionary/html2.tsv'
+      - 'tools/i18n/dictionary/html3.tsv'
+      - 'tools/i18n/dictionary/php1.tsv'
+      - 'tools/i18n/dictionary/js1.tsv'
       - 'public/settings.html'
       - 'public/css/settings.css'
       - 'public/js/finance.js'
       - 'public/js/teacher-attendance.js'
       - 'public/css/finance.css'
+      - 'public/css/attendance.css'
+      - 'public/css/dashboard-polish-2026.css'
       - 'public/css/teacher-attendance.css'
       - 'public/teacher-attendance.html'
       - 'public/dashboard.html'
       - 'public/js/dashboard.js'
+      - 'public/js/online-class-login.js'
+      - 'public/js/online-class.js'
+      - 'public/js/online-class-report.js'
+      - 'public/js/online-class-portal.js'
+      - 'public/js/account-management.js'
+      - 'public/js/settings.js'
       - 'tests/finance-roster-receipts-audit-regression.test.php'
       - 'tests/finance-attendance-polish-regression.test.php'
       - 'tests/teacher-attendance-policy-regression.test.php'
       - 'tests/finance-term-fees-regression.test.php'
+      - 'tests/markaz-workspace-consistency-regression.test.php'
+      - 'tests/online-class-regression.test.php'
+      - 'tests/online-class-portal-ui-regression.test.php'
+      - 'tests/online-class-archives-device-activity.test.php'
 jobs:
   finance-ux:
     runs-on: ubuntu-latest
@@ -38,13 +69,31 @@ jobs:
           set -e
           php -l api/attendance/teachers.php
           php -l api/finance/index.php
+          php -l api/finance/payroll.php
+          php -l api/online-class/student-login.php
+          php -l api/online-class/index.php
+          php -l api/online-class/portal-options.php
+          php -l api/online-class/student-results.php
+          php -l api/online-class/archives.php
+          php -l api/settings/account-device-activity.php
+          php -l app/middleware/auth.php
           php -l tests/finance-attendance-polish-regression.test.php
           php -l tests/finance-roster-receipts-audit-regression.test.php
           php -l tests/teacher-attendance-policy-regression.test.php
           php -l tests/finance-term-fees-regression.test.php
+          php -l tests/markaz-workspace-consistency-regression.test.php
+          php -l tests/online-class-regression.test.php
+          php -l tests/online-class-portal-ui-regression.test.php
+          php -l tests/online-class-archives-device-activity.test.php
           node --check public/js/finance.js
           node --check public/js/teacher-attendance.js
           node --check public/js/dashboard.js
+          node --check public/js/online-class-login.js
+          node --check public/js/online-class.js
+          node --check public/js/online-class-report.js
+          node --check public/js/online-class-portal.js
+          node --check public/js/account-management.js
+          node --check public/js/settings.js
       - name: Run Finance and teacher attendance regressions
         run: |
           set -e
@@ -52,3 +101,7 @@ jobs:
           php tests/finance-roster-receipts-audit-regression.test.php
           php tests/teacher-attendance-policy-regression.test.php
           php tests/finance-term-fees-regression.test.php
+          php tests/markaz-workspace-consistency-regression.test.php
+          php tests/online-class-regression.test.php
+          php tests/online-class-portal-ui-regression.test.php
+          php tests/online-class-archives-device-activity.test.php

@@ -96,16 +96,16 @@ Invalid value for {}.	قيمة غير صالحة لـ {0}.
 Level settings saved.	تم حفظ إعدادات المرحلة.
 Logged out successfully.	تم تسجيل الخروج بنجاح.
 Login successful.	تم تسجيل الدخول بنجاح.
-MARKAZ Online Class access has not been assigned to this account.	لم يتم إسناد الدخول إلى فصل MARKAZ الإلكتروني لهذا الحساب.
+Online Learning access has not been assigned to this account.	لم يتم إسناد الدخول إلى فصل MARKAZ الإلكتروني لهذا الحساب.
 Method not allowed.	الطريقة غير مسموح بها.
 Name is required.	الاسم مطلوب.
-New Online Class level created.	تم إنشاء مرحلة جديدة في الفصل الإلكتروني.
+New Online Learning level created.	تم إنشاء مرحلة جديدة في الفصل الإلكتروني.
 No current academic period is configured.	لم يتم إعداد فترة أكاديمية حالية.
 No valid settings supplied.	لم يتم تقديم إعدادات صالحة.
-Online Class attendance saved.	تم حفظ حضور الفصل الإلكتروني.
-Online Class result saved.	تم حفظ نتيجة الفصل الإلكتروني.
-Online Class student login is currently closed.	تسجيل دخول طلاب الفصل الإلكتروني مغلق حالياً.
-Online Class student portal is currently closed.	بوابة طلاب الفصل الإلكتروني مغلقة حالياً.
+Online Learning attendance saved.	تم حفظ حضور الفصل الإلكتروني.
+Online Learning result saved.	تم حفظ نتيجة الفصل الإلكتروني.
+Online Learning student login is currently closed.	تسجيل دخول طلاب الفصل الإلكتروني مغلق حالياً.
+Online Learning student portal is currently closed.	بوابة طلاب الفصل الإلكتروني مغلقة حالياً.
 Online student created. Give the learner their admission number, level and section for result lookup.	تم إنشاء الطالب الإلكتروني. زوّد الطالب برقم القبول والمرحلة والشعبة للاطلاع على النتيجة.
 Online student details saved successfully.	تم حفظ بيانات الطالب الإلكتروني بنجاح.
 Only JPG, PNG and WEBP images are allowed.	يُسمح فقط بصور JPG وPNG وWEBP.
@@ -191,7 +191,7 @@ This exact backup is already stored online. No duplicate was created.	هذه ا�
 This login page is not configured for the requested account role.	صفحة الدخول هذه غير مهيأة لدور الحساب المطلوب.
 This workspace has not been assigned to your Management account.	لم يتم إسناد مساحة العمل هذه إلى حساب الإدارة الخاص بك.
 Too many failed attempts. This account is locked for 7 days.	محاولات فاشلة كثيرة. تم إقفال هذا الحساب لمدة 7 أيام.
-Too many unsuccessful sign-in attempts. This Online Class account is locked for 3 days.	محاولات تسجيل دخول فاشلة كثيرة. تم إقفال حساب الفصل الإلكتروني هذا لمدة 3 أيام.
+Too many unsuccessful sign-in attempts. This Online Learning account is locked for 3 days.	محاولات تسجيل دخول فاشلة كثيرة. تم إقفال حساب الفصل الإلكتروني هذا لمدة 3 أيام.
 Unable to calculate class result completion.	تعذّر حساب اكتمال نتائج الفصل.
 Unable to clear academic entry data. The database transaction was rolled back.	تعذّر مسح بيانات الإدخال الأكاديمي. تم التراجع عن عملية قاعدة البيانات.
 Unable to create the profile image directory.	تعذّر إنشاء مجلد الصور الشخصية.
@@ -221,7 +221,7 @@ Use GET or POST.	استخدم GET أو POST.
 Use at least 12 characters with uppercase, lowercase, a number and a symbol.	استخدم 12 حرفاً على الأقل مع أحرف كبيرة وصغيرة ورقم ورمز.
 Valid class context is required.	يلزم سياق فصل صالح.
 Website and social links saved.	تم حفظ روابط الموقع والتواصل الاجتماعي.
-Welcome to MARKAZ Online Class.	مرحباً بك في فصل MARKAZ الإلكتروني.
+Welcome to Online Learning.	مرحباً بك في فصل MARKAZ الإلكتروني.
 You are not assigned to this class and subject.	أنت غير مسند إلى هذا الفصل وهذه المادة.
 You are not assigned to this class.	أنت غير مسند إلى هذا الفصل.
 You are not permitted to edit memorization details.	غير مصرّح لك بتعديل تفاصيل الحفظ.
