@@ -350,7 +350,7 @@ try {
         $attendanceMode=(string)($input['attendance_mode']??'time_based');
         $expectedArrival=trim((string)($input['expected_arrival']??''));
         $validArrival=$attendanceMode==='attendance_only'?$expectedArrival==='':preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/',$expectedArrival)===1;
-        $latenessRate=financeMoney($input['lateness_rate_per_minute']??'13',true);
+        $latenessRate=financeMoney($input['lateness_rate_per_minute']??'10',true);
         $deductLateness=($input['deduct_lateness']??'0')==='1';
         if($attendanceMode==='attendance_only'){$expectedArrival=null;$latenessRate='0.00';$deductLateness=false;}
         if($id<1||$name===''||mb_strlen($name)>160||$jobTitle===''||mb_strlen($jobTitle)>100
