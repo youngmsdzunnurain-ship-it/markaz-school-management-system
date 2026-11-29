@@ -287,7 +287,7 @@ try {
         $bankAccountName = trim((string)($input['bank_account_name'] ?? ''));
         $bankName = trim((string)($input['bank_name'] ?? ''));
         $initialSalary = financeMoney($input['initial_salary'] ?? '', true);
-        $latenessRate = financeMoney($input['lateness_rate_per_minute'] ?? '13', true);
+        $latenessRate = financeMoney($input['lateness_rate_per_minute'] ?? '10', true);
         $attendanceMode = (string)($input['attendance_mode'] ?? 'time_based');
         $expectedArrival = trim((string)($input['expected_arrival'] ?? ''));
         $validArrival = $attendanceMode === 'attendance_only' ? $expectedArrival === '' : preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $expectedArrival) === 1;
