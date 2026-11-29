@@ -17,6 +17,7 @@ $curriculumHelper = file_get_contents(__DIR__ . '/../app/helpers/ss-curriculum.p
 $classResultsApi = file_get_contents(__DIR__ . '/../api/results/class.php');
 $classSubjectsListApi = file_get_contents(__DIR__ . '/../api/class-subjects/list.php');
 $availableSubjectsApi = file_get_contents(__DIR__ . '/../api/class-subjects/available.php');
+$saveApi = file_get_contents(__DIR__ . '/../api/class-subjects/save.php');
 
 $expected = [
     'Quran', 'English', 'Mathematics', 'Biology', 'Chemistry',
@@ -56,8 +57,6 @@ ssSubjectsCheck(
         && str_contains($saveApi, 'ensureSeniorSecondaryCurriculum'),
     'The approved SS curriculum is applied only by the explicit save action and only to its selected class'
 );
-
-$saveApi = file_get_contents(__DIR__ . '/../api/class-subjects/save.php');
 
 ssSubjectsCheck(
     !str_contains($classResultsApi, 'ensureSeniorSecondaryCurriculum')
