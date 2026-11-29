@@ -1367,10 +1367,7 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 .student-statement-disclosure .disclosure-hint{margin-left:auto;color:#718078;font-size:10px;font-weight:600}
 .student-statement-disclosure-body{padding-top:14px}
 .student-statement-disclosure-body>.table-wrap{margin:12px 0}
-.finance-overview-metrics .metric:nth-child(odd){border-top:3px solid #267247}
-.finance-overview-metrics .metric:nth-child(even){border-top:3px solid #c8a43a}
-.finance-overview-metrics .metric:nth-child(even) .metric-icon{background:#fbf4df;color:#a47b16}
-.finance-overview-metrics .metric:nth-child(odd) .metric-icon{background:#e8f3e9;color:#267247}
+
 .finance-workspace-page .metric:not(.finance-overview-metrics .metric){border-top:3px solid #e4ebdf}
 @media(max-width:760px){
  .finance-audit-controls{width:100%;align-items:stretch}
@@ -1389,8 +1386,7 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 #financeAuditPanel .finance-audit-disclosure>summary:after{content:"+";font-size:19px;color:#b28b24}
 #financeAuditPanel .finance-audit-disclosure[open]>summary:after{content:"−"}
 #financeAuditPanel .finance-audit-disclosure-body{padding-top:10px}
-.metric-grid:not(.finance-overview-metrics) .metric:nth-child(odd){border-top:3px solid #267247}
-.metric-grid:not(.finance-overview-metrics) .metric:nth-child(even){border-top:3px solid #c8a43a}
+
 @media(max-width:760px){#financeAuditPanel .finance-audit-disclosure .disclosure-hint{display:none}}
 
 /* Student fee workspace: consistent green/gold hierarchy and generous report sections. */
@@ -1398,10 +1394,7 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 .finance-workspace-page .topbar{justify-content:flex-start;gap:14px;}
 .finance-workspace-page .topbar>div{flex:0 1 auto;text-align:left;}
 .finance-workspace-page .topbar h1{text-align:left;}
-.finance-overview-metrics .metric:nth-child(odd){border-top:4px solid #c8a43a;}
-.finance-overview-metrics .metric:nth-child(even){border-top:4px solid #17643a;}
-.finance-overview-metrics .metric:nth-child(odd) .metric-icon{background:#fff7df;color:#8b6813;}
-.finance-overview-metrics .metric:nth-child(even) .metric-icon{background:#e8f4ec;color:#17643a;}
+
 #studentFeesSummary>div,#studentStatementSummary>div,#feeArrearsSummary>div{position:relative;overflow:hidden;border-top:4px solid #c8a43a;}
 #studentFeesSummary>div:nth-child(even),#studentStatementSummary>div:nth-child(even),#feeArrearsSummary>div:nth-child(even){border-top-color:#17643a;}
 .student-fee-section{position:relative;overflow:hidden;border-top:4px solid #c8a43a;}
@@ -1421,3 +1414,32 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 .student-fees-summary>div:nth-child(even){border-top-color:#17643a;}
 .student-fees-period-grid>div{border-top:4px solid #c8a43a;}
 .student-fees-period-grid>div:nth-child(even){border-top-color:#17643a;}
+
+
+/* Finance top navigation: title stays beside the menu; account stays at the far right. */
+.finance-workspace-page .topbar{justify-content:flex-start;gap:14px}
+.finance-workspace-page .topbar>.finance-title-group{flex:0 1 auto;min-width:0;text-align:left}
+.finance-workspace-page .topbar>.finance-title-group h1{text-align:left}
+.finance-workspace-page .topbar>.topbar-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;min-width:0;margin-left:auto;overflow:visible}
+.finance-workspace-page .finance-topbar-actions .admin-profile-button{max-width:260px}
+.finance-workspace-page .finance-topbar-actions .admin-profile-avatar{display:grid;place-items:center;overflow:hidden;background:#e6d9a4;color:#14472f}
+.finance-workspace-page .finance-topbar-actions .admin-profile-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.finance-workspace-page .finance-topbar-actions .profile-dropdown{right:0;left:auto}
+.finance-workspace-page .finance-topbar-actions .profile-dropdown-item{display:flex;align-items:center;width:100%;text-decoration:none}
+.finance-workspace-page .finance-topbar-actions button.profile-dropdown-item{border:0;background:transparent;text-align:left;cursor:pointer}
+.finance-workspace-page .finance-topbar-actions .profile-dropdown-item.logout{color:#a63a38}
+.finance-overview-metrics .metric{border-top:4px solid #c8a43a}
+.finance-overview-metrics .metric:nth-child(even){border-top-color:#17643a}
+.finance-overview-metrics .metric:nth-child(odd) .metric-icon{background:#fff7df;color:#8b6813}
+.finance-overview-metrics .metric:nth-child(even) .metric-icon{background:#e8f4ec;color:#17643a}
+.metric-grid:not(.finance-overview-metrics) .metric{border-top:3px solid #c8a43a}
+.metric-grid:not(.finance-overview-metrics) .metric:nth-child(even){border-top-color:#17643a}
+@media(max-width:850px){
+ .finance-workspace-page .topbar>.topbar-actions{flex:0 0 auto!important;width:auto!important;margin-left:auto!important;overflow:visible!important}
+ .finance-workspace-page .topbar>.finance-title-group{flex:1 1 auto;overflow:hidden}
+}
+@media(max-width:560px){
+ .finance-workspace-page .finance-topbar-actions .admin-profile-text,
+ .finance-workspace-page .finance-topbar-actions .admin-profile-arrow{display:none}
+ .finance-workspace-page .finance-topbar-actions .admin-profile-button{width:44px;min-width:44px;height:44px;padding:5px;justify-content:center}
+}
