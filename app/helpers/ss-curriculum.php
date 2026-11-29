@@ -24,7 +24,8 @@ function normalizeSeniorSubjectKey(string $name): string
 /**
  * Apply the approved curriculum to one explicitly selected conventional SS
  * class. This function must only be called from an intentional write action;
- * read endpoints must never trigger curriculum reconciliation.
+ * read endpoints must never trigger curriculum reconciliation. The only
+ * production caller is the explicit POST class-subject save endpoint.
  *
  * Existing subject IDs are reused by normalized name, and historical result
  * rows are preserved. Other SS classes and all Arabic/non-SS classes remain
