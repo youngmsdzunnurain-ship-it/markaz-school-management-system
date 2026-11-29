@@ -3,17 +3,18 @@ declare(strict_types=1);
 
 function markazEnsureLoginLockoutSchema(PDO $pdo): void
 {
-    $pdo->exec("CREATE TABLE IF NOT EXISTS login_lockouts (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        role VARCHAR(40) NOT NULL,
-        identifier VARCHAR(190) NOT NULL,
-        failed_attempts INT UNSIGNED NOT NULL DEFAULT 0,
-        locked_until DATETIME NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        UNIQUE KEY uq_login_lockout_role_identifier (role, identifier),
-        KEY idx_login_lockout_expiry (locked_until)
-    ) ENGINE=InnoDB");
+    $exists = $pdo->query(
+        "SELECT 1 FROM information_schema.tables
+         WHERE table_schema = DATABASE()
+           AND table_name = 'login_lockouts'
+         LIMIT 1"
+    )->fetchColumn();
+
+    if (!$exists) {
+        throw new RuntimeException(
+            'Login lockout schema is missing. Apply database/migrations/20261130_security_runtime_tables.sql.'
+        );
+    }
 }
 
 function markazLoginLockoutEnabled(PDO $pdo): bool
