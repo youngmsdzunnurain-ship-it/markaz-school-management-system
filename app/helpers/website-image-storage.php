@@ -42,10 +42,11 @@ function storeWebsiteImageUpload(array $upload, string $imageDirectory, int $max
     $error = (int) ($upload['error'] ?? UPLOAD_ERR_NO_FILE);
     $temporaryUpload = (string) ($upload['tmp_name'] ?? '');
     $size = (int) ($upload['size'] ?? 0);
+    $actualSize = $temporaryUpload !== '' ? @filesize($temporaryUpload) : false;
     if ($error !== UPLOAD_ERR_OK || $temporaryUpload === '' || !is_uploaded_file($temporaryUpload)) {
         throw new InvalidArgumentException('The selected image upload could not be verified.');
     }
-    if ($size < 1 || $size > $maxBytes) {
+    if ($size < 1 || $size > $maxBytes || $actualSize === false || $actualSize < 1 || $actualSize > $maxBytes) {
         throw new InvalidArgumentException('Each image must be greater than 0 bytes and no larger than 8 MB.');
     }
 
