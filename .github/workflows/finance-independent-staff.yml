@@ -12,6 +12,8 @@ on:
       - 'database/migrations/20261124_markaz_independent_finance_staff.sql'
       - 'database/migrations/20261125_teacher_attendance_modes.sql'
       - 'database/migrations/20261126_markaz_fee_refunds.sql'
+      - 'database/migrations/20261126_remove_finance_demo_staff.sql'
+      - 'database/migrations/20261201_clear_confirmed_finance_test_audit_history.sql'
       - 'database/migrations/20261128_finance_receipts_payroll_periods_manual_payments.sql'
       - 'database/migrations/20261128_teacher_account_gender.sql'
       - 'public/attendance.html'
