@@ -1,0 +1,34 @@
+name: SS Curriculum Safety Regression
+
+on:
+  push:
+    branches:
+      - security/ss-curriculum-read-safety
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  ss-curriculum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check SS curriculum PHP and JavaScript syntax
+        run: |
+          set -e
+          php -l app/helpers/ss-curriculum.php
+          php -l api/class-subjects/list.php
+          php -l api/class-subjects/save.php
+          php -l api/results/class.php
+          php -l api/results/student.php
+          php -l tests/ss-subjects-layout-validation.test.php
+          node --check public/class-subjects/class-subjects.js
+      - name: Run SS curriculum regression
+        run: php tests/ss-subjects-layout-validation.test.php
