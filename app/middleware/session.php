@@ -1,6 +1,36 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Decide whether browser session cookies must be marked Secure.
+ *
+ * Direct HTTPS indicators are authoritative. Forwarded protocol headers are
+ * trusted only when the deployment explicitly confirms a trusted proxy that
+ * overwrites the header; arbitrary client-supplied forwarding headers are
+ * otherwise ignored.
+ */
+function markazSessionCookieSecure(): bool
+{
+    $https = strtolower(trim((string) ($_SERVER['HTTPS'] ?? '')));
+    if (in_array($https, ['on', '1', 'https'], true)) {
+        return true;
+    }
+
+    if (strtolower(trim((string) ($_SERVER['REQUEST_SCHEME'] ?? ''))) === 'https') {
+        return true;
+    }
+
+    if ((string) ($_SERVER['SERVER_PORT'] ?? '') === '443') {
+        return true;
+    }
+
+    if (getenv('MARKAZ_TRUST_PROXY_HTTPS') === '1') {
+        return strtolower(trim((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))) === 'https';
+    }
+
+    return false;
+}
+
 function startSecureSession(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -20,7 +50,7 @@ function startSecureSession(): void
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
-        'secure' => false,
+        'secure' => markazSessionCookieSecure(),
         'httponly' => true,
         'samesite' => 'Lax'
     ]);
@@ -53,7 +83,7 @@ function startStudentPortalSession(): void
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',
-        'secure' => false,
+        'secure' => markazSessionCookieSecure(),
         'httponly' => true,
         'samesite' => 'Lax'
     ]);
