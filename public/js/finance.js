@@ -5,7 +5,7 @@ async function request(action,data=null,params={}){const url=new URL(API,locatio
 async function loadFinanceProfile(){
  const button=$('#financeProfileButton'),dropdown=$('#financeProfileDropdown'),avatar=$('#financeProfileAvatar');
  if(!button||!dropdown||!avatar)return;
- const initials=name=>{const parts=String(name||'Administrator').trim().split(/\\s+/).filter(Boolean);return parts.length>1?(parts[0][0]+parts[parts.length-1][0]).toUpperCase():(parts[0]||'AD').slice(0,2).toUpperCase()};
+ const initials=name=>{const parts=String(name||'Administrator').trim().split(/\s+/).filter(Boolean);return parts.length>1?(parts[0][0]+parts[parts.length-1][0]).toUpperCase():(parts[0]||'AD').slice(0,2).toUpperCase()};
  const showInitials=name=>{avatar.replaceChildren(document.createTextNode(initials(name)))};
  try{
   const response=await fetch('./api/auth/me.php',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
@@ -14,7 +14,7 @@ async function loadFinanceProfile(){
   const admin=data.admin,name=admin.name||'Administrator',role=String(admin.role||'admin').replaceAll('_',' ');
   $('#financeProfileName').textContent=name;$('#financeProfileMenuName').textContent=name;$('#financeProfileEmail').textContent=admin.email||'';$('#financeProfileRole').textContent=role.charAt(0).toUpperCase()+role.slice(1);
   showInitials(name);
-  if(admin.profile_image){const image=document.createElement('img');image.alt='';image.addEventListener('error',()=>showInitials(name),{once:true});image.src='/'+String(admin.profile_image).replace(/^\\/+/, '');avatar.replaceChildren(image)}
+  if(admin.profile_image){const image=document.createElement('img');image.alt='';image.addEventListener('error',()=>showInitials(name),{once:true});image.src='/'+String(admin.profile_image).replace(/^\/+/, '');avatar.replaceChildren(image)}
  }catch(error){$('#financeProfileName').textContent='Account unavailable';$('#financeProfileRole').textContent='';button.disabled=true;return}
  button.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')!=='true';button.setAttribute('aria-expanded',String(open));dropdown.classList.toggle('open',open)});
  document.addEventListener('click',event=>{if(!button.contains(event.target)&&!dropdown.contains(event.target)){button.setAttribute('aria-expanded','false');dropdown.classList.remove('open')}});
