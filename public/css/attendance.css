@@ -540,10 +540,13 @@
 .attendance-summary-card:nth-child(odd) .summary-icon{background:#fff7df;color:#8b6813;}
 .attendance-summary-card:nth-child(even) .summary-icon{background:#e8f4ec;color:#17643a;}
 .attendance-filter-panel .section-heading,.attendance-chart-panel .section-heading,.attendance-register-panel .register-panel-header{position:relative;}
-.attendance-filter-panel .section-heading::after,.attendance-chart-panel .section-heading::after,.attendance-register-panel .register-panel-header::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:12px;background:linear-gradient(90deg,#c8a43a 0 34%,#17643a 34% 67%,#c8a43a 67% 100%);}
+.attendance-filter-panel .section-heading::after,.attendance-chart-panel .section-heading::after,.attendance-register-panel .register-panel-header::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:12px;}
+.attendance-filter-panel .section-heading::after{background:#c8a43a;}
+.attendance-chart-panel .section-heading::after{background:#17643a;}
+.attendance-register-panel .register-panel-header::after{background:#c8a43a;}
 .attendance-filter-panel .section-heading,.attendance-chart-panel .section-heading{padding-top:12px;}
 .attendance-register-panel .register-panel-header{padding-top:24px;}
 
 /* All attendance workflow section headers share the same gold/green cap. */
 .attendance-page .section-heading{position:relative;padding-top:12px;}
-.attendance-page .section-heading::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:12px;background:linear-gradient(90deg,#c8a43a 0 34%,#17643a 34% 67%,#c8a43a 67% 100%);}
+.attendance-page .section-heading::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:12px;background:#c8a43a;}
