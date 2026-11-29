@@ -88,6 +88,7 @@ try {
             st.student_type,
             st.date_of_birth,
             st.is_active,
+            st.profile_image,
             st.class_id,
             COALESCE(NULLIF(st.arabic_class_id, 0), st.arabia_class_id) AS arabic_class_id,
             st.memorization_portion_override,
