@@ -22,24 +22,35 @@ function normalizeSeniorSubjectKey(string $name): string
 }
 
 /**
- * Reconcile all conventional SS1–SS3 classes to the approved curriculum.
- * Existing subject IDs are reused by normalized name; existing score rows
- * are never deleted. Arabic and non-SS conventional classes are untouched.
+ * Apply the approved curriculum to one explicitly selected conventional SS
+ * class. This function must only be called from an intentional write action;
+ * read endpoints must never trigger curriculum reconciliation.
+ *
+ * Existing subject IDs are reused by normalized name, and historical result
+ * rows are preserved. Other SS classes and all Arabic/non-SS classes remain
+ * untouched.
  */
 function ensureSeniorSecondaryCurriculum(PDO $pdo, int $classId): void
 {
-    $classStmt = $pdo->query('SELECT id, name FROM classes');
-    $seniorClasses = [];
-    $requestedClassIsSenior = false;
+    $classStmt = $pdo->prepare(
+        'SELECT id, name FROM classes WHERE id = ? LIMIT 1'
+    );
+    $classStmt->execute([$classId]);
+    $class = $classStmt->fetch(PDO::FETCH_ASSOC);
 
-    foreach ($classStmt->fetchAll(PDO::FETCH_ASSOC) as $class) {
-        $normalized = strtoupper((string) preg_replace('/[\s_-]+/', '', trim((string) $class['name'])));
-        if (!in_array($normalized, ['SS1', 'SS2', 'SS3', 'SSS1', 'SSS2', 'SSS3'], true)) continue;
-        $seniorClasses[] = (int) $class['id'];
-        if ((int) $class['id'] === $classId) $requestedClassIsSenior = true;
+    if (!$class) {
+        throw new RuntimeException('Class not found while applying the SS curriculum.');
     }
 
-    if (!$requestedClassIsSenior || !$seniorClasses) return;
+    $normalizedClass = strtoupper((string) preg_replace(
+        '/[\s_-]+/',
+        '',
+        trim((string) $class['name'])
+    ));
+
+    if (!in_array($normalizedClass, ['SS1', 'SS2', 'SS3', 'SSS1', 'SSS2', 'SSS3'], true)) {
+        return;
+    }
 
     $curriculum = [
         'Quran', 'English', 'Mathematics', 'Biology', 'Chemistry',
@@ -48,12 +59,16 @@ function ensureSeniorSecondaryCurriculum(PDO $pdo, int $classId): void
     ];
 
     $ownsTransaction = !$pdo->inTransaction();
-    if ($ownsTransaction) $pdo->beginTransaction();
+    if ($ownsTransaction) {
+        $pdo->beginTransaction();
+    }
 
     try {
-        // Earliest matching subject ID is the stable canonical record.
-        $existingSubjects = $pdo->query('SELECT id, name FROM subjects ORDER BY id ASC')
-            ->fetchAll(PDO::FETCH_ASSOC);
+        // Reuse the earliest matching subject ID to preserve existing results.
+        $existingSubjects = $pdo->query(
+            'SELECT id, name FROM subjects ORDER BY id ASC'
+        )->fetchAll(PDO::FETCH_ASSOC);
+
         $existingSubjectIdsByKey = [];
         foreach ($existingSubjects as $existingSubject) {
             $key = normalizeSeniorSubjectKey((string) $existingSubject['name']);
@@ -67,13 +82,16 @@ function ensureSeniorSecondaryCurriculum(PDO $pdo, int $classId): void
              VALUES (?, 'Senior Secondary', 20.00, 20.00, 60.00, 1)"
         );
         $activateSubject = $pdo->prepare(
-            "UPDATE subjects SET name = ?, category = 'Senior Secondary', is_active = 1 WHERE id = ?"
+            "UPDATE subjects
+             SET name = ?, category = 'Senior Secondary', is_active = 1
+             WHERE id = ?"
         );
 
         $subjectIds = [];
         foreach ($curriculum as $name) {
             $key = normalizeSeniorSubjectKey($name);
             $subjectId = $existingSubjectIdsByKey[$key] ?? null;
+
             if ($subjectId === null) {
                 $insertSubject->execute([$name]);
                 $subjectId = (int) $pdo->lastInsertId();
@@ -81,46 +99,54 @@ function ensureSeniorSecondaryCurriculum(PDO $pdo, int $classId): void
             } else {
                 $activateSubject->execute([$name, $subjectId]);
             }
+
             $subjectIds[] = (int) $subjectId;
         }
 
         $currentStmt = $pdo->prepare(
-            'SELECT subject_id, sort_order FROM class_subjects
-             WHERE class_id = ? ORDER BY sort_order ASC, subject_id ASC'
+            'SELECT subject_id, sort_order
+             FROM class_subjects
+             WHERE class_id = ?
+             ORDER BY sort_order ASC, subject_id ASC'
         );
-        $deleteMappings = $pdo->prepare('DELETE FROM class_subjects WHERE class_id = ?');
-        $insertMapping = $pdo->prepare(
-            'INSERT INTO class_subjects (class_id, subject_id, is_required, sort_order)
-             VALUES (?, ?, 1, ?)'
-        );
+        $currentStmt->execute([$classId]);
+        $currentMappings = $currentStmt->fetchAll(PDO::FETCH_ASSOC);
 
-        foreach ($seniorClasses as $seniorClassId) {
-            $currentStmt->execute([$seniorClassId]);
-            $currentMappings = $currentStmt->fetchAll(PDO::FETCH_ASSOC);
-            $isAlreadyCanonical = count($currentMappings) === count($subjectIds);
-
-            if ($isAlreadyCanonical) {
-                foreach ($subjectIds as $index => $subjectId) {
-                    if ((int) $currentMappings[$index]['subject_id'] !== $subjectId
-                        || (int) $currentMappings[$index]['sort_order'] !== $index + 1) {
-                        $isAlreadyCanonical = false;
-                        break;
-                    }
-                }
-            }
-
-            if ($isAlreadyCanonical) continue;
-            $deleteMappings->execute([$seniorClassId]);
+        $isAlreadyCanonical = count($currentMappings) === count($subjectIds);
+        if ($isAlreadyCanonical) {
             foreach ($subjectIds as $index => $subjectId) {
-                $insertMapping->execute([$seniorClassId, $subjectId, $index + 1]);
+                if ((int) $currentMappings[$index]['subject_id'] !== $subjectId
+                    || (int) $currentMappings[$index]['sort_order'] !== $index + 1
+                    || (int) ($currentMappings[$index]['is_required'] ?? 1) !== 1) {
+                    $isAlreadyCanonical = false;
+                    break;
+                }
             }
         }
 
-        // Animal Husbandry is not part of the SS curriculum. Its subject
-        // record and any historic results remain intact.
-        if ($ownsTransaction) $pdo->commit();
+        if (!$isAlreadyCanonical) {
+            $deleteMappings = $pdo->prepare(
+                'DELETE FROM class_subjects WHERE class_id = ?'
+            );
+            $deleteMappings->execute([$classId]);
+
+            $insertMapping = $pdo->prepare(
+                'INSERT INTO class_subjects (class_id, subject_id, is_required, sort_order)
+                 VALUES (?, ?, 1, ?)'
+            );
+
+            foreach ($subjectIds as $index => $subjectId) {
+                $insertMapping->execute([$classId, $subjectId, $index + 1]);
+            }
+        }
+
+        if ($ownsTransaction) {
+            $pdo->commit();
+        }
     } catch (Throwable $error) {
-        if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
+        if ($ownsTransaction && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         throw $error;
     }
 }
