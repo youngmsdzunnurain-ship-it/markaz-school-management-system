@@ -89,6 +89,30 @@ New student photos are stored outside the public document root under `app/storag
 
 Existing public student photos are not moved automatically by a GitHub deployment. Back up the database and public image directories, run the dry-run and then the `--apply` mode of `scripts/migrate-student-photos-private.php` on the deployed host, and verify that migrated old URLs return 404. See `docs/student-photo-storage.md`. Until that migration is completed, legacy files that remain in `public/` are still directly accessible; code changes alone do not make those existing files private.
 
+## Database migrations and least-privilege runtime account
+
+Apply the repository's database migrations with a separate database-administrator account before deploying code that depends on them. In particular, apply the existing account-device and device-activity migrations, the Online Class device-activity extension, and `database/migrations/20261130_security_runtime_tables.sql`. Back up the database first and apply each migration only once where it contains an `ALTER TABLE`.
+
+The reviewed login, password-reset, account-device and settings endpoints no longer create tables during normal HTTP requests. Their required tables are provisioned by migrations. The web application's database account should therefore not have `CREATE`, `ALTER`, `DROP`, `INDEX`, `FILE`, `SUPER` or `GRANT OPTION` privileges.
+
+After creating a dedicated runtime account that matches `DB_USER` and `DB_HOST`, review and adapt `database/production-runtime-grants.sql.example` to the actual database name and host, then apply it as a database administrator. It grants only `SELECT`, `INSERT`, `UPDATE` and `DELETE`. Keep the migration administrator separate from the account used by PHP. Verify the result with `SHOW GRANTS FOR 'markaz_app'@'127.0.0.1';` and confirm no schema-changing privileges are present.
+
+The GitHub changes prepare the migrations and grant template; they do not apply them to the live database. Production grant verification and a full login/settings smoke test still require access to the deployed database.
+
+## Website-managed image storage and Android shared storage
+
+Website-managed images are intentionally public school-site assets. The upload endpoint verifies the uploaded MIME using Fileinfo and image decoding, enforces an 8 MB / 12-megapixel ceiling, re-encodes JPEG/PNG/WebP to discard metadata and appended payloads, and writes a random-named file using a same-directory temporary file and rename. The destination is checked against symlink escapes beneath `public/`.
+
+The replacement manifest lives at `app/storage/website-image-map.json`, outside the public document root. Public GET requests are now read-only and no longer create database tables or write the manifest. Import old database-backed replacements explicitly with `php scripts/migrate-website-image-settings.php` (dry run), then `php scripts/migrate-website-image-settings.php --apply` after reviewing the output and backing up the storage directory.
+
+Manifest updates use a same-directory temporary file, atomic rename and an atomic directory lock. They intentionally do not use PHP `LOCK_EX`, which is unreliable on Android shared storage used by Termux. GitHub tests cover the implementation, but actual shared-storage behaviour, permissions and rename semantics must still be verified on the TECNO/Termux deployment.
+
+## Focused API authorization and ownership controls
+
+Result writes require result-staff access, a teacher's assigned class and subject, an active student in that class, and a subject mapped to that class. Student memorization edits verify the student's class and require the teacher's full-class assignment. Daily attendance uses shared server-side permission, class-active and teacher-assignment checks. Private student-photo delivery separately verifies the matching Student Portal student or the staff/teacher class scope.
+
+These are covered by focused regression tests; they are not a substitute for completing the remaining endpoint-by-endpoint authorization review or testing every role against the live database.
+
 ## Verification
 
 The security-hardening.yml workflow runs focused regressions for session-cookie transport security, same-origin mutation checks, production database credential requirements, password-reset URL validation, account lockouts/freezes, public web-server rules and student photo processing.
