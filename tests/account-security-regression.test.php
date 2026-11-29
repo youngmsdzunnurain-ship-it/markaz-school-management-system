@@ -30,10 +30,10 @@ securityCheck(
     'frozen accounts must be rejected during login'
 );
 securityCheck(
-    str_contains($auth, 'SELECT is_frozen FROM admins') &&
-    str_contains($auth, 'if ($isFrozen === false || (bool) $isFrozen)') &&
-    str_contains($auth, 'exit;'),
-    'existing sessions must be rejected after an administrator freezes the account'
+    str_contains($auth, 'SELECT role, is_active, is_frozen FROM admins')
+        && str_contains($auth, 'if (!$isActive || $isFrozen || !$isAllowedRole)')
+        && str_contains($auth, 'session_destroy();'),
+    'existing sessions must be rejected after an administrator freezes or deactivates the account'
 );
 
 securityCheck(
