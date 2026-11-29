@@ -249,6 +249,6 @@ async function loadFeeArrears(){
 }
 $('#reloadFeeArrears')?.addEventListener('click',loadFeeArrears);
 
-function init(){const now=new Date();$('#reportFrom').value=localDate(new Date(now.getFullYear(),now.getMonth(),1));$('#reportTo').value=localDate(now);$('#payrollYear').value=now.getFullYear();$('#payrollMonth').value=String(now.getMonth()+1);$('#expenseForm [name=expense_date]').value=now.toISOString().slice(0,10);fillMonths('#payrollMonth');$('#paymentPaidAt').value=localDateTime(now);loadTermFeeSetup();loadFeeArrears();loadDashboard();loadExpenses();loadIncome();if(location.hash!=='#payments')loadPayments();loadRefunds();if(['#payments','#payroll'].includes(location.hash))showTab(location.hash.slice(1))}
+function init(){const now=new Date();$('#reportFrom').value=localDate(new Date(now.getFullYear(),now.getMonth(),1));$('#reportTo').value=localDate(now);$('#payrollYear').value=now.getFullYear();$('#payrollMonth').value=String(now.getMonth()+1);$('#expenseForm [name=expense_date]').value=now.toISOString().slice(0,10);fillMonths('#payrollMonth');$('#paymentPaidAt').value=localDateTime(now);loadTermFeeSetup();loadFeeArrears();loadDashboard();loadExpenses();loadIncome();if(location.hash!=='#payments')loadPayments();loadRefunds();if(location.hash==='#payments')showTab('payments');else if(location.hash==='#payroll')showTab('payroll')}
 init();
 // The Finance workspace intentionally omits the separate calendar widget to keep Student Fees focused.
