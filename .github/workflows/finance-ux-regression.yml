@@ -5,21 +5,31 @@ on:
     paths:
       - 'api/attendance/teachers.php'
       - 'api/finance/index.php'
+      - 'api/finance/payroll.php'
+      - 'api/online-class/student-login.php'
       - 'public/finance.html'
       - 'public/attendance.html'
+      - 'public/online-class.html'
+      - 'public/online-class-login.html'
+      - 'public/online-class-portal.html'
+      - 'public/home.html'
       - 'public/settings.html'
       - 'public/css/settings.css'
       - 'public/js/finance.js'
       - 'public/js/teacher-attendance.js'
       - 'public/css/finance.css'
+      - 'public/css/attendance.css'
+      - 'public/css/dashboard-polish-2026.css'
       - 'public/css/teacher-attendance.css'
       - 'public/teacher-attendance.html'
       - 'public/dashboard.html'
       - 'public/js/dashboard.js'
+      - 'public/js/online-class-login.js'
       - 'tests/finance-roster-receipts-audit-regression.test.php'
       - 'tests/finance-attendance-polish-regression.test.php'
       - 'tests/teacher-attendance-policy-regression.test.php'
       - 'tests/finance-term-fees-regression.test.php'
+      - 'tests/markaz-workspace-consistency-regression.test.php'
 jobs:
   finance-ux:
     runs-on: ubuntu-latest
@@ -38,13 +48,17 @@ jobs:
           set -e
           php -l api/attendance/teachers.php
           php -l api/finance/index.php
+          php -l api/finance/payroll.php
+          php -l api/online-class/student-login.php
           php -l tests/finance-attendance-polish-regression.test.php
           php -l tests/finance-roster-receipts-audit-regression.test.php
           php -l tests/teacher-attendance-policy-regression.test.php
           php -l tests/finance-term-fees-regression.test.php
+          php -l tests/markaz-workspace-consistency-regression.test.php
           node --check public/js/finance.js
           node --check public/js/teacher-attendance.js
           node --check public/js/dashboard.js
+          node --check public/js/online-class-login.js
       - name: Run Finance and teacher attendance regressions
         run: |
           set -e
@@ -52,3 +66,4 @@ jobs:
           php tests/finance-roster-receipts-audit-regression.test.php
           php tests/teacher-attendance-policy-regression.test.php
           php tests/finance-term-fees-regression.test.php
+          php tests/markaz-workspace-consistency-regression.test.php
