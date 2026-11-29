@@ -410,7 +410,8 @@ The application includes server-side role/permission checks, password-hash verif
 
 The production-hardening branch adds these controls:
 
-- Session cookies set Secure when HTTPS is detected; plain HTTP remains available for the local PHP development server.
+- Staff, Student Portal and Online Learning student sessions use separate cookie names; each cookie sets Secure when HTTPS is detected, while plain HTTP remains available for the local PHP development server.
+- Every authenticated staff request refreshes the account's active status, frozen status and role from the database, so demotion or deactivation takes effect without waiting for an old session to expire.
 - Session-backed POST, PUT, PATCH and DELETE requests for staff and student sessions require a same-origin Origin or Referer value; missing or cross-origin provenance is rejected.
 - Outside development, database connections reject missing credentials, an empty password, and the MariaDB/MySQL root account.
 - Password-reset links require a validated APP_URL and are never derived from the request Host header; production reset links must use HTTPS.
