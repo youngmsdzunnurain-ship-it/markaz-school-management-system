@@ -1319,3 +1319,61 @@ body.finance-workspace-page #tab-fees .fee-support-grid>.panel{
 #financeAuditPanel .finance-audit-details span{font-size:10px;line-height:1.35;overflow-wrap:anywhere}
 
 body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:left}
+
+
+/* 2026 Finance polish: full-width LTR payment entry and consistent hierarchy. */
+.finance-workspace-page .topbar{justify-content:flex-start}
+.finance-workspace-page .topbar>div:last-child{margin-left:12px;margin-right:auto;text-align:left}
+#tab-payments #paymentForm.payment-record-form{
+ grid-column:1/-1;direction:ltr;text-align:left;display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:14px;
+ align-content:start;width:100%;min-width:0
+}
+#tab-payments #paymentForm.payment-record-form>.panel-heading,
+#tab-payments #paymentForm.payment-record-form>label:first-of-type,
+#tab-payments #paymentForm.payment-record-form>label:last-of-type,
+#tab-payments #paymentForm.payment-record-form>button,
+#tab-payments #paymentForm.payment-record-form>p{grid-column:1/-1}
+#tab-payments #paymentForm.payment-record-form label{min-width:0;text-align:left;direction:ltr}
+#tab-payments #paymentForm.payment-record-form input,
+#tab-payments #paymentForm.payment-record-form select,
+#tab-payments #paymentForm.payment-record-form textarea{text-align:left;direction:ltr;width:100%;min-width:0}
+#tab-payments #paymentForm.payment-record-form .panel-heading{direction:ltr;text-align:left}
+#tab-payments #paymentForm.payment-record-form button{justify-self:start}
+@media(max-width:720px){
+ #tab-payments #paymentForm.payment-record-form{grid-template-columns:minmax(0,1fr)}
+ #tab-payments #paymentForm.payment-record-form>*{grid-column:1/-1}
+}
+.finance-audit-controls{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.finance-audit-controls label{display:grid;gap:5px;color:var(--mut);font-size:11px;font-weight:750}
+.finance-audit-controls select{min-width:190px;max-width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit}
+#financeAuditPanel .finance-audit-detail{min-width:150px}
+#financeAuditPanel .finance-audit-detail>summary,
+.student-statement-disclosure>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:10px 13px;border:1px solid #dce8df;border-radius:10px;
+ background:#f3f8f3;color:#205b37;font-size:12px;font-weight:800;
+ cursor:pointer;list-style:none
+}
+#financeAuditPanel .finance-audit-detail>summary::-webkit-details-marker,
+.student-statement-disclosure>summary::-webkit-details-marker{display:none}
+#financeAuditPanel .finance-audit-detail>summary:after,
+.student-statement-disclosure>summary:after{content:"+";color:#b28b24;font-size:18px;line-height:1}
+#financeAuditPanel .finance-audit-detail[open]>summary:after,
+.student-statement-disclosure[open]>summary:after{content:"−"}
+#financeAuditPanel .finance-audit-details{margin-top:7px}
+.student-statement-disclosure{margin-top:14px}
+.student-statement-disclosure>summary{background:#f4f8f4}
+.student-statement-disclosure .disclosure-hint{margin-left:auto;color:#718078;font-size:10px;font-weight:600}
+.student-statement-disclosure-body{padding-top:14px}
+.student-statement-disclosure-body>.table-wrap{margin:12px 0}
+.finance-overview-metrics .metric:nth-child(odd){border-top:3px solid #267247}
+.finance-overview-metrics .metric:nth-child(even){border-top:3px solid #c8a43a}
+.finance-overview-metrics .metric:nth-child(even) .metric-icon{background:#fbf4df;color:#a47b16}
+.finance-overview-metrics .metric:nth-child(odd) .metric-icon{background:#e8f3e9;color:#267247}
+.finance-workspace-page .metric:not(.finance-overview-metrics .metric){border-top:3px solid #e4ebdf}
+@media(max-width:760px){
+ .finance-audit-controls{width:100%;align-items:stretch}
+ .finance-audit-controls label,.finance-audit-controls select{width:100%;min-width:0}
+ .student-statement-disclosure .disclosure-hint{display:none}
+}
