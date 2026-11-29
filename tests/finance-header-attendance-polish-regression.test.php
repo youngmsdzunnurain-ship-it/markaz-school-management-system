@@ -26,5 +26,9 @@ financeHeaderAttendanceCheck(!str_contains($attendanceCss, 'linear-gradient(90de
 financeHeaderAttendanceCheck(str_contains($attendanceRtlCss, 'background:#c8a43a') && !str_contains($attendanceRtlCss, 'linear-gradient(-90deg,#17643a,#4d9866,#c8a43a'), 'RTL attendance accents use the same single-colour treatment');
 financeHeaderAttendanceCheck(str_contains($financeCss, '.finance-overview-metrics .metric{border-top:4px solid #c8a43a}') && str_contains($financeCss, '.finance-overview-metrics .metric:nth-child(even){border-top-color:#17643a}'), 'Finance overview uses clean alternating solid card accents');
 financeHeaderAttendanceCheck(str_contains($financeHelper, 'intdiv($lateSeconds + 59, 60)'), 'teacher lateness rounds up partial minutes under the no-grace policy');
+$financeApi = file_get_contents($root . '/api/finance/index.php');
+$financeJs = file_get_contents($root . '/public/js/finance.js');
+financeHeaderAttendanceCheck(str_contains($financeApi, 'SELECT id,effective_from,lateness_rate_per_minute') && str_contains($financeApi, "!array_key_exists('lateness_rate_per_minute',$input)"), 'staff edits preserve the existing profile rate when the request omits it');
+financeHeaderAttendanceCheck(!str_contains($financeJs, "$('#staffLatenessRateWrap input').disabled=!enabled"), 'hiding the optional lateness-rate field does not remove its saved value from staff edit submissions');
 
 echo "Finance header, attendance accent and payroll boundary regression checks passed.\n";
