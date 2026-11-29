@@ -1377,3 +1377,18 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
  .finance-audit-controls label,.finance-audit-controls select{width:100%;min-width:0}
  .student-statement-disclosure .disclosure-hint{display:none}
 }
+
+
+#financeAuditPanel .finance-audit-disclosure{margin-top:12px}
+#financeAuditPanel .finance-audit-disclosure>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ padding:12px 15px;border:1px solid #dce8df;border-radius:11px;
+ background:#f3f8f3;color:#205b37;font-size:12px;font-weight:800;cursor:pointer;list-style:none
+}
+#financeAuditPanel .finance-audit-disclosure>summary::-webkit-details-marker{display:none}
+#financeAuditPanel .finance-audit-disclosure>summary:after{content:"+";font-size:19px;color:#b28b24}
+#financeAuditPanel .finance-audit-disclosure[open]>summary:after{content:"−"}
+#financeAuditPanel .finance-audit-disclosure-body{padding-top:10px}
+.metric-grid:not(.finance-overview-metrics) .metric:nth-child(odd){border-top:3px solid #267247}
+.metric-grid:not(.finance-overview-metrics) .metric:nth-child(even){border-top:3px solid #c8a43a}
+@media(max-width:760px){#financeAuditPanel .finance-audit-disclosure .disclosure-hint{display:none}}
