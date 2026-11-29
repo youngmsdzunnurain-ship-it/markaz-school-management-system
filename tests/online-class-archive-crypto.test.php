@@ -58,8 +58,14 @@ archiveCryptoAssert(
     'Existing version-1 backups remain decryptable with their original key derivation'
 );
 archiveCryptoAssert(
-    str_contains(file_get_contents(__DIR__ . '/../app/helpers/online-class-archives.php'), 'gzdecode($compressed, 64 * 1024 * 1024)'),
+    str_contains(file_get_contents(__DIR__ . '/../app/helpers/online-class-archives.php'), 'MARKAZ_ONLINE_ARCHIVE_MAX_DECOMPRESSED_BYTES = 67108864')
+        && str_contains(file_get_contents(__DIR__ . '/../app/helpers/online-class-archives.php'), 'gzdecode($compressed, MARKAZ_ONLINE_ARCHIVE_MAX_DECOMPRESSED_BYTES)'),
     'Archive decoding enforces a 64 MiB decompressed output limit'
 );
 
+$archiveApi = file_get_contents(__DIR__ . '/../api/online-class/archives.php');
+archiveCryptoAssert(
+    str_contains($archiveApi, "'MOCBKP1', 'MOCBKP2'"),
+    'Backup upload validation accepts both legacy V1 and current V2 encrypted formats'
+);
 echo "Online Class archive encryption, integrity and recovery tests passed (8 checks)." . PHP_EOL;
