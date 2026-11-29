@@ -46,8 +46,8 @@ $stmt->execute($ids);
 $photos = [];
 foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
     $path = trim((string) ($row['profile_image'] ?? ''));
-    if ($path !== '' && !str_contains($path, '..') && !str_starts_with($path, '/')) {
-        $photos[(string) (int) $row['id']] = $path;
+    if ($path !== '') {
+        $photos[(string) (int) $row['id']] = 'api/students/photo.php?student_id=' . (int) $row['id'];
     }
 }
 
