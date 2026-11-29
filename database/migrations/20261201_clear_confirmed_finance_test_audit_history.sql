@@ -1,7 +1,8 @@
--- Remove only the Finance test audit entries confirmed during the 2026-11-29 cleanup.
--- This is intentionally restricted to the user's live MARKAZ database and the exact
--- test record IDs already removed from its Finance tables. Genuine journal history,
--- expenses, real students, approved payroll and unrelated audit entries are untouched.
+-- Remove the confirmed Finance test audit trail from the 2026-11-29 cleanup.
+-- This is restricted to the user's live MARKAZ database and the exact test record IDs.
+-- Payroll-period, attendance-register and invoice-batch events are date-fenced to the
+-- test window. Posted journal/expense history, real students and unrelated audit rows
+-- are retained.
 DELETE FROM finance_audit_logs
 WHERE DATABASE() = 'markaz_result_system'
   AND created_at >= '2026-11-28 00:00:00'
