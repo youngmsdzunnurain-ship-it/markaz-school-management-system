@@ -261,7 +261,7 @@ try {
                         s.employment_date,s.is_active,s.age,s.bank_account_number,s.bank_account_name,s.bank_name,s.teaching_type,p.base_salary,p.expected_arrival,p.attendance_mode,
                         p.lateness_rate_per_minute,p.deduct_lateness,p.effective_from
                  FROM finance_staff s
-                 INNER JOIN staff_salary_profiles p ON p.finance_staff_id=s.id
+                 LEFT JOIN staff_salary_profiles p ON p.finance_staff_id=s.id
                     AND p.effective_from<=CURDATE()
                     AND (p.effective_until IS NULL OR p.effective_until>=CURDATE())
                  WHERE s.is_active=1
