@@ -1269,10 +1269,6 @@ html[dir="rtl"] .attendance-history-table tbody td:nth-child(2) {
         text-align: right
     }
 }
-html[dir="rtl"] .attendance-filter-panel .section-heading::after { background: #c8a43a; }
-html[dir="rtl"] .attendance-chart-panel .section-heading::after { background: #17643a; }
-html[dir="rtl"] .attendance-register-panel .register-panel-header::after { background: #c8a43a; }
-html[dir="rtl"] .attendance-page .section-heading::after { background: #c8a43a; }
 /* ---- css/standard-page-heading.css ---- */
 html[dir="rtl"] .classes-topbar,
 html[dir="rtl"] .class-topbar,
