@@ -398,30 +398,40 @@ Do not expose `.env`, database backups, logs, `vendor/`, or private storage thro
 
 ## Security and data-handling notes
 
-The codebase includes server-side role/permission checks, password-hash verification, persistent failed-login lockouts, account-freeze checks, device-block checks, prepared database statements in the documented attendance paths, and protected staff session cookies. These controls are useful safeguards, but they do not replace production hardening and a full security review.
+The application includes server-side role/permission checks, password-hash verification, persistent failed-login lockouts, account-freeze checks, device-block checks, prepared database statements, and protected staff/student session cookies.
 
-Before production:
+The production-hardening branch adds these controls:
 
-- Move database credentials out of `app/config/database.php`; use a dedicated database user with only the privileges the application needs.
-- Serve the application over HTTPS and configure the staff and student session cookies with `Secure`, `HttpOnly` and an appropriate `SameSite` policy. The current session helper sets `HttpOnly` and `SameSite=Lax`, but hard-codes `secure=false`; correct this before HTTPS deployment.
-- Review CSRF protection for every state-changing authenticated API, not only the attendance write flow. Validate same-origin requests or use per-session CSRF tokens where appropriate.
+- Session cookies set Secure when HTTPS is detected; plain HTTP remains available for the local PHP development server.
+- Session-backed POST, PUT, PATCH and DELETE requests for staff and student sessions require a same-origin Origin or Referer value; missing or cross-origin provenance is rejected.
+- Outside development, database connections reject missing credentials, an empty password, and the MariaDB/MySQL root account.
+- Password-reset links require a validated APP_URL and are never derived from the request Host header; production reset links must use HTTPS.
+- Student photo uploads verify MIME type and image dimensions, decode and re-encode accepted images to JPEG, strip metadata and appended payloads, and deny executable files in the image directory.
+- The Apache public web-root rules disable directory listings, set baseline browser security headers, enable HSTS only over HTTPS, and deny common secret, export and backup files.
+
+These code changes do not configure the hosting environment automatically. Before production:
+
+- Set APP_ENV=production, APP_URL=https://your-domain, and private DB_HOST, DB_NAME, DB_USER and DB_PASSWORD values. Use a dedicated database account, never root. Review the application's runtime schema creation paths before finalising the exact database grants.
+- Serve the application over HTTPS. If TLS terminates at a reverse proxy, only enable MARKAZ_TRUST_PROXY_HTTPS=1 when the proxy strips and overwrites X-Forwarded-Proto.
+- If using Nginx, apply the equivalent deny rules and headers; Nginx does not read Apache .htaccess files.
 - Audit every API endpoint for server-side authentication, role, record ownership and class/subject assignment checks. Hiding a link or page in JavaScript is not authorization.
-- Confirm password-reset flows, SMTP credentials, account recovery and administrator access are configured securely; use strong unique passwords and multi-factor authentication for the hosting, database, email and source-control accounts where available.
-- Configure web-server rules to deny access to `.env`, source/configuration files, logs, session storage, backups, SQL dumps and other non-public directories.
-- Validate uploaded file size, actual MIME type, extension, generated filename and storage location; prevent executable uploads and direct public access to private student files.
-- Add and verify suitable security headers (for example, content-type sniffing protection, clickjacking protection and a carefully tested Content Security Policy).
+- Review every non-session endpoint and integration for appropriate request-origin protection, authentication and rate limiting.
+- Keep .env, logs, session storage, backups, SQL dumps and private uploads outside the public document root.
+- Important: student photos are still stored under public/images. The authenticated photo-path API does not make the underlying static files private; anyone who knows a photo URL can request it. Moving them to authenticated private storage requires coordinated changes to roster, result, print and portal consumers.
+- Add a carefully tested Content Security Policy after inventorying existing inline scripts and external assets; a restrictive policy has not yet been enabled.
 - Keep PHP, MariaDB/MySQL, Composer dependencies and the hosting operating system patched; review dependency advisories and remove unused packages.
 - Enable reliable off-server database and file backups, restrict backup access, and test restoration periodically.
 - Keep audit trails for sensitive administrative actions and monitor authentication failures, unexpected server errors and privileged account changes.
 - Back up the database before migrations, period finalization or bulk academic-data clearing; test migrations and recovery before production changes.
-- Never commit `.env`, database dumps, credentials, student data, generated backup files or private uploads.
+- Never commit .env, database dumps, credentials, student data, generated backup files or private uploads.
 
-The current staff session helper uses `HttpOnly` and `SameSite=Lax`, but sets the session cookie `secure` flag to `false`. The production deployment must correct this rather than assuming HTTPS alone changes the cookie setting. The general CSRF coverage, security headers, web-server deny rules, upload hardening and production secret handling still require explicit verification; do not treat them as complete based only on this README.
+A passing regression test verifies the behavior covered by that test; it does not prove that the production host, database grants, reverse proxy, web-server rules, backups or restoration process are configured correctly.
 
 ## Operational documentation
 
 - [Daily Attendance](docs/DAILY_ATTENDANCE.md) — attendance behavior, migration and focused checks.
 - [Password-reset email setup](docs/password-reset-email-setup.md) — PHPMailer/Gmail SMTP configuration and reset-link requirements.
+- [Production security deployment](docs/security-deployment.md) — environment, HTTPS, CSRF, Apache/Nginx and deployment verification requirements.
 - [Finance installation](docs/finance-installation.md) — safe, ordered installation of the Finance/payroll, fee-category and academic term-fee database migrations.
 
 ## Contributing and maintenance
