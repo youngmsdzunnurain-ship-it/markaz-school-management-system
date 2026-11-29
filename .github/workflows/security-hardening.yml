@@ -29,6 +29,7 @@ jobs:
           php -l tests/request-origin-security.test.php
           php -l tests/database-credential-security.test.php
           php -l tests/admin-password-reset.test.php
+          php -l tests/security-headers.test.php
       - name: Run security regressions
         run: |
           set -e
@@ -37,3 +38,4 @@ jobs:
           php tests/database-credential-security.test.php
           php tests/admin-password-reset.test.php
           php tests/account-security-regression.test.php
+          php tests/security-headers.test.php
