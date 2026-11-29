@@ -19,6 +19,6 @@ onlineCheck(str_contains($schema, "('Level 1', 1), ('Level 2', 2), ('Level 3', 3
 onlineCheck(str_contains($helper, '$score >= 80') && str_contains($helper, '$score >= 70') && str_contains($helper, '$score >= 50') && str_contains($helper, '$score >= 30') && str_contains($helper, "'remark' => 'Poor'"), 'Online grading boundaries match the confirmed MARKAZ 80/70/50/30 grading scale');
 onlineCheck(str_contains($helper, 'function onlineClassStaffAccess'), 'Staff Online Class permission is enforced server-side');
 onlineCheck(str_contains($accounts, 'online_class_access') && str_contains($apiAccounts, 'online_class_access'), 'Account creation supports individual Online Class access');
-onlineCheck(str_contains($dashboard, 'online-class.html') && str_contains($dashboard, 'Online Class'), 'Dashboard provides Online Class navigation');
+onlineCheck(str_contains($dashboard, 'online-class.html') && str_contains($dashboard, 'Online Learning'), 'Dashboard provides Online Class navigation');
 onlineCheck(str_contains($login, 'online_class_students') && str_contains($login, 'online_student_id') && str_contains($page, 'online-class.js'), 'Separate Online Class student login and workspace exist');
 echo "MARKAZ Online Class regression checks passed (8 checks).\n";
