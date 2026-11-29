@@ -155,7 +155,7 @@ $('#financeStaffJobTitle').addEventListener('change',()=>{const other=$('#financ
 const staffLateToggle=$('#financeStaffForm [name=deduct_lateness]');
 const staffAttendanceMode=$('#financeStaffAttendanceMode');
 const staffExpectedArrival=$('#financeStaffForm [name=expected_arrival]');
-function syncStaffLateRate(){const enabled=staffAttendanceMode.value==='time_based'&&staffLateToggle.checked;$('#staffLatenessRateWrap').hidden=!enabled;$('#staffLatenessRateWrap input').disabled=!enabled;}
+function syncStaffLateRate(){const enabled=staffAttendanceMode.value==='time_based'&&staffLateToggle.checked;$('#staffLatenessRateWrap').hidden=!enabled;}
 function syncFinanceStaffAttendancePolicy(){const timeBased=staffAttendanceMode.value==='time_based';$('#staffExpectedArrivalWrap').hidden=!timeBased;staffExpectedArrival.required=timeBased;staffExpectedArrival.disabled=!timeBased;if(!timeBased){staffExpectedArrival.value='';staffLateToggle.checked=false;}staffLateToggle.disabled=!timeBased;$('#staffAttendancePolicyNote').textContent=timeBased?'Time-based staff use arrival records for lateness calculations.':'Attendance-only staff are recorded without arrival times or lateness deductions. The attendance register still records their daily status.';syncStaffLateRate();}
 staffAttendanceMode.addEventListener('change',syncFinanceStaffAttendancePolicy);
 staffLateToggle.addEventListener('change',syncStaffLateRate);
