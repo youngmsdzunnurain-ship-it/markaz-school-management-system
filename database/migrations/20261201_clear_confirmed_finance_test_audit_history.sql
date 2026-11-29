@@ -9,7 +9,11 @@ WHERE DATABASE() = 'markaz_result_system'
        (entity_type = 'finance_staff' AND entity_id IN (1,2,3))
     OR (entity_type = 'fee_payment' AND entity_id IN (1,10,11,12))
     OR (entity_type = 'fee_refund' AND entity_id IN (1,10,11,12))
+    OR (entity_type = 'salary_profile' AND entity_id IN (1,2,3,4))
     OR (entity_type = 'payroll_item' AND entity_id IN (19,20,21))
+    OR (entity_type = 'payroll_period' AND action IN ('payroll_calculated','payroll_approved'))
+    OR (entity_type = 'teacher_attendance' AND action = 'teacher_attendance_register_saved')
+    OR (entity_type = 'invoice_batch' AND action = 'monthly_invoices_generated')
     OR (entity_type = 'term_fee_invoice' AND entity_id IN (87,88,89))
     OR (entity_type = 'student_fee_adjustment' AND entity_id IN (1,2,3))
   );
