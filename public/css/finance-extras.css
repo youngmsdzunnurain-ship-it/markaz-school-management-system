@@ -1,0 +1,244 @@
+/* MARKAZ Finance — usability layer (loaded after finance.css). Additive only. */
+
+/* ---- Notices: always visible, even when scrolled down a long page ---- */
+body.finance-workspace-page .notice{
+  position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  z-index:2000;width:min(560px,calc(100vw - 28px));padding:13px 16px;border-radius:14px;
+  background:#f1f8f3;border:1px solid #b8d6c1;color:#174c32;font-weight:650;line-height:1.45;
+  box-shadow:0 14px 34px rgba(13,43,28,.18);
+}
+body.finance-workspace-page .notice[hidden]{display:none}
+body.finance-workspace-page .notice.error{background:#fff2f0;border-color:#efc3bc;color:#8f2f26}
+
+/* ---- Confirmation dialog ---- */
+.finance-confirm{
+  width:min(440px,calc(100vw - 32px));padding:0;border:0;border-radius:20px;background:#fff;color:#173125;
+  box-shadow:0 24px 60px rgba(13,43,28,.28);
+}
+.finance-confirm::backdrop{background:rgba(13,43,28,.45);backdrop-filter:blur(2px)}
+.finance-confirm form{display:grid;gap:12px;padding:24px 22px 20px;justify-items:start}
+.finance-confirm-icon{
+  display:grid;place-items:center;width:46px;height:46px;border-radius:14px;
+  background:#e9f4ec;color:#17643a;font-size:20px;
+}
+.finance-confirm.is-risky .finance-confirm-icon{background:#fff0ed;color:#b3382c}
+.finance-confirm h3{margin:0;font-size:18px}
+.finance-confirm-message{margin:0;color:#4d6055;font-size:14px;line-height:1.55}
+.finance-confirm-actions{display:flex;gap:10px;justify-content:flex-end;width:100%;margin-top:6px;flex-wrap:wrap}
+.finance-confirm-actions .btn{min-height:42px;padding-inline:18px}
+.finance-confirm.is-risky .finance-confirm-ok{background:#b3382c;border-color:#b3382c}
+
+/* ---- Table tools bar ---- */
+.finance-table-tools{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 10px;
+}
+.finance-tool-search{position:relative;display:flex;align-items:center;flex:1 1 220px;max-width:340px}
+.finance-tool-search i{position:absolute;left:12px;color:#718078;font-size:12px;pointer-events:none}
+.finance-tool-search input,.finance-tool-status select{
+  width:100%;min-height:40px;padding:9px 11px;border:1px solid #e1e8e3;border-radius:10px;background:#fff;
+  color:#173125;font:600 13px inherit;font-family:inherit;
+}
+.finance-tool-search input{padding-left:33px}
+.finance-tool-status{flex:0 1 170px}
+.finance-table-count{flex:1 1 160px;color:#718078;font-size:12px;font-weight:650}
+.finance-tool-buttons{display:flex;gap:8px;margin-left:auto}
+.finance-tool-btn{min-height:40px;white-space:nowrap}
+.finance-tool-btn i{margin-right:6px;color:#17643a}
+.finance-report-tools{margin-top:14px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---- Student Fees: section chooser ---- */
+.finance-view-switch{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;border:1px solid #e2e9df;border-radius:14px;background:#fff;
+}
+.finance-view-label{margin-right:4px;color:#718078;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.finance-view-switch button{
+  display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 13px;border:1px solid #e1e8e3;border-radius:999px;
+  background:#f8faf7;color:#4d6055;font:700 12px inherit;font-family:inherit;cursor:pointer;
+  transition:background .16s ease,border-color .16s ease;
+}
+.finance-view-switch button i{color:#17643a;font-size:12px}
+.finance-view-switch button:hover{border-color:#a9cbb4}
+.finance-view-switch button.active{border-color:#17643a;background:#e9f4ec;color:#124a2c}
+.finance-view-hidden{display:none!important}
+
+/* ---- Action buttons: Approve / Confirm now match Reject ---- */
+.finance-action-button.finance-action-confirm{background:#edf7ef;border-color:#c9e2ce;color:#23643a}
+
+/* ---- Keyboard focus that is easy to see ---- */
+body.finance-workspace-page :is(button,a,input,select,textarea,summary):focus-visible{
+  outline:3px solid rgba(23,100,58,.32);outline-offset:2px;
+}
+
+/* ---- Loading placeholders ---- */
+.is-loading{
+  color:transparent!important;position:relative;border-radius:10px;min-height:44px;
+  background:linear-gradient(100deg,#eef3ee 30%,#f8fbf8 50%,#eef3ee 70%);background-size:220% 100%;
+  animation:financeShimmer 1.3s linear infinite;
+}
+@keyframes financeShimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.is-loading{animation:none}}
+
+/* ---- Phone: wide tables become readable cards ---- */
+@media (max-width:760px){
+  .finance-tool-search,.finance-tool-status{flex:1 1 100%;max-width:none}
+  .finance-tool-buttons{width:100%;margin-left:0}
+  .finance-tool-buttons .btn{flex:1}
+  .finance-view-switch{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+  .finance-view-switch button{flex:0 0 auto}
+
+  .table-wrap:has(table.finance-stack){overflow:visible;border:0;background:transparent}
+  table.finance-stack{display:block!important;min-width:0!important;width:100%!important;table-layout:auto!important;border:0}
+  table.finance-stack colgroup,table.finance-stack thead{display:none!important}
+  table.finance-stack tbody{display:grid!important;gap:10px}
+  table.finance-stack tbody tr{
+    display:block!important;padding:10px 14px!important;border:1px solid #e1e8e3;border-radius:14px;background:#fff;
+    box-shadow:0 4px 12px rgba(24,65,43,.05);
+  }
+  table.finance-stack tbody tr[hidden]{display:none!important}
+  table.finance-stack tbody td{
+    display:block!important;position:relative;width:auto!important;min-width:0!important;
+    padding:8px 0 8px 44%!important;border:0!important;border-bottom:1px dashed #edf1ed!important;
+    text-align:left!important;min-height:34px;overflow-wrap:anywhere;
+  }
+  table.finance-stack tbody td:last-child{border-bottom:0!important}
+  table.finance-stack tbody td::before{
+    content:attr(data-label);position:absolute;left:0;top:8px;width:40%;color:#718078;
+    font-size:11px;font-weight:800;line-height:1.35;
+  }
+  table.finance-stack tbody td[data-label=""]::before{content:""}
+  table.finance-stack tbody td[data-label=""]{padding-left:0!important}
+  table.finance-stack tbody td[colspan]{padding-left:0!important;text-align:center!important}
+  table.finance-stack tbody td[colspan]::before{display:none}
+  table.finance-stack .receipt-actions{display:flex;flex-wrap:wrap;gap:6px}
+}
+
+/* ---- Printing a single section ---- */
+.finance-print-head{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body.finance-printing{background:#fff!important}
+  body.finance-printing .finance-print-hide,
+  body.finance-printing .finance-table-tools,
+  body.finance-printing .notice,
+  body.finance-printing .finance-confirm,
+  body.finance-printing .student-fees-filters,
+  body.finance-printing .sidebar,
+  body.finance-printing .topbar,
+  body.finance-printing .dashboard-footer,
+  body.finance-printing button,
+  body.finance-printing .receipt-actions{display:none!important}
+  body.finance-printing .app,
+  body.finance-printing .main-content,
+  body.finance-printing .page-content{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:#fff!important}
+  body.finance-printing .finance-print-target{
+    display:block!important;box-shadow:none!important;border:0!important;background:#fff!important;padding:0!important;margin:0!important;
+  }
+  body.finance-printing .finance-print-head{
+    display:block;margin:0 0 12px;padding-bottom:8px;border-bottom:2px solid #17643a;color:#173125;
+  }
+  body.finance-printing .finance-print-head strong{display:block;font-size:18px;letter-spacing:.08em;color:#17643a}
+  body.finance-printing .finance-print-head span{display:block;font-size:11px;color:#4d6055}
+  body.finance-printing .finance-print-head h2{margin:6px 0 2px;font-size:16px}
+  body.finance-printing .finance-print-head small{font-size:10px;color:#718078}
+  body.finance-printing .finance-print-target .table-wrap{overflow:visible!important;border:0!important}
+  body.finance-printing .finance-print-target table{
+    display:table!important;min-width:0!important;width:100%!important;table-layout:auto!important;font-size:10px;border-collapse:collapse;
+  }
+  body.finance-printing .finance-print-target thead{display:table-header-group!important}
+  body.finance-printing .finance-print-target tbody{display:table-row-group!important}
+  body.finance-printing .finance-print-target tr{display:table-row!important;break-inside:avoid;box-shadow:none!important;border:0!important;padding:0!important}
+  body.finance-printing .finance-print-target th,
+  body.finance-printing .finance-print-target td{
+    display:table-cell!important;padding:5px 6px!important;border:1px solid #cfd8d1!important;text-align:left!important;
+    position:static!important;width:auto!important;min-height:0!important;
+  }
+  body.finance-printing .finance-print-target td::before{display:none!important}
+  body.finance-printing .finance-print-target th{background:#eef3ee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.finance-printing .finance-print-target .student-fees-summary,
+  body.finance-printing .finance-print-target .metric-grid{display:flex!important;flex-wrap:wrap;gap:8px}
+  body.finance-printing .finance-print-target .student-fees-summary>div,
+  body.finance-printing .finance-print-target .metric{flex:1 1 140px;border:1px solid #cfd8d1}
+  body.finance-printing .pill{border:1px solid #cfd8d1;background:#fff!important;color:#173125!important}
+}
+
+/* ==========================================================================
+   Header: the profile avatar belongs on the RIGHT, like every other page.
+   (An older rule matched the avatar block as "the last div" and pushed it left.)
+   ========================================================================== */
+body.finance-workspace-page .topbar > .finance-title-group { flex: 1 1 auto; min-width: 0; margin-right: 0; }
+body.finance-workspace-page .topbar > .topbar-actions {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  flex: 0 0 auto !important;
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+   Soft motion, same language as the Dashboard / Attendance pages
+   (translate + scale only, never layout; off for reduced motion and print).
+   ========================================================================== */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Overview tiles pop in one after another, icons settle with a tiny bounce. */
+  body.finance-workspace-page .tab-panel.active .metric,
+  body.finance-workspace-page .tab-panel:not([hidden]) .metric-grid > .metric {
+    animation: mkapp-pop 700ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) backwards;
+  }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(1) { animation-delay: 80ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(2) { animation-delay: 150ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(3) { animation-delay: 220ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(4) { animation-delay: 290ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(5) { animation-delay: 360ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(n+6) { animation-delay: 420ms; }
+  body.finance-workspace-page .metric-icon {
+    animation: mkapp-icon 800ms cubic-bezier(.34,1.56,.64,1) 260ms backwards;
+    transition: rotate 420ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)), scale 420ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1));
+  }
+
+  /* Panels glide up when you open a tab. */
+  body.finance-workspace-page .tab-panel.active > .panel,
+  body.finance-workspace-page .tab-panel.active > section {
+    animation: mkapp-rise 700ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) backwards;
+  }
+  body.finance-workspace-page .tab-panel.active > :nth-child(2) { animation-delay: 70ms; }
+  body.finance-workspace-page .tab-panel.active > :nth-child(3) { animation-delay: 140ms; }
+  body.finance-workspace-page .tab-panel.active > :nth-child(n+4) { animation-delay: 200ms; }
+
+  /* First rows of every list cascade in softly. */
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(-n+10):not([hidden]) {
+    animation: mkapp-row 480ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) backwards;
+  }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(2) { animation-delay: 35ms; }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(3) { animation-delay: 70ms; }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(4) { animation-delay: 105ms; }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(5) { animation-delay: 140ms; }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(n+6) { animation-delay: 180ms; }
+
+  /* Everything you can press responds softly. */
+  body.finance-workspace-page .metric,
+  body.finance-workspace-page .panel,
+  body.finance-workspace-page .finance-view-switch button,
+  body.finance-workspace-page .finance-tool-btn,
+  body.finance-workspace-page .btn,
+  body.finance-workspace-page .finance-nav-link {
+    transition: translate 320ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)), scale 320ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)), box-shadow 320ms ease, border-color 240ms ease, background-color 240ms ease;
+  }
+  body.finance-workspace-page .finance-nav-link > i {
+    transition: translate 320ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)), scale 320ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1));
+  }
+  body.finance-workspace-page .finance-confirm[open] {
+    animation: mkapp-dialog 380ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) both;
+  }
+  body.finance-workspace-page .notice:not([hidden]) {
+    animation: mkapp-menu 300ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) backwards;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.finance-workspace-page .metric:hover { translate: 0 -3px; box-shadow: 0 14px 30px rgba(24,65,43,.10); }
+  body.finance-workspace-page .metric:hover .metric-icon { rotate: -9deg; scale: 1.14; }
+  body.finance-workspace-page .panel:hover { box-shadow: 0 12px 28px rgba(24,65,43,.07); }
+  body.finance-workspace-page .finance-nav-link:hover > i { translate: 3px 0; scale: 1.12; }
+  body.finance-workspace-page .finance-tool-btn:hover,
+  body.finance-workspace-page .finance-view-switch button:hover { translate: 0 -1px; }
+}
+@media print { body.finance-workspace-page * { animation: none !important; transition: none !important; } }
