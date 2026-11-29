@@ -22,7 +22,14 @@ $langInit = file_get_contents(__DIR__ . '/../public/js/lang-init.js');
 
 studentPhotoCheck(str_contains($helper, 'academic_sessions WHERE is_current = 1'), 'uploads resolve the active academic session on the server');
 studentPhotoCheck(str_contains($helper, "images/' . \$sessionFolder") && str_contains($helper, 'random_bytes(16)'), 'photos use per-session folders and collision-resistant filenames');
-studentPhotoCheck(str_contains($helper, 'move_uploaded_file') && str_contains($helper, 'getimagesize'), 'uploads validate actual image content before moving files');
+studentPhotoCheck(
+    str_contains($helper, 'getimagesize')
+        && str_contains($helper, 'finfo(FILEINFO_MIME_TYPE)')
+        && str_contains($helper, 'imagecreatefromstring')
+        && str_contains($helper, 'imagejpeg')
+        && str_contains($helper, '12000000'),
+    'uploads verify MIME and dimensions, decode images, and re-encode them to strip metadata and appended payloads'
+);
 studentPhotoCheck(str_contains($create, 'markazStoreStudentPhoto') && str_contains($update, 'markazStoreStudentPhoto'), 'both student creation and replacement use session-scoped storage');
 studentPhotoCheck(str_contains($photos, 'Cache-Control') && str_contains($photos, 'SELECT id, profile_image FROM students'), 'photo lookup is database-backed and never HTTP-cached');
 studentPhotoCheck(str_contains($studentsJs, './api/students/photos.php') && str_contains($studentsJs, 'loading = "lazy"'), 'student management loads photo paths asynchronously and lazily');
