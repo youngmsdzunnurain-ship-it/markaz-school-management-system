@@ -251,9 +251,17 @@ PHPMailer is used by the password-reset email workflow. The generated `vendor/` 
 
 ### Configure application URL and SMTP
 
-Copy `.env.example` to `.env` and set the public application URL and SMTP sender details. The example file documents the expected keys:
+Copy `.env.example` to `.env` and set the application environment, database connection, public application URL and SMTP sender details. For local Termux/Windows development using PHP's built-in server, change APP_ENV to development and use the local database account (root with an empty password only if that is how the local MariaDB instance is configured). Production must keep APP_ENV=production and use a dedicated non-root database account with a strong password.
+
+The relevant keys are:
 
 ```dotenv
+APP_ENV=production
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=markaz_result_system
+DB_USER=markaz_app
+DB_PASSWORD=your-long-unique-database-secret
 APP_URL=https://your-markaz-domain.example
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
@@ -275,13 +283,13 @@ See [docs/password-reset-email-setup.md](docs/password-reset-email-setup.md) for
 Run from the repository root:
 
 ```sh
-php -S 127.0.0.1:8083 -t public
+php -S 127.0.0.1:1883 -t public
 ```
 
 Then open:
 
 ```text
-http://127.0.0.1:8083
+http://127.0.0.1:1883
 ```
 
 Use the same port consistently when testing the local MARKAZ instance. Ensure MariaDB is running before opening database-backed pages or APIs.
