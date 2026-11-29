@@ -40,9 +40,10 @@ foreach (['login_lockouts', 'admin_password_resets', 'markaz_app_settings'] as $
 }
 
 $grants = (string) file_get_contents($root . '/database/production-runtime-grants.sql.example');
+$grantSql = preg_replace('/^\\s*--.*$/m', '', $grants) ?? $grants;
 runtimePrivilegeCheck(
-    str_contains($grants, 'GRANT SELECT, INSERT, UPDATE, DELETE')
-        && !preg_match('/\\b(?:CREATE|ALTER|DROP|GRANT OPTION|SUPER|FILE)\\b/i', $grants),
+    str_contains($grantSql, 'GRANT SELECT, INSERT, UPDATE, DELETE')
+        && !preg_match('/\\b(?:CREATE|ALTER|DROP|GRANT OPTION|SUPER|FILE)\\b/i', $grantSql),
     'the runtime grant template must exclude schema, server-administration and privilege-escalation grants'
 );
 
