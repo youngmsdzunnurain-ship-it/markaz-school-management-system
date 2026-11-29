@@ -31,6 +31,8 @@ jobs:
           php -l tests/database-credential-security.test.php
           php -l tests/admin-password-reset.test.php
           php -l app/helpers/student-photos.php
+          php -l api/students/photo.php
+          php -l scripts/migrate-student-photos-private.php
           php -l tests/account-device-activity-regression.test.php
           php -l tests/online-class-architecture-regression.test.php
           php -l tests/online-class-archive-crypto.test.php
