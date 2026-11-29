@@ -32,7 +32,7 @@ try {
     $projectRoot = dirname(__DIR__, 3);
     $appDirectory = $projectRoot . '/app';
     $manifestDirectory = $appDirectory . '/storage';
-    if (is_link($appDirectory) || is_link($manifestDirectory)) {
+    if (is_link($appDirectory) || is_link($manifestDirectory) || is_link($manifestDirectory . '/website-image-map.json')) {
         throw new RuntimeException('The website image manifest directory cannot be a symbolic link.');
     }
     $realProjectRoot = realpath($projectRoot);
