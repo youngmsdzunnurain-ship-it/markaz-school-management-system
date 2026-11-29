@@ -251,6 +251,4 @@ $('#reloadFeeArrears')?.addEventListener('click',loadFeeArrears);
 
 function init(){const now=new Date();$('#reportFrom').value=localDate(new Date(now.getFullYear(),now.getMonth(),1));$('#reportTo').value=localDate(now);$('#payrollYear').value=now.getFullYear();$('#payrollMonth').value=String(now.getMonth()+1);$('#expenseForm [name=expense_date]').value=now.toISOString().slice(0,10);fillMonths('#payrollMonth');$('#paymentPaidAt').value=localDateTime(now);loadTermFeeSetup();loadFeeArrears();loadDashboard();loadExpenses();loadIncome();if(location.hash!=='#payments')loadPayments();loadRefunds();if(['#payments','#payroll'].includes(location.hash))showTab(location.hash.slice(1))}
 init();
-const studentFeesCalendarScript=document.createElement('script');
-studentFeesCalendarScript.src='./js/student-fees-calendar.js?v=20261127-calendar2';
-document.body.appendChild(studentFeesCalendarScript);
+// The Finance workspace intentionally omits the separate calendar widget to keep Student Fees focused.
