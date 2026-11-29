@@ -24,7 +24,7 @@ Keep .env outside the public document root and readable only by the PHP applicat
 
 ## HTTPS and session cookies
 
-Both MARKAZ_SESSION and MARKAZ_STUDENT_SESSION now set the cookie Secure flag when PHP detects HTTPS directly (HTTPS server variable, HTTPS request scheme, or port 443). Plain HTTP localhost remains usable for development.
+Staff, Student Portal and Online Learning student authentication now use three isolated cookies: MARKAZ_SESSION, MARKAZ_STUDENT_SESSION and MARKAZ_ONLINE_STUDENT_SESSION. Each sets the cookie Secure flag when PHP detects HTTPS directly (HTTPS server variable, HTTPS request scheme, or port 443). Plain HTTP localhost remains usable for development. Online Learning student login no longer reuses or overwrites the staff session.
 
 If TLS terminates at a reverse proxy, configure the proxy to remove any client-supplied X-Forwarded-Proto header and set its own value. Only then set the server environment variable MARKAZ_TRUST_PROXY_HTTPS=1. Do not enable this setting when clients can supply the forwarded header themselves.
 
@@ -32,7 +32,7 @@ Cookies remain HttpOnly and SameSite=Lax. Serve production over HTTPS and redire
 
 ## CSRF / request-origin validation
 
-All session-backed requests using the staff or student session middleware validate the request origin for POST, PUT, PATCH and DELETE. The request must carry a same-origin Origin header, or a same-origin Referer when Origin is absent. Missing, malformed or cross-origin provenance is rejected with HTTP 403. Safe read methods are unaffected.
+All session-backed requests using the staff, Student Portal or Online Learning student session middleware validate the request origin for POST, PUT, PATCH and DELETE. The request must carry a same-origin Origin header, or a same-origin Referer when Origin is absent. Missing, malformed or cross-origin provenance is rejected with HTTP 403. Safe read methods are unaffected.
 
 Browser clients must call the application through its own origin. Do not use cross-origin API calls with credentialed cookies. If a future non-browser integration is required, add a separate authenticated integration mechanism rather than weakening browser CSRF checks.
 
