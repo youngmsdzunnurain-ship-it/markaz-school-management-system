@@ -7,19 +7,32 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once __DIR__ . '/../app/config/app.php';
+require_once __DIR__ . '/../app/helpers/student-photos.php';
 
 $apply = in_array('--apply', $argv, true);
 $pdo = db();
 $publicRoot = realpath(__DIR__ . '/../public');
-$privateRoot = dirname(__DIR__) . '/app/storage/private/student-photos/migrated-legacy';
+$storageRoot = markazStudentPhotoStorageRoot($apply);
+$privateRoot = ($storageRoot ?? (dirname(__DIR__) . '/app/storage/private/student-photos')) . '/migrated-legacy';
 
 if ($publicRoot === false) {
     fwrite(STDERR, "Public document root could not be resolved.\n");
     exit(1);
 }
-if (!is_dir($privateRoot) && !mkdir($privateRoot, 0750, true) && !is_dir($privateRoot)) {
-    fwrite(STDERR, "Private student-photo storage could not be created.\n");
-    exit(1);
+if ($apply) {
+    if (is_link($privateRoot)) {
+        fwrite(STDERR, "Private migration directory cannot be a symbolic link.\n");
+        exit(1);
+    }
+    if (!is_dir($privateRoot) && !mkdir($privateRoot, 0750) && !is_dir($privateRoot)) {
+        fwrite(STDERR, "Private student-photo storage could not be created.\n");
+        exit(1);
+    }
+    $resolvedPrivateRoot = realpath($privateRoot);
+    if ($resolvedPrivateRoot === false || dirname($resolvedPrivateRoot) !== $storageRoot) {
+        fwrite(STDERR, "Private migration directory resolved outside private photo storage.\n");
+        exit(1);
+    }
 }
 
 $rows = $pdo->query(
