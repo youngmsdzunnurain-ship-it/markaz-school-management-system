@@ -104,7 +104,7 @@ function ensureSeniorSecondaryCurriculum(PDO $pdo, int $classId): void
         }
 
         $currentStmt = $pdo->prepare(
-            'SELECT subject_id, sort_order
+            'SELECT subject_id, is_required, sort_order
              FROM class_subjects
              WHERE class_id = ?
              ORDER BY sort_order ASC, subject_id ASC'
