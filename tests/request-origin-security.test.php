@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../app/middleware/auth.php';
 
+$sessionMiddleware = file_get_contents(__DIR__ . '/../app/middleware/session.php');
+
 function originSecurityCheck(bool $condition, string $message): void
 {
     if (!$condition) {
@@ -43,5 +45,10 @@ $_SERVER = [
     'HTTP_ORIGIN' => 'http://127.0.0.1:1883',
 ];
 originSecurityCheck(markazRequestHasSameOriginForMutation(), 'Local Termux HTTP requests preserve the configured local port');
+
+originSecurityCheck(
+    substr_count($sessionMiddleware, 'markazRequireSameOriginMutation();') === 2,
+    'Both staff and isolated student session middleware enforce the same origin check'
+);
 
 echo "Authenticated mutation origin-security tests passed.\n";
