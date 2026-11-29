@@ -10,7 +10,7 @@ $teacherHtml=file_get_contents($root.'/public/teacher-attendance.html');
 $teacherJs=file_get_contents($root.'/public/js/teacher-attendance.js');
 $api=file_get_contents($root.'/api/finance/index.php');
 financePolishCheck(!str_contains($attendanceHtml,'data-go-back'),'student Attendance back link always targets the main dashboard');
-financePolishCheck(str_contains($teacherHtml,'href="./attendance.html"') && str_contains($teacherJs,'return=payroll'),'Teacher Attendance returns to Student Attendance by default and Payroll only when opened from Payroll');
+financePolishCheck(str_contains($teacherHtml,'href="./attendance.html"') && str_contains($teacherJs,'get("return")==="payroll"'),'Teacher Attendance returns to Student Attendance by default and Payroll only when opened from Payroll');
 financePolishCheck(str_contains($financeCss,'direction:ltr') && str_contains($financeCss,'grid-column:1/-1'),'Record Student Payment is full-width and left-to-right');
 financePolishCheck(str_contains($html,'id="financeAuditActionFilter"') && str_contains($financeJs,'financeAuditActionFilter'),'Finance audit history provides an action filter');
 financePolishCheck(str_contains($financeJs,'<details class="finance-audit-detail"') && str_contains($financeJs,'<summary>View details</summary>'),'each audit record has an expandable details disclosure');
