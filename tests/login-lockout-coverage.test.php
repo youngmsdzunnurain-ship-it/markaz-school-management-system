@@ -8,6 +8,7 @@ $assert = static function (bool $condition, string $message): void {
 $staffApi = $read('api/auth/login.php');
 $adminJs = $read('public/js/login.js');
 $helper = $read('app/helpers/login-lockout.php');
+$migration = $read('database/migrations/20261130_security_runtime_tables.sql');
 $studentApi = $read('api/results/student-portal.php');
 $studentJs = $read('public/js/student-results-portal.js');
 $onlineApi = $read('api/online-class/student-login.php');
@@ -19,6 +20,7 @@ $assert(str_contains($adminJs, 'error.loginData') && str_contains($adminJs, 'rem
 $assert(str_contains($studentApi, 'markazRecordLoginFailure(') && str_contains($studentApi, "'student_result'") && str_contains($studentApi, ', 3)'), 'conventional Student Results lookup applies a three-day lockout');
 $assert(str_contains($onlineApi, 'markazRecordLoginFailure(') && str_contains($onlineApi, "'online_class_student'") && str_contains($onlineApi, ', 3)'), 'Online Class student sign-in applies a separate three-day lockout');
 $assert(str_contains($helper, 'failed_attempts + 1 >= 3') && str_contains($helper, 'DATE_ADD(NOW(), INTERVAL {$lockDays} DAY)'), 'shared helper locks at the third failed attempt and keeps the server authoritative');
+$assert(str_contains($helper, 'information_schema.tables') && !str_contains($helper, 'CREATE TABLE') && str_contains($migration, 'CREATE TABLE IF NOT EXISTS login_lockouts'), 'login lockout schema is checked read-only at runtime and created only by migration');
 $assert(str_contains($studentJs, 'showLockoutCountdown') && str_contains($onlineJs, 'showLockoutCountdown'), 'both student portals display the active lockout countdown');
 $assert(str_contains($staffApi, 'DATE_ADD(NOW(), INTERVAL 7 DAY)') && !str_contains($onlineApi, 'INTERVAL 7 DAY'), 'student lockout duration does not alter the existing staff seven-day policy');
 echo "Login lockout coverage checks passed (8 checks).\n";
