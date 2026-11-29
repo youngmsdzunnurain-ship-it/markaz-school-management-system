@@ -63,14 +63,31 @@ try {
     $insert = $pdo->prepare("INSERT INTO admin_password_resets (admin_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))");
     $insert->execute([(int) $admin['id'], $tokenHash]);
 
-    $baseUrl = rtrim((string) ($_ENV['APP_URL'] ?? ''), '/');
-    if ($baseUrl === '') {
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
-        if (!preg_match('/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i', $host)) {
-            throw new RuntimeException('APP_URL must be configured for password reset email.');
-        }
-        $baseUrl = ($https ? 'https://' : 'http://') . $host;
+    // Password-reset links must use an explicitly trusted deployment URL.
+    // Never derive this security-sensitive destination from the request Host
+    // header: an attacker could poison the link sent to a legitimate account.
+    $configuredBaseUrl = trim((string) ($_ENV['APP_URL'] ?? getenv('APP_URL') ?: ''));
+    if ($configuredBaseUrl === '') {
+        throw new RuntimeException('APP_URL must be configured for password reset email.');
+    }
+
+    $baseUrl = rtrim($configuredBaseUrl, '/');
+    $baseParts = parse_url($baseUrl);
+    if (
+        !is_array($baseParts)
+        || !isset($baseParts['scheme'], $baseParts['host'])
+        || !in_array(strtolower((string) $baseParts['scheme']), ['http', 'https'], true)
+        || isset($baseParts['user'])
+        || isset($baseParts['pass'])
+        || isset($baseParts['query'])
+        || isset($baseParts['fragment'])
+    ) {
+        throw new RuntimeException('APP_URL must be a valid absolute HTTP(S) URL without credentials, query or fragment.');
+    }
+
+    if (defined('APP_ENV') && APP_ENV === 'production'
+        && strtolower((string) $baseParts['scheme']) !== 'https') {
+        throw new RuntimeException('APP_URL must use HTTPS in production.');
     }
 
     $resetUrl = $baseUrl . '/reset-password.html#token=' . rawurlencode($token);
