@@ -25,11 +25,13 @@ jobs:
           php -l app/middleware/session.php
           php -l app/middleware/auth.php
           php -l api/auth/forgot-password.php
+          php -l api/settings/account-device-activity.php
           php -l tests/session-cookie-security.test.php
           php -l tests/request-origin-security.test.php
           php -l tests/database-credential-security.test.php
           php -l tests/admin-password-reset.test.php
           php -l app/helpers/student-photos.php
+          php -l tests/account-device-activity-regression.test.php
           php -l tests/online-class-architecture-regression.test.php
           php -l api/online-class/student-login.php
           php -l api/online-class/logout.php
@@ -43,6 +45,7 @@ jobs:
           php tests/database-credential-security.test.php
           php tests/admin-password-reset.test.php
           php tests/account-security-regression.test.php
+          php tests/account-device-activity-regression.test.php
           php tests/security-headers.test.php
           php tests/student-photo-storage.test.php
           php tests/online-class-architecture-regression.test.php
