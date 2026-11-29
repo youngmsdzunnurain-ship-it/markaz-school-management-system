@@ -35,6 +35,12 @@ DB_CONNECT=(--protocol=TCP --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER"
 db_client() { mariadb "${DB_CONNECT[@]}" "$@"; }
 db_dump() { mariadb-dump "${DB_CONNECT[@]}" "$@"; }
 query() { db_client --batch --skip-column-names -e "$1"; }
+
+apply_migration() {
+    local file="$1"
+    echo "Applying $file"
+    db_client "$DB_NAME" < "$MIGRATIONS/$file"
+}
 db_exists="$(query "SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='$DB_NAME'")"
 [[ "$db_exists" == "1" ]] || { echo "ERROR: Database '$DB_NAME' does not exist or is not accessible." >&2; exit 2; }
 
@@ -140,6 +146,10 @@ if [[ "$attendance_policy_columns" != "0" && "$attendance_policy_columns" != "2"
         exit 3
     fi
 if [[ "$foundation_count" == "${#foundation_tables[@]}" && "$category_columns" == "2" && "$term_count" == "${#term_tables[@]}" && "$section_fee_tables" == "1" && "$section_fee_columns" == "7" && "$intake_override_tables" == "1" && "$intake_override_columns" == "8" && "$intake_override_constraints" == "4" && "$independent_staff_tables" == "1" && "$independent_staff_columns" == "4" && "$independent_staff_constraints" == "3" && "$attendance_policy_columns" == "2" && "$refund_tables" == "2" && "$receipt_payroll_columns" == "6" && "$receipt_payroll_constraints" == "2" && "$receipt_payroll_index" == "3" ]]; then
+    backup="$HOME/markaz-before-finance-cleanup-$(date +%Y%m%d-%H%M%S).sql"
+    echo "Creating verified pre-cleanup backup: $backup"
+    db_dump --single-transaction --routines --triggers --events "$DB_NAME" > "$backup"
+    [[ -s "$backup" ]] || { echo "ERROR: Backup is empty. No cleanup was run." >&2; exit 4; }
     apply_migration "20261126_remove_finance_demo_staff.sql"
     apply_migration "20261201_clear_confirmed_finance_test_audit_history.sql"
     echo "MARKAZ Finance is already installed: fee foundations, term fees, student intake overrides, independent Finance staff, attendance policies, refunds, receipt attribution and term payroll are present."
@@ -162,11 +172,6 @@ db_dump --single-transaction --routines --triggers --events "$DB_NAME" > "$backu
 [[ -s "$backup" ]] || { echo "ERROR: Backup is empty. No migrations were run." >&2; exit 4; }
 echo "Backup verified ($(wc -c < "$backup") bytes)."
 
-apply_migration() {
-    local file="$1"
-    echo "Applying $file"
-    db_client "$DB_NAME" < "$MIGRATIONS/$file"
-}
 if [[ "$foundation_count" == "0" ]]; then apply_migration "20261121_markaz_finance_payroll.sql"; fi
 foundation_count="$(table_count "$(sql_names "${foundation_tables[@]}")")"
 [[ "$foundation_count" == "${#foundation_tables[@]}" ]] || { echo "ERROR: Finance foundation verification failed. Restore from: $backup" >&2; exit 5; }
