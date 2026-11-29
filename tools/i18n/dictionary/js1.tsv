@@ -111,7 +111,7 @@ Examination Date: {}	تاريخ الاختبار: {0}
 Examination office	مكتب الاختبارات
 Excellent achievement. May Allah preserve your knowledge and grant you continued success.	إنجاز ممتاز. حفظ الله علمك ووفقك لمزيد من النجاح.
 Existing backups will not be deleted. This cannot be undone.	لن تُحذف النسخ الاحتياطية الحالية. لا يمكن التراجع عن هذا الإجراء.
-Final confirmation: clear only the selected Online Class records now?	التأكيد النهائي: هل تريد مسح سجلات الفصل الإلكتروني المحددة فقط الآن؟
+Final confirmation: clear only the selected Online Learning records now?	التأكيد النهائي: هل تريد مسح سجلات الفصل الإلكتروني المحددة فقط الآن؟
 Finalize completed terms, protect historical results, and review released academic records.	اعتمد الفصول الدراسية المكتملة، واحمِ النتائج التاريخية، وراجع السجلات الأكاديمية المتاحة.
 Finalized {}. This term is locked against further edits.	تم اعتماد {0}. هذا الفصل الدراسي مقفل أمام أي تعديلات أخرى.
 Finalized · Archived	معتمد · مؤرشف
@@ -132,7 +132,7 @@ Loading attendance report…	جارٍ تحميل تقرير الحضور…
 Loading available classes…	جارٍ تحميل الفصول المتاحة…
 Loading locked accounts…	جارٍ تحميل الحسابات المقفلة…
 Loading recognised staff devices…	جارٍ تحميل أجهزة الموظفين المعروفة…
-Loading staff, conventional students and Online Class students…	جارٍ تحميل الموظفين وطلاب الفصول النظامية وطلاب الفصل الإلكتروني…
+Loading staff, conventional students and Online Learning students…	جارٍ تحميل الموظفين وطلاب الفصول النظامية وطلاب الفصل الإلكتروني…
 Loading the attendance register…	جارٍ تحميل سجل الحضور…
 Locked Accounts	الحسابات المقفلة
 Logging out...	جارٍ تسجيل الخروج...
@@ -141,7 +141,7 @@ Login successful. Welcome to MARKAZ.	تم تسجيل الدخول بنجاح. م
 Logout failed.	فشل تسجيل الخروج.
 Logout request failed:	فشل طلب تسجيل الخروج:
 MARKAZ Daily Attendance	الحضور اليومي لـ MARKAZ
-MARKAZ Online Class -	فصل MARKAZ الإلكتروني -
+Online Learning -	فصل MARKAZ الإلكتروني -
 MARKAZ Student Results	نتائج طلاب MARKAZ
 MARKAZ School portal	بوابة مدرسة MARKAZ
 Manage the WhatsApp contact for technical support and system emergencies.	أدِر رقم واتساب للدعم الفني وطوارئ النظام.
@@ -181,10 +181,10 @@ Not set	غير محدد
 Note	ملاحظة
 OFF · Hidden	متوقف · مخفي
 ON · Released	مفعّل · متاح
-Online Class access is locked. Time remaining:	الدخول إلى الفصل الإلكتروني مقفل. الوقت المتبقي:
-Online Class setup is incomplete. Please contact the school administrator.	إعداد الفصل الإلكتروني غير مكتمل. يرجى التواصل مع إدارة المدرسة.
-Online Class student login is disabled.	تسجيل دخول طلاب الفصل الإلكتروني معطّل.
-Online Class student login is enabled.	تسجيل دخول طلاب الفصل الإلكتروني مفعّل.
+Online Learning access is locked. Time remaining:	الدخول إلى الفصل الإلكتروني مقفل. الوقت المتبقي:
+Online Learning setup is incomplete. Please contact the school administrator.	إعداد الفصل الإلكتروني غير مكتمل. يرجى التواصل مع إدارة المدرسة.
+Online Learning student login is disabled.	تسجيل دخول طلاب الفصل الإلكتروني معطّل.
+Online Learning student login is enabled.	تسجيل دخول طلاب الفصل الإلكتروني مفعّل.
 Only classes assigned to your teacher account are shown.	تُعرض فقط الفصول المسندة إلى حساب المعلم الخاص بك.
 Open	فتح
 Open Class	فتح الفصل
