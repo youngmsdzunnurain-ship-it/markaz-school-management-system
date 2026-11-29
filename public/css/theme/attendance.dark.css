@@ -3024,6 +3024,14 @@ html[data-theme="dark"] .attendance-history-table .mark-excused {
 html[data-theme="dark"] .attendance-history-table .mark-empty {
     color: #aeb6b1
 }
+html[data-theme="dark"] .attendance-summary-card:nth-child(odd) .summary-icon {
+    background: #1e1908;
+    color: #d0b071
+}
+html[data-theme="dark"] .attendance-summary-card:nth-child(even) .summary-icon {
+    background: #101a14;
+    color: #97d4aa
+}
 /* ---- css/standard-page-heading.css ---- */
 html[data-theme="dark"] body:has(.classes-page),
 html[data-theme="dark"] body:has(.class-page),

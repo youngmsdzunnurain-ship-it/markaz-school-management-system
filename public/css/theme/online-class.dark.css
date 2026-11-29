@@ -1140,4 +1140,12 @@ html[data-theme="dark"][lang] body.online-workspace-page:not(#mkp) .online-stat-
         box-shadow: 0 8px 22px rgba(0,0,0,0.58)
     }
 }
+html[data-theme="dark"][lang] body:not(#mkp) .stats-grid .stat-card:nth-child(odd) .stat-icon {
+    background: #151002;
+    color: #d0b071
+}
+html[data-theme="dark"][lang] body:not(#mkp) .stats-grid .stat-card:nth-child(even) .stat-icon {
+    background: #09120d;
+    color: #97d4aa
+}
 }
