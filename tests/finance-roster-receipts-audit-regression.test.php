@@ -37,7 +37,7 @@ financeLayoutCheck(str_contains($financeApi, 'update_staff') && str_contains($fi
 financeLayoutCheck(str_contains($page, 'payment-record-form') && str_contains($css, 'direction:ltr') && str_contains($css, 'grid-template-columns:repeat(2,minmax(0,1fr))'), 'student payment form uses a full-width left-to-right two-column layout');
 financeLayoutCheck(str_contains($css, '.finance-overview-metrics{margin-top:24px}') && !str_contains($page, 'id="todayLabel"'), 'Finance overview separates its cards from the welcome header and removes the calendar date');
 financeLayoutCheck(str_contains($js, 'Staff details updated') && str_contains($js, 'Finance activity'), 'audit events use understandable activity labels');
-financeLayoutCheck(str_contains($page, 'href="./teacher-attendance.html?return=payroll"') && str_contains($attendanceJs, 'return') && str_contains($js, "['#payments','#payroll']"), 'Teacher Attendance returns to the Finance payroll tab when opened there');
+financeLayoutCheck(str_contains($page, 'href="./teacher-attendance.html?return=payroll"') && str_contains($attendanceJs, 'return') && str_contains($js, "location.hash==='#payroll')showTab('payroll')"), 'Teacher Attendance returns to the Finance payroll tab when opened there');
 
 financeLayoutCheck(str_contains($payrollApi, 'No active Finance staff have an effective salary profile'), 'payroll calculation refuses to create an empty payroll period');
 financeLayoutCheck(str_contains($payrollApi, 'COUNT(DISTINCT s.id)'), 'payroll checks eligible staff before opening a calculation transaction');
