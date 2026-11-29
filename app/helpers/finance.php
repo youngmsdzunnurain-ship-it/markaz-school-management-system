@@ -113,7 +113,8 @@ function financeCalculateLateMinutes(string $expectedArrival, string $actualArri
     $expected = DateTimeImmutable::createFromFormat('!H:i:s', strlen($expectedArrival) === 5 ? $expectedArrival . ':00' : $expectedArrival);
     $actual = DateTimeImmutable::createFromFormat('!H:i:s', strlen($actualArrival) === 5 ? $actualArrival . ':00' : $actualArrival);
     if (!$expected || !$actual) throw new InvalidArgumentException('Arrival times must use HH:MM or HH:MM:SS.');
-    return (int) floor(max(0, $actual->getTimestamp() - $expected->getTimestamp()) / 60);
+    $lateSeconds = max(0, $actual->getTimestamp() - $expected->getTimestamp());
+    return intdiv($lateSeconds + 59, 60);
 }
 
 /**
