@@ -1,6 +1,8 @@
 name: MARKAZ Independent Finance Staff Regression
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     paths:
