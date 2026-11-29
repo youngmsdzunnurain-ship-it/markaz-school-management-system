@@ -51,7 +51,7 @@ async function loadPayroll(){
   const periodId=Number($('#payrollAcademicPeriod').value||d.selected_period_id||0);
   const hasPaid=(Array.isArray(d.items)?d.items:[]).some(item=>String(item.status)==='paid');
   const periodStatus=String(d.period?.status||'draft');
-  if(periodId&&!hasPaid&&(!d.period||['draft','calculated'].includes(periodStatus))){
+  if(periodId&&!hasPaid&&(!d.period||['draft','calculated','approved'].includes(periodStatus))){
    await payrollRequest({action:'calculate',period_id:periodId,year:Number(params.year),month:Number(params.month)});
    d=await payrollRequest(null,{...params,period_id:periodId});
    renderPayrollPeriods(d.periods||[],d.selected_period_id||periodId);
