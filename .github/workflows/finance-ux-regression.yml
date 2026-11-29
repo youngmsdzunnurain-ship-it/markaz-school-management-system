@@ -11,6 +11,7 @@ on:
       - 'api/online-class/portal-options.php'
       - 'api/online-class/student-results.php'
       - 'api/online-class/archives.php'
+      - 'api/settings/account-device-activity.php'
       - 'app/middleware/auth.php'
       - 'public/finance.html'
       - 'public/attendance.html'
@@ -49,6 +50,7 @@ on:
       - 'tests/markaz-workspace-consistency-regression.test.php'
       - 'tests/online-class-regression.test.php'
       - 'tests/online-class-portal-ui-regression.test.php'
+      - 'tests/online-class-archives-device-activity.test.php'
 jobs:
   finance-ux:
     runs-on: ubuntu-latest
@@ -73,6 +75,7 @@ jobs:
           php -l api/online-class/portal-options.php
           php -l api/online-class/student-results.php
           php -l api/online-class/archives.php
+          php -l api/settings/account-device-activity.php
           php -l app/middleware/auth.php
           php -l tests/finance-attendance-polish-regression.test.php
           php -l tests/finance-roster-receipts-audit-regression.test.php
@@ -81,6 +84,7 @@ jobs:
           php -l tests/markaz-workspace-consistency-regression.test.php
           php -l tests/online-class-regression.test.php
           php -l tests/online-class-portal-ui-regression.test.php
+          php -l tests/online-class-archives-device-activity.test.php
           node --check public/js/finance.js
           node --check public/js/teacher-attendance.js
           node --check public/js/dashboard.js
@@ -100,3 +104,4 @@ jobs:
           php tests/markaz-workspace-consistency-regression.test.php
           php tests/online-class-regression.test.php
           php tests/online-class-portal-ui-regression.test.php
+          php tests/online-class-archives-device-activity.test.php
