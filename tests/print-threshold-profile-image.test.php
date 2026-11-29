@@ -72,26 +72,26 @@ printProfileCheck(
     'class list and individual print authorization must read the same threshold setting'
 );
 printProfileCheck(
-    str_contains($studentCreate, 'chmod($uploadDirectory, 0755)') &&
-    str_contains($studentCreate, 'chmod($destination, 0644)') &&
-    str_contains($studentUpdate, 'chmod($uploadDirectory, 0755)') &&
-    str_contains($studentUpdate, 'chmod($destination, 0644)'),
-    'new student photo uploads must be readable by the web server'
+    str_contains($studentCreate, 'markazStoreStudentPhoto') &&
+    str_contains($studentUpdate, 'markazStoreStudentPhoto') &&
+    str_contains(file_get_contents(__DIR__ . '/../app/helpers/student-photos.php'), 'private/student-photos/'),
+    'new student photo uploads must be stored outside the public document root'
 );
 printProfileCheck(
-    str_contains($studentListApi, 's.profile_image') &&
-    str_contains($studentResultApi, 'st.profile_image') &&
-    str_contains($studentResultApi, "'profile_image' =>"),
-    'student management and result APIs must return the saved profile image path'
+    !str_contains($studentListApi, 's.profile_image') &&
+    !str_contains($studentResultApi, "'profile_image' =>") &&
+    str_contains($studentResultApi, "'has_profile_image' =>"),
+    'student management and result APIs must not expose stored photo paths'
 );
 printProfileCheck(
-    str_contains($studentManagementJs, 'src="./${escapeHtml(String(student.profile_image)') &&
+    str_contains($studentManagementJs, './api/students/photos.php') &&
+    !str_contains($studentManagementJs, 'student.profile_image') &&
     str_contains($studentManagementJs, 'class="view-student-photo"') &&
     !str_contains($studentManagementJs, 'style="background-image:url("./${student.profile_image}")"') &&
     str_contains($studentsPage, 'capture="environment"') &&
     !str_contains($studentsPage, 'studentCameraModal') &&
     !str_contains($studentManagementJs, 'MarkazCameraAI'),
-    'student profiles must render valid photos and use the native device camera without the old live camera'
+    'student profiles must use authenticated private photo URLs and the native device camera without the old live camera'
 );
 
 echo "Print threshold and student profile image regression tests passed.\n";
