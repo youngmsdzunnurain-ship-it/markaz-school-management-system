@@ -7,7 +7,7 @@ $pdo = db();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $action = (string)($_GET['action'] ?? '');
 $terms = ['First Term','Second Term','Third Term'];
-$levelStmt = $pdo->query('SELECT * FROM online_class_levels ORDER BY sort_order, id');
+$levelStmt = $pdo->query('SELECT * FROM online_class_levels WHERE is_active = 1 ORDER BY sort_order, id');
 $levels = $levelStmt->fetchAll(PDO::FETCH_ASSOC);
 $levelIds = array_map(static fn($row)=>(int)$row['id'], $levels);
 $validLevel = static function($value) use ($levelIds): int {
@@ -18,7 +18,7 @@ $validLevel = static function($value) use ($levelIds): int {
 if ($method === 'GET') {
     if ($action === 'portal_options') {
         $activeLevels = $pdo->query('SELECT id, name FROM online_class_levels WHERE is_active = 1 ORDER BY sort_order, id')->fetchAll(PDO::FETCH_ASSOC);
-        $sections = $pdo->query('SELECT DISTINCT level_id, section FROM online_class_students WHERE is_active = 1 ORDER BY section')->fetchAll(PDO::FETCH_ASSOC);
+        $sections = $pdo->query('SELECT DISTINCT s.level_id, s.section FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id AND l.is_active=1 WHERE s.is_active=1 ORDER BY s.section')->fetchAll(PDO::FETCH_ASSOC);
         onlineClassJson(['success'=>true,'levels'=>$activeLevels,'sections'=>$sections,'terms'=>$terms]);
     }
     if ($action === 'portal_access') {
@@ -32,7 +32,7 @@ if ($method === 'GET') {
         onlineClassJson(['success'=>true,'settings'=>$settings]);
     }
     if ($action === 'bootstrap') {
-        $subjects = $pdo->query('SELECT s.*, l.name AS level_name FROM online_class_subjects s JOIN online_class_levels l ON l.id=s.level_id ORDER BY l.sort_order,s.sort_order,s.name')->fetchAll(PDO::FETCH_ASSOC);
+        $subjects = $pdo->query('SELECT s.*, l.name AS level_name FROM online_class_subjects s JOIN online_class_levels l ON l.id=s.level_id AND l.is_active=1 ORDER BY l.sort_order,s.sort_order,s.name')->fetchAll(PDO::FETCH_ASSOC);
         $counts = $pdo->query('SELECT level_id, COUNT(*) AS total FROM online_class_students WHERE is_active=1 GROUP BY level_id')->fetchAll(PDO::FETCH_KEY_PAIR);
         foreach ($levels as &$level) {
             $level['id'] = (int) $level['id'];
@@ -76,7 +76,7 @@ if ($method === 'GET') {
     }
     if ($action === 'students') {
         $levelId = isset($_GET['level_id']) && $_GET['level_id']!=='' ? $validLevel($_GET['level_id']) : null;
-        $sql='SELECT s.id,s.admission_number,s.first_name,s.middle_name,s.last_name,s.gender,s.level_id,s.section,l.name AS level_name,s.email,s.phone,s.is_active,s.created_at FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id';
+        $sql='SELECT s.id,s.admission_number,s.first_name,s.middle_name,s.last_name,s.gender,s.level_id,s.section,l.name AS level_name,s.email,s.phone,s.is_active,s.created_at FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id AND l.is_active=1';
         if ($levelId) { $stmt=$pdo->prepare($sql.' WHERE s.level_id=? ORDER BY s.last_name,s.first_name'); $stmt->execute([$levelId]); }
         else { $stmt=$pdo->query($sql.' ORDER BY l.sort_order,s.last_name,s.first_name'); }
         onlineClassJson(['success'=>true,'students'=>$stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -86,7 +86,7 @@ if ($method === 'GET') {
         $dt=DateTimeImmutable::createFromFormat('!Y-m-d',$date);
         if (!$dt || $dt->format('Y-m-d')!==$date) onlineClassJsonError(422,'Choose a valid attendance date.');
         $levelId=isset($_GET['level_id'])&&$_GET['level_id']!==''?$validLevel($_GET['level_id']):null;
-        $sql='SELECT s.id,s.admission_number,s.first_name,s.last_name,l.name AS level_name,a.status,a.remarks FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id LEFT JOIN online_class_attendance a ON a.student_id=s.id AND a.attendance_date=? WHERE s.is_active=1';
+        $sql='SELECT s.id,s.admission_number,s.first_name,s.last_name,l.name AS level_name,a.status,a.remarks FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id AND l.is_active=1 LEFT JOIN online_class_attendance a ON a.student_id=s.id AND a.attendance_date=? WHERE s.is_active=1';
         if($levelId){$stmt=$pdo->prepare($sql.' AND s.level_id=? ORDER BY l.sort_order,s.last_name,s.first_name');$stmt->execute([$date,$levelId]);}
         else{$stmt=$pdo->prepare($sql.' ORDER BY l.sort_order,s.last_name,s.first_name');$stmt->execute([$date]);}
         onlineClassJson(['success'=>true,'date'=>$date,'students'=>$stmt->fetchAll(PDO::FETCH_ASSOC)]);
@@ -122,6 +122,33 @@ if($action==='create_level'){
     catch(PDOException $e){if((string)$e->getCode()==='23000') onlineClassJsonError(409,'That level already exists.');throw $e;}
     onlineClassJson(['success'=>true,'message'=>'New Online Learning level created.','level'=>['id'=>(int)$pdo->lastInsertId(),'name'=>$name,'sort_order'=>$sort]],201);
 }
+if($action==='archive_level'){
+    requireSeniorAdmin();
+    $id=$validLevel($data['id']??0);
+    $pdo->beginTransaction();
+    try{
+        $activeIds=array_map('intval',$pdo->query('SELECT id FROM online_class_levels WHERE is_active=1 FOR UPDATE')->fetchAll(PDO::FETCH_COLUMN));
+        if(count($activeIds)<=1){
+            $pdo->rollBack();
+            onlineClassJsonError(409,'At least one active Online Learning level must remain.');
+        }
+        if(!in_array($id,$activeIds,true)){
+            $pdo->rollBack();
+            onlineClassJsonError(404,'The selected level is no longer active.');
+        }
+        $stmt=$pdo->prepare('UPDATE online_class_levels SET is_active=0 WHERE id=? AND is_active=1');
+        $stmt->execute([$id]);
+        if($stmt->rowCount()!==1){
+            $pdo->rollBack();
+            onlineClassJsonError(409,'The level could not be archived. Refresh and try again.');
+        }
+        $pdo->commit();
+    }catch(Throwable $e){
+        if($pdo->inTransaction())$pdo->rollBack();
+        throw $e;
+    }
+    onlineClassJson(['success'=>true,'message'=>'Level archived. It has been removed from Online Learning and the student result checker. Student accounts, attendance, results and backups have been retained.']);
+}
 if($action==='save_level'){
     $id=$validLevel($data['id']??0);
     $tutor=trim((string)($data['tutor_name']??''));
@@ -153,7 +180,7 @@ if($action==='set_student_status'){
     $id=filter_var($data['id']??null,FILTER_VALIDATE_INT);
     $active=filter_var($data['is_active']??null,FILTER_VALIDATE_BOOLEAN,FILTER_NULL_ON_FAILURE);
     if(!$id||$active===null) onlineClassJsonError(422,'Choose a valid student and account status.');
-    $exists=$pdo->prepare('SELECT id FROM online_class_students WHERE id=? LIMIT 1');
+    $exists=$pdo->prepare('SELECT s.id FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id AND l.is_active=1 WHERE s.id=? LIMIT 1');
     $exists->execute([$id]);
     if(!$exists->fetchColumn()) onlineClassJsonError(404,'Online Learning student not found.');
     $stmt=$pdo->prepare('UPDATE online_class_students SET is_active=? WHERE id=?');
@@ -197,13 +224,13 @@ if($action==='save_attendance'){
     if(!$dt||$dt->format('Y-m-d')!==$date) onlineClassJsonError(422,'Choose a valid attendance date.');
     $records=$data['records']??null;if(!is_array($records)||!$records) onlineClassJsonError(422,'No attendance records were submitted.');
     $levelId=isset($data['level_id'])&&$data['level_id']!==''?$validLevel($data['level_id']):null;
-    $rosterSql='SELECT id FROM online_class_students WHERE is_active=1'.($levelId?' AND level_id=?':'').' ORDER BY id';
+    $rosterSql='SELECT s.id FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id AND l.is_active=1 WHERE s.is_active=1'.($levelId?' AND s.level_id=?':'').' ORDER BY s.id';
     $rosterStmt=$pdo->prepare($rosterSql);$rosterStmt->execute($levelId?[$levelId]:[]);
     $roster=array_map('intval',$rosterStmt->fetchAll(PDO::FETCH_COLUMN));
     $ids=array_map('intval',array_keys($records));$submitted=$ids;sort($roster);sort($submitted);
     if($submitted!==$roster) onlineClassJsonError(409,'The selected Online Learning roster changed or is incomplete. Reload attendance before saving.');
     $placeholders=implode(',',array_fill(0,count($ids),'?'));
-    $check=$pdo->prepare("SELECT id FROM online_class_students WHERE is_active=1 AND id IN ($placeholders)");$check->execute($ids);
+    $check=$pdo->prepare("SELECT s.id FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id AND l.is_active=1 WHERE s.is_active=1 AND s.id IN ($placeholders)");$check->execute($ids);
     if(count($check->fetchAll(PDO::FETCH_COLUMN))!==count(array_unique($ids))) onlineClassJsonError(422,'An attendance student is invalid.');
     $save=$pdo->prepare('INSERT INTO online_class_attendance(student_id,attendance_date,status,remarks,marked_by) VALUES(?,?,?,?,?) ON DUPLICATE KEY UPDATE status=VALUES(status),remarks=VALUES(remarks),marked_by=VALUES(marked_by)');
     $pdo->beginTransaction();try{foreach($records as $studentId=>$record){$status=(string)($record['status']??'');if(!in_array($status,['present','absent','late','excused'],true)) onlineClassJsonError(422,'Choose a valid attendance status for every student.');$save->execute([(int)$studentId,$date,$status,trim((string)($record['remarks']??''))?:null,$staffId]);}$pdo->commit();}catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
@@ -213,7 +240,7 @@ if($action==='save_result'){
     $studentId=filter_var($data['student_id']??null,FILTER_VALIDATE_INT);$subjectId=filter_var($data['subject_id']??null,FILTER_VALIDATE_INT);
     $session=trim((string)($data['academic_session']??''));$term=(string)($data['term']??'');
     if(!$studentId||!$subjectId||!preg_match('/^\d{4}\/\d{4}$/',$session)||!in_array($term,$terms,true)) onlineClassJsonError(422,'Choose a valid student, subject, session and term.');
-    $scope=$pdo->prepare('SELECT s.id FROM online_class_students s JOIN online_class_subjects sub ON sub.level_id=s.level_id WHERE s.id=? AND sub.id=? AND s.is_active=1 AND sub.is_active=1');
+    $scope=$pdo->prepare('SELECT s.id FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id AND l.is_active=1 JOIN online_class_subjects sub ON sub.level_id=s.level_id WHERE s.id=? AND sub.id=? AND s.is_active=1 AND sub.is_active=1');
     $scope->execute([$studentId,$subjectId]);if(!$scope->fetchColumn()) onlineClassJsonError(422,'That subject does not belong to this student’s level.');
     $scores=onlineClassValidateScores($data);
     $teacherRemark=trim((string)($data['teacher_remark']??''));
