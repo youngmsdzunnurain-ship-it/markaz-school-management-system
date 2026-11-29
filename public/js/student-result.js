@@ -455,7 +455,12 @@ function renderStudentResult(data) {
             }, { once: true });
 
             studentPhoto.appendChild(image);
-            image.src = `./${profileImage.replace(/^\/+/, "")}`;
+            const photoQuery = new URLSearchParams({ student_id: String(student.id) });
+            const photoClassId = classId || student.class_id;
+            if (photoClassId) photoQuery.set("class_id", String(photoClassId));
+            photoQuery.set("class_type", classType);
+            if (isStudentPortalView) photoQuery.set("student_portal", "1");
+            image.src = `./api/students/photo.php?${photoQuery.toString()}`;
         } else {
             showStudentPhotoInitials(studentPhoto, studentPhotoBox, student);
         }
