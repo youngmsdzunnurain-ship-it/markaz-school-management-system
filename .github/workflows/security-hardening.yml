@@ -55,6 +55,7 @@ jobs:
           php -l tests/ss-curriculum-read-only-regression.test.php
           php -l tests/website-image-manager-save.test.php
           php -l tests/website-image-storage.test.php
+          php -l tests/runtime-database-privilege-regression.test.php
           node --check public/js/students.js
           node --check public/js/student-result.js
           node --check student-result-check.js
@@ -73,6 +74,7 @@ jobs:
           php tests/student-photo-privacy-regression.test.php
           php tests/website-image-manager-save.test.php
           php tests/website-image-storage.test.php
+          php tests/runtime-database-privilege-regression.test.php
           php tests/online-class-architecture-regression.test.php
           php tests/online-class-archive-crypto.test.php
           php tests/online-class-archives-device-activity.test.php
