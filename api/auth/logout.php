@@ -8,6 +8,13 @@ header('Content-Type: application/json; charset=utf-8');
 
 startSecureSession();
 
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    exit;
+}
+
 $role = strtolower((string) ($_SESSION['admin_role'] ?? ''));
 
 $_SESSION = [];
