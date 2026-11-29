@@ -196,9 +196,7 @@ function renderStudentResult(data) {
     const studentPhotoBox = document.querySelector(".student-photo");
 
     if (studentPhoto && studentPhotoBox) {
-        const profileImage = String(student.profile_image || "").trim();
-
-        if (profileImage) {
+        if (student.has_profile_image === true) {
             studentPhoto.textContent = "";
             studentPhotoBox.classList.add("has-profile-image");
 
