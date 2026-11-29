@@ -223,7 +223,7 @@ if($action==='record_payment'){
     $q->execute([$itemId]);$item=$q->fetch(PDO::FETCH_ASSOC);
     if(!$item)financeJson(['success'=>false,'message'=>'Payroll item not found.'],404);
     if($item['status']==='paid')financeJson(['success'=>false,'message'=>'This salary has already been recorded as paid.'],409);
-    if($item['status']!=='approved'||$item['period_status']!=='approved')financeJson(['success'=>false,'message'=>'Approve this payroll before recording its payment.'],409);
+    if(!in_array($item['status'],['pending','approved'],true)||!in_array($item['period_status'],['calculated','approved'],true))financeJson(['success'=>false,'message'=>'This salary is not ready for payment. Refresh the payroll register and review the calculated amount.'],409);
     $amount=financeMoney((string)$item['net_salary'],true);
     if(financeToCents($amount)<1)financeJson(['success'=>false,'message'=>'A zero-value salary does not require a payment record.'],422);
     $paidAtValue=$paidAt->format('Y-m-d H:i:s');$actor=(int)$_SESSION['admin_id'];
