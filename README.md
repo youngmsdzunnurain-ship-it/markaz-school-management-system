@@ -416,6 +416,7 @@ The production-hardening branch adds these controls:
 - Outside development, database connections reject missing credentials, an empty password, and the MariaDB/MySQL root account.
 - Password-reset links require a validated APP_URL and are never derived from the request Host header; production reset links must use HTTPS.
 - Student photo uploads verify MIME type and image dimensions, decode and re-encode accepted images to JPEG, strip metadata and appended payloads, and deny executable files in the image directory.
+- Downloadable Online Learning device backups now use versioned AES-256-GCM encryption with PBKDF2-HMAC-SHA256 at 600,000 iterations; legacy V1 backups remain decryptable, and archive decompression is capped at 64 MiB.
 - The Apache public web-root rules disable directory listings, set baseline browser security headers, enable HSTS only over HTTPS, and deny common secret, export and backup files.
 
 These code changes do not configure the hosting environment automatically. Before production:
