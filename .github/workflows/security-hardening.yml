@@ -24,13 +24,27 @@ jobs:
           php -l app/config/database.php
           php -l app/middleware/session.php
           php -l app/middleware/auth.php
+          php -l api/auth/login.php
           php -l api/auth/forgot-password.php
+          php -l api/auth/reset-password.php
+          php -l app/helpers/login-lockout.php
+          php -l app/helpers/device-activity-schema.php
+          php -l api/settings/login-lockouts.php
+          php -l api/settings/account-devices.php
+          php -l public/api/settings/social-links.php
+          php -l public/api/settings/result-footer.php
+          php -l public/api/settings/support-contact.php
           php -l api/settings/account-device-activity.php
           php -l tests/session-cookie-security.test.php
           php -l tests/request-origin-security.test.php
           php -l tests/database-credential-security.test.php
           php -l tests/admin-password-reset.test.php
+          php -l tests/login-lockout-coverage.test.php
+          php -l tests/print-threshold-profile-image.test.php
           php -l app/helpers/student-photos.php
+          php -l api/students/list.php
+          php -l api/students/update.php
+          php -l api/results/student.php
           php -l api/students/photo.php
           php -l public/api/students/photo.php
           php -l public/api/students/photos.php
@@ -66,6 +80,8 @@ jobs:
           php tests/request-origin-security.test.php
           php tests/database-credential-security.test.php
           php tests/admin-password-reset.test.php
+          php tests/login-lockout-coverage.test.php
+          php tests/print-threshold-profile-image.test.php
           php tests/account-security-regression.test.php
           php tests/account-device-activity-regression.test.php
           php tests/security-headers.test.php
