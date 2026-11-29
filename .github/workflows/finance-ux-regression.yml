@@ -29,6 +29,8 @@ on:
       - 'public/settings.html'
       - 'public/css/settings.css'
       - 'public/js/finance.js'
+      - 'public/js/finance-extras.js'
+      - 'public/css/finance-extras.css'
       - 'public/js/teacher-attendance.js'
       - 'public/css/finance.css'
       - 'public/css/attendance.css'
@@ -86,6 +88,7 @@ jobs:
           php -l tests/online-class-portal-ui-regression.test.php
           php -l tests/online-class-archives-device-activity.test.php
           node --check public/js/finance.js
+          node --check public/js/finance-extras.js
           node --check public/js/teacher-attendance.js
           node --check public/js/dashboard.js
           node --check public/js/online-class-login.js
