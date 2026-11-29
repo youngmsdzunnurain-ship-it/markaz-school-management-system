@@ -53,6 +53,7 @@ deviceActivityAssert(
 );
 deviceActivityAssert(
     str_contains($schemaHelper, 'information_schema.tables') &&
+    str_contains($schemaHelper, 'online_student_id') &&
     !str_contains($schemaHelper, 'CREATE TABLE') &&
     str_contains($migration, 'ON DELETE SET NULL') &&
     str_contains($activityApi, 'ensureDeviceActivitySchema($pdo)'),
