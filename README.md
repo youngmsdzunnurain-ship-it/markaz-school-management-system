@@ -2,7 +2,7 @@
 
 **A school administration, academic results, attendance and learning-portal application for Markazu Ta’lim Wa Tahfizil Qur’anil Kareem.**
 
-MARKAZ brings the school's conventional and Arabic academic operations into one web application. It supports student and staff administration, class and subject setup, term-based assessment, result entry and publication, daily attendance, account permissions, a public school website, and the separate MARKAZ Online Class learning and reporting area.
+MARKAZ brings the school's conventional and Arabic academic operations into one web application. It supports student and staff administration, class and subject setup, term-based assessment, result entry and publication, daily attendance, account permissions, a public school website, and the separate Online Learning learning and reporting area.
 
 > **Project status:** This repository contains the application source, database schema and incremental migrations, browser assets, and PHP regression tests. Features described below are based on the code and documentation in this repository. Production credentials, live student data and server-specific settings are not included.
 
@@ -13,9 +13,9 @@ The system is designed around the school's academic periods (academic session + 
 The application has two related but distinct areas:
 
 1. **Core MARKAZ school management** — conventional and Arabic classes, student records, staff access, result entry and printing, daily attendance, academic settings and the public-facing school website.
-2. **MARKAZ Online Class** — a separate learning/assessment portal with its own student access, class sections, results, printable reports, archives and device-activity controls.
+2. **Online Learning** — a separate learning/assessment portal with its own student access, class sections, results, printable reports, archives and device-activity controls.
 
-The Online Class module is not the same thing as the school's daily attendance register. The daily attendance feature documented below is the conventional/Arabic school attendance module at `public/attendance.html`.
+The Online Learning module is not the same thing as the school's daily attendance register. The daily attendance feature documented below is the conventional/Arabic school attendance module at `public/attendance.html`.
 
 ## Features
 
@@ -71,26 +71,26 @@ The application uses server-side PHP sessions and role/permission checks. The re
 - Management access to permitted dashboard and management functions.
 - Teacher access limited by assigned classes, subjects and individual account permissions.
 - Student sign-in and student result-portal access.
-- Separate Online Class student authentication and portal access.
+- Separate Online Learning student authentication and portal access.
 - Account creation and management, profile updates, account activation/freezing and access-control settings.
 - Login lockout handling, account device activity and device-block controls.
 - Password recovery for eligible active Admin accounts using one-time, expiring reset tokens and SMTP email.
 
 A hidden button or front-end route is not an authorization boundary. The PHP API endpoints enforce the permissions for protected operations.
 
-### MARKAZ Online Class
+### Online Learning
 
-The Online Class module is a distinct set of pages, scripts and API endpoints. Its repository implementation includes:
+The Online Learning module is a distinct set of pages, scripts and API endpoints. Its repository implementation includes:
 
-- Online Class login and student portal pages.
+- Online Learning login and student portal pages.
 - Class/level and section configuration.
 - Student result and assessment views.
 - Printable student and staff reports, including report layout and signature/footer support.
-- Online Class student logout and supporting footer/contact information.
-- Archived Online Class records and archive-related device activity.
+- Online Learning student logout and supporting footer/contact information.
+- Archived Online Learning records and archive-related device activity.
 - Device activity/security support for the portal.
 
-Online Class APIs live under `api/online-class/`; browser pages and scripts include `public/online-class.html`, `public/online-class-login.html`, `public/online-class-portal.html`, and their related assets. Do not confuse these reports or archive records with the main school's daily attendance register.
+Online Learning APIs live under `api/online-class/`; browser pages and scripts include `public/online-class.html`, `public/online-class-login.html`, `public/online-class-portal.html`, and their related assets. Do not confuse these reports or archive records with the main school's daily attendance register.
 
 ### Public school website
 
@@ -116,7 +116,7 @@ The management dashboard provides role-aware statistics and progress views, incl
 
 The daily dashboard attendance figures come from the school-wide date-range report in `api/attendance/reports.php`; they are not a separate attendance data store. Settings APIs cover areas such as academic periods, result completion/release, account permissions, admin profile, memorization, result footer/signatures, social links, account devices, account freezes and login lockouts.
 
-The dashboard and settings UI are separate from the public website and from the Online Class student portal.
+The dashboard and settings UI are separate from the public website and from the Online Learning student portal.
 
 ## Technology stack
 
@@ -144,7 +144,7 @@ The repository's Composer manifest declares PHP `^8.1` and `phpmailer/phpmailer`
 │   ├── class-subjects/     # Class-to-subject assignments
 │   ├── classes/            # Conventional class management
 │   ├── dashboard/          # Dashboard statistics and progress
-│   ├── online-class/       # Separate Online Class API
+│   ├── online-class/       # Separate Online Learning API
 │   ├── results/            # Result entry, display and release workflows
 │   ├── settings/           # Settings, accounts and permissions
 │   ├── students/           # Student CRUD and status
@@ -185,7 +185,7 @@ The repository's Composer manifest declares PHP `^8.1` and `phpmailer/phpmailer`
 | Daily attendance | `public/attendance.html` |
 | Result entry/workspace | `public/student-result.html` |
 | Result printing | `public/student-result-print.html`, `public/print-results.html` |
-| Online Class | `public/online-class-login.html`, `public/online-class-portal.html` |
+| Online Learning | `public/online-class-login.html`, `public/online-class-portal.html` |
 
 ## Database and migrations
 
@@ -201,7 +201,7 @@ The schema is a starting point, not a substitute for applying later migrations. 
 - Senior Secondary subject setup and subject-group codes.
 - Current academic-period selection and academic-period finalization.
 - Account device activity and device blocks.
-- Online Class tables, sections, defaults, archive and device-activity support.
+- Online Learning tables, sections, defaults, archive and device-activity support.
 
 ### Apply migrations safely
 
@@ -337,7 +337,7 @@ php tests/student-portal-flow.test.php
 php tests/shared-book-auth-portals.test.php
 ```
 
-### Online Class
+### Online Learning
 
 ```sh
 php tests/online-class-regression.test.php
@@ -390,7 +390,7 @@ GitHub Actions workflows under `.github/workflows/` run selected PHP and JavaScr
 7. Point the web server document root to the repository's `public/` directory.
 8. Enable HTTPS and ensure the PHP session cookie is served securely.
 9. Ensure writable storage directories have appropriate least-privilege permissions.
-10. Confirm MariaDB is running and test login, role permissions, student/class loading, attendance save/reload, result entry/printing, password recovery and Online Class access.
+10. Confirm MariaDB is running and test login, role permissions, student/class loading, attendance save/reload, result entry/printing, password recovery and Online Learning access.
 11. Confirm that website-managed images and any required uploaded assets are present on the server.
 12. Keep database backups and application file backups outside the public web root.
 
