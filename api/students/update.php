@@ -165,26 +165,19 @@ if ($duplicateStmt->fetch()) {
 }
 
 $profileImage = $existingStudent['profile_image'];
+$oldProfileImage = (string) ($existingStudent['profile_image'] ?? '');
+require_once __DIR__ . '/../../app/helpers/student-photos.php';
 
 $removeProfileImage =
     isset($_POST['remove_profile_image']) &&
     $_POST['remove_profile_image'] === '1';
 
 if ($removeProfileImage) {
-    if (!empty($profileImage)) {
-        $oldPhotoPath = dirname(__DIR__, 2) . '/public/' . ltrim($profileImage, '/');
-
-        if (is_file($oldPhotoPath)) {
-            @unlink($oldPhotoPath);
-        }
-    }
-
     $profileImage = null;
 }
 
 if (isset($_FILES['profile_image']) && ($_FILES['profile_image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
     try {
-            require_once __DIR__ . '/../../app/helpers/student-photos.php';
             $profileImage = markazStoreStudentPhoto($db, $_FILES['profile_image']);
         } catch (InvalidArgumentException $error) {
             http_response_code(422);
@@ -235,6 +228,14 @@ $stmt->execute([
     $isActive,
     $id
 ]);
+
+if ($oldProfileImage !== '' && $oldProfileImage !== (string) ($profileImage ?? '')) {
+    try {
+        markazDeleteUnreferencedStudentPhoto($db, $oldProfileImage);
+    } catch (Throwable $photoCleanupError) {
+        error_log('Old student photo cleanup failed: ' . $photoCleanupError->getMessage());
+    }
+}
 
 echo json_encode([
     'success' => true,
