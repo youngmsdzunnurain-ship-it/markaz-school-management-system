@@ -28,8 +28,7 @@ async function init() {
     }
 
     await loadClass();
-    // Load assigned subjects first: this endpoint synchronizes the SS curriculum.
-    // The available list must run afterwards so it cannot race that synchronization.
+    // These endpoints are read-only; curriculum changes happen only on explicit save.
     await loadAssignedSubjects();
     await loadAvailableSubjects();
 
