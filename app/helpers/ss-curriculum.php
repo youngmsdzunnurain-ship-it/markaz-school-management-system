@@ -28,6 +28,12 @@ function normalizeSeniorSubjectKey(string $name): string
  */
 function ensureSeniorSecondaryCurriculum(PDO $pdo, int $classId): void
 {
+    // Curriculum reconciliation changes subjects and class_subjects. Never let
+    // a read endpoint trigger those writes; only an explicit POST may sync it.
+    if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+        return;
+    }
+
     $classStmt = $pdo->query('SELECT id, name FROM classes');
     $seniorClasses = [];
     $requestedClassIsSenior = false;
