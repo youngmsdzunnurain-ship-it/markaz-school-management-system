@@ -75,7 +75,7 @@ function render(data, staffLayout = false) {
 
     return [
         '<div class="online-report-head"><img src="./assets/images/markaz-logo.jpg" alt="MARKAZ logo"><div><h1 class="school-name-ar" lang="ar" dir="rtl">مركز تعليم وتحفيظ القرآن الكريم</h1><p class="school-address-ar" lang="ar" dir="rtl">غواغوالادا، أبوجا</p><p class="school-name-en">CENTRE FOR LEARNING AND MEMORIZATION OF THE GLORIOUS QUR’AN</p><p class="school-address-en">Compensation Layout, Old Kuutunku, Gwagwalada, Abuja, Nigeria</p><p class="school-contact-line">Tel: +234 807 319 1275 · +234 807 095 5833</p><p class="school-contact-line">Email: markazilquran@gmail.com</p></div><div class="online-report-stamp"><strong>STUDENT RESULT</strong><span>OFFICIAL ACADEMIC RECORD</span></div></div>',
-        '<div class="online-report-programme"><span lang="ar" dir="rtl">الفصل الدراسي عبر الإنترنت</span><span>ONLINE CLASS</span></div>',
+        '<div class="online-report-programme"><span lang="ar" dir="rtl">الفصل الدراسي عبر الإنترنت</span><span>ONLINE LEARNING</span></div>',
         '<div class="online-report-title">' + esc(term.toUpperCase()) + ' RESULT SHEET</div>',
         '<p style="text-align:center">Academic Session: ' + esc(session) + '</p>',
         detailsMarkup,
