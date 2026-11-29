@@ -56,7 +56,7 @@ foreach ($rows as $row) {
     }
 
     if (!function_exists('imagecreatefromstring') || !function_exists('imagejpeg')) {
-        fwrite(STDERR, "FAIL: PHP GD is required for photo migration.\\n");
+        fwrite(STDERR, "FAIL: PHP GD is required for photo migration.\n");
         exit(1);
     }
     $info = @getimagesize($source);
@@ -67,7 +67,7 @@ foreach ($rows as $row) {
         && (int) $info[1] <= 6000
         && ((int) $info[0] * (int) $info[1]) <= 12000000;
     if (!$validDimensions) {
-        fwrite(STDERR, "SKIP student {$studentId}: legacy image dimensions exceed the safe limit.\\n");
+        fwrite(STDERR, "SKIP student {$studentId}: legacy image dimensions exceed the safe limit.\n");
         $failed++;
         continue;
     }
