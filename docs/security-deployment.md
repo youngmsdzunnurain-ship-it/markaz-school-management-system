@@ -85,9 +85,9 @@ The 600,000 PBKDF2-HMAC-SHA256 work factor follows the current OWASP recommendat
 
 ## Student photo uploads
 
-Student photo uploads now require an actual supported image, verify MIME using both image decoding and Fileinfo, reject dimensions over 12 megapixels or 6000 pixels on either side, and re-encode to a maximum 1600-pixel JPEG. Re-encoding removes EXIF metadata and appended payloads. Uploaded image directories deny executable script files.
+New student photos are stored outside the public document root under `app/storage/private/student-photos` and are served only by `api/students/photo.php` after staff, teacher-assignment or matching Student Portal authorization. Roster and result JSON no longer disclose stored photo paths, and roster/result clients use the authenticated endpoint. Uploads require PHP GD and Fileinfo, verify MIME and dimensions, and re-encode to a maximum 1600-pixel JPEG.
 
-Important remaining limitation: the current application stores student photos below public/images/, so anyone who already knows a photo URL can request that image directly. The authenticated photo-path API does not make the underlying static file private. Converting these photos to authenticated private storage requires updating every result, print, roster and portal image consumer together; do not assume the current public URL layout provides access control.
+Existing public student photos are not moved automatically by a GitHub deployment. Back up the database and public image directories, run the dry-run and then the `--apply` mode of `scripts/migrate-student-photos-private.php` on the deployed host, and verify that migrated old URLs return 404. See `docs/student-photo-storage.md`. Until that migration is completed, legacy files that remain in `public/` are still directly accessible; code changes alone do not make those existing files private.
 
 ## Verification
 
