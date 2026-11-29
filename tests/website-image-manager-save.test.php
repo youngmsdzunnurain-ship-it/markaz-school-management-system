@@ -85,6 +85,19 @@ foreach (token_get_all($storageHelper) as $token) {
     $storageExecutable .= is_array($token) ? $token[1] : $token;
 }
 websiteImageWorkflowCheck(
+    str_contains($storageHelper, 'function storeWebsiteImageUpload')
+        && str_contains($storageHelper, 'finfo(FILEINFO_MIME_TYPE)')
+        && str_contains($storageHelper, 'imagecreatefromstring')
+        && str_contains($storageHelper, '12000000')
+        && str_contains($storageHelper, 'tempnam')
+        && str_contains($storageHelper, 'rename(')
+        && str_contains($api, 'markazEnsureWebsiteImageDirectory')
+        && substr_count($api, 'storeWebsiteImageUpload(') >= 2
+        && !str_contains($api, 'move_uploaded_file('),
+    'public website image uploads must be decoded, MIME-verified, size-bounded and atomically stored in a verified public directory'
+);
+
+websiteImageWorkflowCheck(
     !str_contains($storageExecutable, 'LOCK_EX'),
     'manifest writes must not request unsupported exclusive locks on Android shared storage'
 );
