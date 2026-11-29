@@ -25,7 +25,7 @@ fi
 for command in mariadb mariadb-dump; do
     command -v "$command" >/dev/null 2>&1 || { echo "ERROR: Required command not found: $command" >&2; exit 2; }
 done
-for file in 20261121_markaz_finance_payroll.sql 20261122_markaz_finance_fee_categories.sql 20261123_markaz_academic_term_fees.sql 20261124_markaz_independent_finance_staff.sql 20261125_teacher_attendance_modes.sql 20261126_markaz_fee_refunds.sql 20261127_payroll_deduction_and_staff_details.sql 20261128_teacher_lateness_rate_13_naira.sql 20261129_markaz_section_student_fees.sql 20261130_markaz_student_fee_intake_overrides.sql 20261128_finance_receipts_payroll_periods_manual_payments.sql; do
+for file in 20261121_markaz_finance_payroll.sql 20261122_markaz_finance_fee_categories.sql 20261123_markaz_academic_term_fees.sql 20261124_markaz_independent_finance_staff.sql 20261125_teacher_attendance_modes.sql 20261126_markaz_fee_refunds.sql 20261127_payroll_deduction_and_staff_details.sql 20261128_teacher_lateness_rate_13_naira.sql 20261129_markaz_section_student_fees.sql 20261130_markaz_student_fee_intake_overrides.sql 20261128_finance_receipts_payroll_periods_manual_payments.sql 20261126_remove_finance_demo_staff.sql 20261201_clear_confirmed_finance_test_audit_history.sql; do
     [[ -s "$MIGRATIONS/$file" ]] || { echo "ERROR: Required migration is missing or empty: $MIGRATIONS/$file" >&2; exit 2; }
 done
 
@@ -140,6 +140,8 @@ if [[ "$attendance_policy_columns" != "0" && "$attendance_policy_columns" != "2"
         exit 3
     fi
 if [[ "$foundation_count" == "${#foundation_tables[@]}" && "$category_columns" == "2" && "$term_count" == "${#term_tables[@]}" && "$section_fee_tables" == "1" && "$section_fee_columns" == "7" && "$intake_override_tables" == "1" && "$intake_override_columns" == "8" && "$intake_override_constraints" == "4" && "$independent_staff_tables" == "1" && "$independent_staff_columns" == "4" && "$independent_staff_constraints" == "3" && "$attendance_policy_columns" == "2" && "$refund_tables" == "2" && "$receipt_payroll_columns" == "6" && "$receipt_payroll_constraints" == "2" && "$receipt_payroll_index" == "3" ]]; then
+    apply_migration "20261126_remove_finance_demo_staff.sql"
+    apply_migration "20261201_clear_confirmed_finance_test_audit_history.sql"
     echo "MARKAZ Finance is already installed: fee foundations, term fees, student intake overrides, independent Finance staff, attendance policies, refunds, receipt attribution and term payroll are present."
     exit 0
 fi
@@ -237,5 +239,8 @@ receipt_payroll_constraints="$(query "SELECT COUNT(*) FROM information_schema.KE
 receipt_payroll_index="$(query "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA='$DB_NAME' AND TABLE_NAME='finance_payroll_periods' AND INDEX_NAME='uq_payroll_academic_period_month' AND NON_UNIQUE=0")"
 [[ "$receipt_payroll_columns" == "6" && "$receipt_payroll_constraints" == "2" && "$receipt_payroll_index" == "3" ]] || { echo "ERROR: Receipt and academic payroll schema verification failed. Restore from: $backup" >&2; exit 5; }
 
-echo "SUCCESS: MARKAZ Finance schema, including per-student intake classification, is installed and verified."
+apply_migration "20261126_remove_finance_demo_staff.sql"
+apply_migration "20261201_clear_confirmed_finance_test_audit_history.sql"
+
+echo "SUCCESS: MARKAZ Finance schema and confirmed demo-history cleanup are installed and verified."
 echo "Backup retained at: $backup"
