@@ -93,6 +93,7 @@ function markazStoreStudentPhoto(PDO $db, array $upload): string
     if ($sessionFolder === '') {
         $sessionFolder = 'session-' . (int) $session['id'];
     }
+    $sessionFolder = substr($sessionFolder, 0, 80);
 
     // Keep the session name in the storage path for operational organisation,
     // but never place student records beneath the web document root.
@@ -148,4 +149,47 @@ function markazResolvePrivateStudentPhoto(string $storedPath): ?string
     }
 
     return $file;
+}
+
+
+/**
+ * Delete an unreferenced student photo after the database has been updated.
+ * Legacy deletion is restricted to known student-photo directories beneath
+ * public/; unknown historical paths are deliberately left for manual review.
+ */
+function markazDeleteUnreferencedStudentPhoto(PDO $db, string $storedPath): void
+{
+    $storedPath = trim($storedPath);
+    if ($storedPath === '') {
+        return;
+    }
+
+    $references = $db->prepare('SELECT COUNT(*) FROM students WHERE profile_image = ?');
+    $references->execute([$storedPath]);
+    if ((int) $references->fetchColumn() > 0) {
+        return;
+    }
+
+    if (str_starts_with($storedPath, 'private/student-photos/')) {
+        $privateFile = markazResolvePrivateStudentPhoto($storedPath);
+        if ($privateFile !== null) {
+            @unlink($privateFile);
+        }
+        return;
+    }
+
+    if (str_starts_with($storedPath, '/') || str_contains($storedPath, '..')
+        || !preg_match('~^(?:images|uploads/students)/[A-Za-z0-9._/-]+$~D', $storedPath)) {
+        return;
+    }
+
+    $publicRoot = realpath(dirname(__DIR__, 2) . '/public');
+    $legacyFile = $publicRoot !== false
+        ? realpath($publicRoot . '/' . $storedPath)
+        : false;
+    if ($publicRoot !== false && $legacyFile !== false
+        && str_starts_with($legacyFile, $publicRoot . DIRECTORY_SEPARATOR)
+        && is_file($legacyFile)) {
+        @unlink($legacyFile);
+    }
 }
