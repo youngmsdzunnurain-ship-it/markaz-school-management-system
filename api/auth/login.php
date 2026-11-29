@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/helpers/device-activity-schema.php';
+require_once __DIR__ . '/../../app/helpers/login-lockout.php';
 require_once __DIR__ . '/../../app/middleware/session.php';
 
 header('Content-Type: application/json; charset=utf-8');
@@ -51,45 +52,12 @@ if ($loginIdentifier === '' || $password === '') {
 }
 
 $pdo = db();
-ensureDeviceActivitySchema($pdo);
-$pdo->exec("CREATE TABLE IF NOT EXISTS login_devices (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    account_id BIGINT UNSIGNED NOT NULL,
-    device_token_hash CHAR(64) NOT NULL,
-    user_agent VARCHAR(500) NOT NULL DEFAULT '',
-    last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    is_blocked TINYINT(1) NOT NULL DEFAULT 0,
-    blocked_at DATETIME NULL,
-    blocked_by BIGINT UNSIGNED NULL,
-    block_reason VARCHAR(500) NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_login_device_account_token (account_id, device_token_hash),
-    KEY idx_login_device_account_status (account_id, is_blocked),
-    CONSTRAINT fk_login_devices_account FOREIGN KEY (account_id) REFERENCES admins(id) ON DELETE CASCADE,
-    CONSTRAINT fk_login_devices_blocked_by FOREIGN KEY (blocked_by) REFERENCES admins(id) ON DELETE SET NULL
-) ENGINE=InnoDB");
-
-
-
-// Ensure failed-login tracking exists on installations that predate this table.
 try {
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS login_lockouts (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            role VARCHAR(40) NOT NULL,
-            identifier VARCHAR(190) NOT NULL,
-            failed_attempts INT UNSIGNED NOT NULL DEFAULT 0,
-            locked_until DATETIME NULL,
-            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY uq_login_lockout_role_identifier (role, identifier),
-            KEY idx_login_lockout_expiry (locked_until)
-        ) ENGINE=InnoDB"
-    );
-} catch (Throwable $error) {
-    error_log('Login lockout initialization failed: ' . $error->getMessage());
-    http_response_code(500);
+    ensureDeviceActivitySchema($pdo);
+    markazEnsureLoginLockoutSchema($pdo);
+} catch (Throwable $schemaError) {
+    error_log('Authentication schema check failed: ' . $schemaError->getMessage());
+    http_response_code(503);
     echo json_encode(['success' => false, 'message' => 'Account protection is temporarily unavailable. Please contact the administrator.']);
     exit;
 }
