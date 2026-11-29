@@ -5,7 +5,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app/middleware/auth.php';
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/helpers/arabic-class-names.php';
-require_once __DIR__ . '/../../app/helpers/ss-curriculum.php';
 
 requireResultStaff();
 
@@ -91,7 +90,6 @@ try {
     }
 
     if ($classType === 'conventional') {
-        ensureSeniorSecondaryCurriculum($pdo, (int) $classId);
     }
 
     $periodStmt = $pdo->query(
