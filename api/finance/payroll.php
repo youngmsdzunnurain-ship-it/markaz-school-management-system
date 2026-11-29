@@ -84,7 +84,7 @@ try{
 if($action==='save_salary_profile'){
     $staffId=(int)($input['finance_staff_id']??0);$salary=financeMoney($input['base_salary']??'',true);
     $mode=(string)($input['attendance_mode']??'time_based');
-    $arrival=trim((string)($input['expected_arrival']??''));$deductLateness=($input['deduct_lateness']??'0')==='1'||($input['deduct_lateness']??false)===true;$rate=financeMoney($input['lateness_rate_per_minute']??'13',true);$date=(string)($input['effective_from']??'');
+    $arrival=trim((string)($input['expected_arrival']??''));$deductLateness=($input['deduct_lateness']??'0')==='1'||($input['deduct_lateness']??false)===true;$rate=financeMoney($input['lateness_rate_per_minute']??'10',true);$date=(string)($input['effective_from']??'');
     $validArrival=$mode==='attendance_only' ? $arrival==='' : preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/',$arrival);
     if($staffId<1||!in_array($mode,['time_based','attendance_only'],true)||!$validArrival||!financeValidDate($date))financeJson(['success'=>false,'message'=>'Choose a staff member, attendance policy, valid schedule and effective date.'],422);
     if($mode==='attendance_only'){$arrival=null;$rate='0.00';$deductLateness=false;}
