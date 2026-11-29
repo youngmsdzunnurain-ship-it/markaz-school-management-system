@@ -35,6 +35,14 @@ studentPhotoPrivacyCheck(
     'both private photo routes must be exposed through the actual public document root'
 );
 studentPhotoPrivacyCheck(
+    str_contains($helper, 'function markazStudentPhotoStorageRoot')
+        && str_contains($helper, 'is_link($path)')
+        && str_contains($helper, 'is_link($photoPath)')
+        && str_contains($migration, 'markazStudentPhotoStorageRoot($apply)')
+        && str_contains($migration, 'if ($apply)'),
+    'private storage and its CLI migration must reject symlink escapes and keep dry runs from creating files'
+);
+studentPhotoPrivacyCheck(
     str_contains($photoApi, 'studentPortalResultScope')
         && str_contains($photoApi, 'requireResultStaff')
         && str_contains($photoApi, 'Content-Type: image/jpeg')
