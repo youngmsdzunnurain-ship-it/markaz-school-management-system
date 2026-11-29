@@ -122,7 +122,7 @@ The dashboard and settings UI are separate from the public website and from the 
 
 | Area | Technology |
 |---|---|
-| Server-side application | PHP 8.1 or newer |
+| Server-side application | PHP 8.1 or newer with GD and Fileinfo extensions |
 | Database | MariaDB / MySQL with InnoDB and PDO |
 | Browser interface | HTML5, CSS and vanilla JavaScript |
 | Database access | PHP PDO with prepared statements |
@@ -131,7 +131,7 @@ The dashboard and settings UI are separate from the public website and from the 
 | Automated checks | PHP CLI tests, PHP syntax checks, Node.js syntax checks and GitHub Actions |
 | Version control | Git and GitHub |
 
-The repository's Composer manifest declares PHP `^8.1` and `phpmailer/phpmailer` `^7.0`. Use a MariaDB/MySQL version compatible with the SQL features and InnoDB constraints used by the schema and migrations.
+The repository's Composer manifest declares PHP `^8.1` and `phpmailer/phpmailer` `^7.0`. Student photo uploads require the PHP GD extension (`ext-gd`) for safe image decoding and JPEG re-encoding, and the Fileinfo extension (`ext-fileinfo`) for MIME verification. Use a MariaDB/MySQL version compatible with the SQL features and InnoDB constraints used by the schema and migrations.
 
 ## Architecture and repository layout
 
