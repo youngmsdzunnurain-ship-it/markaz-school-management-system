@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../../app/helpers/online-class.php';
+require_once __DIR__ . '/../../app/helpers/online-class-archives.php';
 $studentId=onlineClassStudentSession();
 $studentStmt=db()->prepare('SELECT s.id,s.admission_number,s.first_name,s.middle_name,s.last_name,s.section,l.name AS level_name,l.tutor_name,l.task_one_name,l.task_two_name,l.memorization_portion,l.first_term_resumption,l.second_term_resumption,l.third_term_resumption FROM online_class_students s JOIN online_class_levels l ON l.id=s.level_id WHERE s.id=? AND s.is_active=1 LIMIT 1');
 $studentStmt->execute([$studentId]);$student=$studentStmt->fetch(PDO::FETCH_ASSOC);
@@ -20,7 +21,7 @@ if(!$hasActiveRelease){
  $archive->execute([$levelId,$session,$term]);
  $saved=$archive->fetch(PDO::FETCH_ASSOC);
  if($saved && (int)$saved['is_released']===1 && hash_equals((string)$saved['payload_sha256'],hash('sha256',(string)$saved['payload']))){
-  $decoded=json_decode((string)@gzdecode((string)$saved['payload']),true);
+  $decoded=onlineClassArchiveDecode((string)$saved['payload']);
   if(is_array($decoded) && ($decoded['format']??'')==='markaz-online-class-archive-v1' && ($decoded['type']??'')==='results'){
    foreach(($decoded['students']??[]) as $snapshot){if((int)($snapshot['id']??0)===$studentId){$archivedStudent=$snapshot;break;}}
    if(is_array($archivedStudent)){

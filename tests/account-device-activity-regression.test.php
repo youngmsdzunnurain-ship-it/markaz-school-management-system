@@ -108,4 +108,9 @@ deviceActivityAssert(
     'student result portal removes the unavailable browser Print action from the DOM'
 );
 
+deviceActivityAssert(
+    str_contains($activityApi, "'secure' => markazSessionCookieSecure()"),
+    'device activity token cookie uses the same trusted HTTPS detection as authentication cookies'
+);
+
 echo "Account device activity, security messaging and result action regression checks passed." . PHP_EOL;

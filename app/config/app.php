@@ -8,7 +8,16 @@ require_once __DIR__ . '/database.php';
 loadEnv(dirname(__DIR__, 2) . '/.env');
 
 define('APP_NAME', $_ENV['APP_NAME'] ?? 'MARKAZ Result Management System');
-define('APP_ENV', $_ENV['APP_ENV'] ?? 'development');
+$configuredAppEnvironment = strtolower(trim((string) ($_ENV['APP_ENV'] ?? '')));
+if ($configuredAppEnvironment === '') {
+    // PHP's built-in server is intended for local development only. Other
+    // SAPIs default to production so missing deployment configuration fails closed.
+    $configuredAppEnvironment = PHP_SAPI === 'cli-server' ? 'development' : 'production';
+}
+if (!in_array($configuredAppEnvironment, ['development', 'test', 'staging', 'production'], true)) {
+    throw new RuntimeException('APP_ENV must be development, test, staging or production.');
+}
+define('APP_ENV', $configuredAppEnvironment);
 
 date_default_timezone_set('Africa/Lagos');
 

@@ -17,8 +17,19 @@ function getDatabaseConnection(): PDO
     $host = $env('DB_HOST', '127.0.0.1');
     $port = $env('DB_PORT', '3306');
     $database = $env('DB_NAME', 'markaz_result_system');
-    $username = $env('DB_USER', 'root');
+    $isDevelopment = defined('APP_ENV') && APP_ENV === 'development';
+    $username = $env('DB_USER', $isDevelopment ? 'root' : '');
     $password = $env('DB_PASSWORD', '');
+
+    if (!$isDevelopment && (
+        $username === ''
+        || $password === ''
+        || strtolower($username) === 'root'
+    )) {
+        throw new RuntimeException(
+            'Production database configuration requires a dedicated non-root DB_USER and a non-empty DB_PASSWORD.'
+        );
+    }
 
     $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
 

@@ -20,15 +20,63 @@ function markazStoreStudentPhoto(PDO $db, array $upload): string
     }
 
     $imageInfo = @getimagesize($tmpFile);
-    $allowedTypes = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/webp' => 'webp',
-    ];
+    $allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
     $mime = is_array($imageInfo) ? (string) ($imageInfo['mime'] ?? '') : '';
-    if (!isset($allowedTypes[$mime])) {
-        throw new InvalidArgumentException('Only JPG, PNG, and WebP images are allowed.');
+    $width = is_array($imageInfo) ? (int) ($imageInfo[0] ?? 0) : 0;
+    $height = is_array($imageInfo) ? (int) ($imageInfo[1] ?? 0) : 0;
+
+    if (!in_array($mime, $allowedTypes, true)
+        || $width < 1
+        || $height < 1
+        || $width > 6000
+        || $height > 6000
+        || ($width * $height) > 12000000) {
+        throw new InvalidArgumentException('Only valid JPG, PNG, or WebP images up to 12 megapixels are allowed.');
     }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $detectedMime = $finfo->file($tmpFile);
+    if (!is_string($detectedMime) || !hash_equals($mime, $detectedMime)) {
+        throw new InvalidArgumentException('The uploaded photo content could not be verified.');
+    }
+
+    if (!function_exists('imagecreatefromstring') || !function_exists('imagejpeg')) {
+        throw new RuntimeException('The server image-processing extension is required for student photos.');
+    }
+
+    $rawImage = file_get_contents($tmpFile);
+    $sourceImage = is_string($rawImage) ? @imagecreatefromstring($rawImage) : false;
+    if ($sourceImage === false) {
+        throw new InvalidArgumentException('The uploaded photo is not a decodable image.');
+    }
+
+    // Re-encode every upload to JPEG. This strips embedded metadata and any
+    // appended/polyglot payload while normalising dimensions and file type.
+    $maxDimension = 1600;
+    $scale = min(1, $maxDimension / max($width, $height));
+    $outputWidth = max(1, (int) round($width * $scale));
+    $outputHeight = max(1, (int) round($height * $scale));
+    $outputImage = imagecreatetruecolor($outputWidth, $outputHeight);
+    if ($outputImage === false) {
+        imagedestroy($sourceImage);
+        throw new RuntimeException('Unable to prepare the student photo for safe storage.');
+    }
+
+    $white = imagecolorallocate($outputImage, 255, 255, 255);
+    imagefill($outputImage, 0, 0, $white);
+    imagecopyresampled(
+        $outputImage,
+        $sourceImage,
+        0,
+        0,
+        0,
+        0,
+        $outputWidth,
+        $outputHeight,
+        $width,
+        $height
+    );
+    imagedestroy($sourceImage);
 
     $sessionStmt = $db->query(
         'SELECT id, name FROM academic_sessions WHERE is_current = 1 ORDER BY id DESC LIMIT 1'
@@ -59,10 +107,14 @@ function markazStoreStudentPhoto(PDO $db, array $upload): string
         throw new RuntimeException('Unable to prepare the academic-session photo directory.');
     }
 
-    $fileName = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mime];
+    $fileName = bin2hex(random_bytes(16)) . '.jpg';
     $destination = $uploadDirectory . '/' . $fileName;
-    if (!move_uploaded_file($tmpFile, $destination)) {
-        throw new RuntimeException('Unable to save student photo.');
+    try {
+        if (!imagejpeg($outputImage, $destination, 85)) {
+            throw new RuntimeException('Unable to save the processed student photo.');
+        }
+    } finally {
+        imagedestroy($outputImage);
     }
 
     @chmod($destination, 0644);

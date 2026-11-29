@@ -6,7 +6,7 @@ New student photographs are saved below the public document root in:
 
 `images/{active-academic-session}/{random-file-name}.{jpg|png|webp}`
 
-The upload helper reads the active session from `academic_sessions` at upload time, sanitizes the session name into a safe directory name, creates the directory when needed, validates the actual image content, and uses a cryptographically random filename. The relative path (for example, `images/2026-2027/...`) is saved in `students.profile_image`.
+The upload helper reads the active session from `academic_sessions` at upload time, sanitizes the session name into a safe directory name, creates the directory when needed, verifies the detected MIME type against the decoded image, rejects images above 12 megapixels or 6000 pixels on either side, and uses a cryptographically random filename. Every accepted image is decoded and re-encoded as a JPEG (maximum 1600px edge), stripping EXIF metadata and any appended/polyglot payload. The relative path (for example, `images/2026-2027/...`) is saved in `students.profile_image`.
 
 Both student creation and photo replacement use the same helper. Existing photo paths remain valid and are not moved or rewritten automatically because their original upload session cannot be reliably inferred. Replacing a photo writes the new file into the session that is current at the time of replacement.
 

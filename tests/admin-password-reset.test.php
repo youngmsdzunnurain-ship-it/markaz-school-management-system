@@ -37,4 +37,12 @@ resetCheck(str_contains($resetJs, 'password_confirmation: confirmation') && str_
 resetCheck(is_file(__DIR__ . '/../public/api/auth/forgot-password.php') && str_contains(file_get_contents(__DIR__ . '/../public/api/auth/forgot-password.php'), "require_once __DIR__ . '/../../../api/auth/forgot-password.php'"), 'Public forgot-password API route must forward to the secure API endpoint');
 resetCheck(is_file(__DIR__ . '/../public/api/auth/reset-password.php') && str_contains(file_get_contents(__DIR__ . '/../public/api/auth/reset-password.php'), "require_once __DIR__ . '/../../../api/auth/reset-password.php'"), 'Public reset-password API route must forward to the secure API endpoint');
 
+resetCheck(
+    str_contains($forgotApi, "APP_URL")
+        && str_contains($forgotApi, "parse_url")
+        && !str_contains($forgotApi, "\$_SERVER['HTTP_HOST']")
+        && !str_contains($forgotApi, "\$_SERVER['HTTP_X_FORWARDED_HOST']"),
+    'Password reset links must use a validated configured base URL, never an untrusted request Host header'
+);
+
 echo "Admin password reset regression tests passed.\n";

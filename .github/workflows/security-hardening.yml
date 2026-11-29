@@ -1,0 +1,58 @@
+name: MARKAZ Security Hardening Regression
+
+on:
+  push:
+    branches:
+      - security/markaz-production-hardening
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  security-hardening:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Check security-related PHP syntax
+        run: |
+          set -e
+          php -l app/config/app.php
+          php -l app/config/database.php
+          php -l app/middleware/session.php
+          php -l app/middleware/auth.php
+          php -l api/auth/forgot-password.php
+          php -l api/settings/account-device-activity.php
+          php -l tests/session-cookie-security.test.php
+          php -l tests/request-origin-security.test.php
+          php -l tests/database-credential-security.test.php
+          php -l tests/admin-password-reset.test.php
+          php -l app/helpers/student-photos.php
+          php -l tests/account-device-activity-regression.test.php
+          php -l tests/online-class-architecture-regression.test.php
+          php -l tests/online-class-archive-crypto.test.php
+          php -l tests/online-class-archives-device-activity.test.php
+          php -l api/online-class/student-login.php
+          php -l api/online-class/logout.php
+          php -l api/online-class/archives.php
+          php -l api/online-class/student-results.php
+          php -l app/helpers/online-class-archives.php
+          php -l tests/student-photo-storage.test.php
+          php -l tests/security-headers.test.php
+      - name: Run security regressions
+        run: |
+          set -e
+          php tests/session-cookie-security.test.php
+          php tests/request-origin-security.test.php
+          php tests/database-credential-security.test.php
+          php tests/admin-password-reset.test.php
+          php tests/account-security-regression.test.php
+          php tests/account-device-activity-regression.test.php
+          php tests/security-headers.test.php
+          php tests/student-photo-storage.test.php
+          php tests/online-class-architecture-regression.test.php
+          php tests/online-class-archive-crypto.test.php
+          php tests/online-class-archives-device-activity.test.php

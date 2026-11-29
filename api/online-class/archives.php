@@ -57,7 +57,7 @@ if ($action === 'import_device_backup') {
         $archiveJson(['success'=>false,'message'=>'Choose a valid encrypted backup file (maximum 5 MB).'],422);
     }
     $file = base64_decode($encoded, true);
-    if (!is_string($file) || strlen($file) < 52 || !hash_equals($providedHash,hash('sha256',$file)) || substr($file,0,7)!=='MOCBKP1') {
+    if (!is_string($file) || strlen($file) < 52 || !hash_equals($providedHash,hash('sha256',$file)) || !in_array(substr($file,0,7), ['MOCBKP1', 'MOCBKP2'], true)) {
         $archiveJson(['success'=>false,'message'=>'The backup file is invalid or has been changed.'],422);
     }
     if (!function_exists('openssl_decrypt')) $archiveJson(['success'=>false,'message'=>'Server decryption support is unavailable.'],503);

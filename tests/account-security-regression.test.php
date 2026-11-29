@@ -10,6 +10,8 @@ function securityCheck(bool $condition, string $message): void
 }
 
 $login = file_get_contents(__DIR__ . '/../api/auth/login.php');
+$logout = file_get_contents(__DIR__ . '/../api/auth/logout.php');
+$onlineLogout = file_get_contents(__DIR__ . '/../api/online-class/logout.php');
 $auth = file_get_contents(__DIR__ . '/../app/middleware/auth.php');
 $freezes = file_get_contents(__DIR__ . '/../api/settings/account-freezes.php');
 $lockouts = file_get_contents(__DIR__ . '/../api/settings/login-lockouts.php');
@@ -28,10 +30,17 @@ securityCheck(
     'frozen accounts must be rejected during login'
 );
 securityCheck(
-    str_contains($auth, 'SELECT is_frozen FROM admins') &&
-    str_contains($auth, 'if ($isFrozen === false || (bool) $isFrozen)') &&
-    str_contains($auth, 'exit;'),
-    'existing sessions must be rejected after an administrator freezes the account'
+    str_contains($auth, 'SELECT role, is_active, is_frozen FROM admins')
+        && str_contains($auth, 'if (!$isActive || $isFrozen || !$isAllowedRole)')
+        && str_contains($auth, 'session_destroy();'),
+    'existing sessions must be rejected after an administrator freezes or deactivates the account'
+);
+
+securityCheck(
+    str_contains($auth, 'SELECT role, is_active, is_frozen FROM admins')
+        && str_contains($auth, "\$_SESSION['admin_role'] = \$currentRole")
+        && str_contains($auth, "in_array(\$currentRole, ['admin', 'exam_officer', 'teacher', 'management'], true)"),
+    'every authenticated request must refresh the database role and reject inactive or invalid accounts'
 );
 securityCheck(
     str_contains($freezes, 'SET is_frozen = 1') &&
@@ -57,6 +66,12 @@ securityCheck(
     str_contains($devices, "['block', 'unblock']") &&
     str_contains($deviceRoute, "api/settings/account-devices.php"),
     'Senior Admin can block and unblock a previously used device for one account'
+);
+
+securityCheck(
+    str_contains($logout, "REQUEST_METHOD") && str_contains($logout, "'POST'")
+        && str_contains($onlineLogout, "REQUEST_METHOD") && str_contains($onlineLogout, "'POST'"),
+    'Staff and Online Learning logout actions accept POST only'
 );
 
 echo "Account lockout and freeze enforcement regression tests passed.\n";
