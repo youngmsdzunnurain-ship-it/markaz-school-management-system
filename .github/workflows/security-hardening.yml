@@ -33,8 +33,13 @@ jobs:
           php -l app/helpers/student-photos.php
           php -l tests/account-device-activity-regression.test.php
           php -l tests/online-class-architecture-regression.test.php
+          php -l tests/online-class-archive-crypto.test.php
+          php -l tests/online-class-archives-device-activity.test.php
           php -l api/online-class/student-login.php
           php -l api/online-class/logout.php
+          php -l api/online-class/archives.php
+          php -l api/online-class/student-results.php
+          php -l app/helpers/online-class-archives.php
           php -l tests/student-photo-storage.test.php
           php -l tests/security-headers.test.php
       - name: Run security regressions
@@ -49,3 +54,5 @@ jobs:
           php tests/security-headers.test.php
           php tests/student-photo-storage.test.php
           php tests/online-class-architecture-regression.test.php
+          php tests/online-class-archive-crypto.test.php
+          php tests/online-class-archives-device-activity.test.php
