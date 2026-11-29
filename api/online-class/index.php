@@ -7,7 +7,7 @@ $pdo = db();
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $action = (string)($_GET['action'] ?? '');
 $terms = ['First Term','Second Term','Third Term'];
-$levelStmt = $pdo->query('SELECT * FROM online_class_levels ORDER BY sort_order, id');
+$levelStmt = $pdo->query('SELECT * FROM online_class_levels WHERE is_active = 1 ORDER BY sort_order, id');
 $levels = $levelStmt->fetchAll(PDO::FETCH_ASSOC);
 $levelIds = array_map(static fn($row)=>(int)$row['id'], $levels);
 $validLevel = static function($value) use ($levelIds): int {
@@ -121,6 +121,33 @@ if($action==='create_level'){
     try{$stmt=$pdo->prepare('INSERT INTO online_class_levels(name,sort_order) VALUES(?,?)');$stmt->execute([$name,$sort]);}
     catch(PDOException $e){if((string)$e->getCode()==='23000') onlineClassJsonError(409,'That level already exists.');throw $e;}
     onlineClassJson(['success'=>true,'message'=>'New Online Learning level created.','level'=>['id'=>(int)$pdo->lastInsertId(),'name'=>$name,'sort_order'=>$sort]],201);
+}
+if($action==='archive_level'){
+    requireSeniorAdmin();
+    $id=$validLevel($data['id']??0);
+    $pdo->beginTransaction();
+    try{
+        $activeIds=array_map('intval',$pdo->query('SELECT id FROM online_class_levels WHERE is_active=1 FOR UPDATE')->fetchAll(PDO::FETCH_COLUMN));
+        if(count($activeIds)<=1){
+            $pdo->rollBack();
+            onlineClassJsonError(409,'At least one active Online Learning level must remain.');
+        }
+        if(!in_array($id,$activeIds,true)){
+            $pdo->rollBack();
+            onlineClassJsonError(404,'The selected level is no longer active.');
+        }
+        $stmt=$pdo->prepare('UPDATE online_class_levels SET is_active=0 WHERE id=? AND is_active=1');
+        $stmt->execute([$id]);
+        if($stmt->rowCount()!==1){
+            $pdo->rollBack();
+            onlineClassJsonError(409,'The level could not be archived. Refresh and try again.');
+        }
+        $pdo->commit();
+    }catch(Throwable $e){
+        if($pdo->inTransaction())$pdo->rollBack();
+        throw $e;
+    }
+    onlineClassJson(['success'=>true,'message'=>'Level archived. It has been removed from Online Learning and the student result checker. Student accounts, attendance, results and backups have been retained.']);
 }
 if($action==='save_level'){
     $id=$validLevel($data['id']??0);
