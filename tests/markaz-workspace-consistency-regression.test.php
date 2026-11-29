@@ -21,6 +21,10 @@ $accountManagementJs=file_get_contents($root.'/public/js/account-management.js')
 $settingsJs=file_get_contents($root.'/public/js/settings.js');
 $onlineMiddleware=file_get_contents($root.'/app/middleware/auth.php');
 $onlineApi=file_get_contents($root.'/api/online-class/index.php');
+$onlineSettings=file_get_contents($root.'/public/settings.html');
+$onlineReadme=file_get_contents($root.'/README.md');
+$onlineThemeDocs=file_get_contents($root.'/tools/THEMES-README.md');
+$onlineTranslations=file_get_contents($root.'/tools/i18n/dictionary/html2.tsv').file_get_contents($root.'/tools/i18n/dictionary/html3.tsv').file_get_contents($root.'/tools/i18n/dictionary/php1.tsv').file_get_contents($root.'/tools/i18n/dictionary/js1.tsv');
 $payrollApi=file_get_contents($root.'/api/finance/payroll.php');
 workspaceCheck(str_contains($dashboardCss,'.stats-grid .stat-card:nth-child(even)') && str_contains($dashboardCss,'border-top-color:#17643a'),'Dashboard student, class and subject cards alternate green and gold accents');
 workspaceCheck(str_contains($financeCss,'.finance-overview-metrics .metric:nth-child(odd)') && str_contains($financeCss,'.finance-overview-metrics .metric:nth-child(even)'),'Finance overview cards keep alternating green and gold accents');
@@ -31,6 +35,7 @@ workspaceCheck(str_contains($attendanceCss,'.attendance-summary-card:nth-child(e
 workspaceCheck(str_contains($finance,'id="menuButton"') && str_contains($finance,'id="pageTitle"') && str_contains($financeCss,'finance-menu-control'),'Finance title is aligned directly beside the sidebar menu control');
 workspaceCheck(!str_contains($online,'MARKAZ Online Class') && !str_contains($portal,'MARKAZ ONLINE CLASS') && !str_contains($portal,'Online Class Student Portal') && !str_contains($onlineLogin,'Online Class Results') && !str_contains($home,'MARKAZ Online Class') && !str_contains($dashboard,'MARKAZ Online Class') && !str_contains($dashboardJs,'MARKAZ Online Class'),'Visible Online Learning naming is consistent across staff and student entry points');
 workspaceCheck(!str_contains($onlineWorkspaceJs,'Online Class') && !str_contains($onlineReportJs,'ONLINE CLASS') && !str_contains($onlinePortalJs,'Online Class') && !str_contains($accountManagementJs,'Online Class') && !str_contains($settingsJs,'Online Class') && !str_contains($onlineMiddleware,'MARKAZ Online Class') && !str_contains($onlineApi,'Online Class'),'Online Learning wording is consistent in workspace messages, report output, permissions and API feedback');
+workspaceCheck(!str_contains($onlineSettings,'Online Class') && !str_contains($onlineReadme,'MARKAZ Online Class') && !str_contains($onlineThemeDocs,'MARKAZ Online Class') && !str_contains($onlineTranslations,'MARKAZ Online Class'),'Online Learning naming is aligned in Settings, project documentation and language dictionaries');
 workspaceCheck(!str_contains($finance,'id="calculatePayroll"') && !str_contains($finance,'id="approvePayroll"') && str_contains($finance,'Base salary') && str_contains($finance,'Time deduction') && str_contains($finance,'Actual payable'),'Payroll register shows base salary, time deduction and actual payable without calculator/approval controls');
 workspaceCheck(str_contains($financeJs,"action:'calculate'") && str_contains($financeJs,'hasPaid') && str_contains($financeJs,'data-record-payroll-payment'),'Payroll recalculates from approved attendance and records salary payments directly from the register');
 workspaceCheck(str_contains($payrollApi,"in_array(\$item['period_status'],['calculated','approved'],true)") && str_contains($payrollApi,"in_array(\$item['status'],['pending','approved'],true)"),'A calculated payroll can be paid directly without a separate approval stage');
