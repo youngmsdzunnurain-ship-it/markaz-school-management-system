@@ -1415,3 +1415,9 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 .fee-report-panel{width:100%;margin:0 0 18px;}
 .fee-report-disclosure-body>.panel-heading{margin-top:4px;}
 @media(max-width:720px){.student-fees-register-disclosure>summary,.fee-report-disclosure>summary{align-items:flex-start;padding:13px;}.student-fees-register-disclosure>.table-wrap,.fee-report-disclosure-body{padding:9px;}}
+
+/* Keep every student-fee metric and academic-period tile visually distinct. */
+.student-fees-summary>div{border-top:4px solid #c8a43a;}
+.student-fees-summary>div:nth-child(even){border-top-color:#17643a;}
+.student-fees-period-grid>div{border-top:4px solid #c8a43a;}
+.student-fees-period-grid>div:nth-child(even){border-top-color:#17643a;}
