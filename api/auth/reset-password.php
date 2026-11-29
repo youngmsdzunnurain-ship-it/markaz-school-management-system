@@ -37,19 +37,6 @@ $pdo = null;
 try {
     $pdo = db();
 
-    // Password reset can be used before a successful login has initialized
-    // login_lockouts. Ensure the table exists before clearing a lockout.
-    $pdo->exec("CREATE TABLE IF NOT EXISTS login_lockouts (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        role VARCHAR(40) NOT NULL,
-        identifier VARCHAR(190) NOT NULL,
-        failed_attempts INT UNSIGNED NOT NULL DEFAULT 0,
-        locked_until DATETIME NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        UNIQUE KEY uq_login_lockout_role_identifier (role, identifier),
-        KEY idx_login_lockout_expiry (locked_until)
-    ) ENGINE=InnoDB");
 
     $pdo->beginTransaction();
     $stmt = $pdo->prepare("SELECT id, admin_id FROM admin_password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1 FOR UPDATE");
