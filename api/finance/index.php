@@ -370,9 +370,12 @@ try {
             $update=$pdo->prepare('UPDATE finance_staff SET full_name=?,phone=?,email=?,job_title=?,teaching_type=?,age=?,bank_account_number=?,bank_account_name=?,bank_name=?,employment_date=?,notes=? WHERE id=?');
             $update->execute([$name,$phone,$email,$jobTitle,$teachingType,$age,$bankNumber,$bankName,$bank,$employmentDate,$notes,$id]);
 
-            $profileQuery=$pdo->prepare('SELECT id,effective_from FROM staff_salary_profiles WHERE finance_staff_id=? AND is_active=1 AND effective_from<=CURDATE() AND (effective_until IS NULL OR effective_until>=CURDATE()) ORDER BY effective_from DESC,id DESC LIMIT 1 FOR UPDATE');
+            $profileQuery=$pdo->prepare('SELECT id,effective_from,lateness_rate_per_minute FROM staff_salary_profiles WHERE finance_staff_id=? AND is_active=1 AND effective_from<=CURDATE() AND (effective_until IS NULL OR effective_until>=CURDATE()) ORDER BY effective_from DESC,id DESC LIMIT 1 FOR UPDATE');
             $profileQuery->execute([$id]);
             $currentProfile=$profileQuery->fetch(PDO::FETCH_ASSOC);
+             if(!array_key_exists('lateness_rate_per_minute',$input)&&$currentProfile&&$attendanceMode!=='attendance_only'){
+                 $latenessRate=financeMoney((string)$currentProfile['lateness_rate_per_minute'],true);
+             }
             if($currentProfile && (string)$currentProfile['effective_from']>=date('Y-m-d')){
                 $profileUpdate=$pdo->prepare('UPDATE staff_salary_profiles SET base_salary=?,expected_arrival=?,attendance_mode=?,lateness_rate_per_minute=?,deduct_lateness=? WHERE id=?');
                 $profileUpdate->execute([$salary,$expectedArrival,$attendanceMode,$latenessRate,(int)$deductLateness,(int)$currentProfile['id']]);
