@@ -1208,6 +1208,12 @@ html[dir="rtl"] .settings-page .result-footer-settings-card #saveResultFooterBut
 html[dir="rtl"] .staff-photo-crop-zoom strong {
     text-align: left
 }
+html[dir="rtl"] .academic-period-settings-card .academic-period-summary>div {
+    background: linear-gradient(-180deg,#f2f8f3 0,#fff 70%)
+}
+html[dir="rtl"] .academic-period-settings-card .academic-period-summary>div:nth-child(even) {
+    background: linear-gradient(-180deg,#fcf8eb 0,#fff 70%)
+}
 /* ---- css/account-devices.css ---- */
 html[dir="rtl"] .account-device-section {
     background: linear-gradient(-145deg, #ffffff 0%, #f8fbf9 100%)

@@ -2657,6 +2657,33 @@ html[data-theme="dark"] .settings-page .markaz-role-permissions-panel-heading h3
 html[data-theme="dark"] .settings-page .markaz-role-permissions-panel-heading p {
     color: #aec1b5
 }
+html[data-theme="dark"] .academic-period-settings-card .academic-period-summary>div {
+    border: 1px solid #39433b;
+    background: linear-gradient(180deg,#151a16 0,#1a211e 70%);
+    box-shadow: 0 5px 16px rgba(0,0,0,0.121)
+}
+html[data-theme="dark"] .academic-period-settings-card .academic-period-summary>div:nth-child(even) {
+    background: linear-gradient(180deg,#1e1a10 0,#1a211e 70%)
+}
+html[data-theme="dark"] .academic-period-settings-card .academic-period-field label {
+    border: 1px solid #3b423c;
+    background: #19201d
+}
+html[data-theme="dark"] .academic-period-settings-card .academic-period-field label:nth-child(even) {
+    border-color: #463f2d;
+    background: #201e1a
+}
+html[data-theme="dark"] .academic-period-settings-card .academic-period-field label>span {
+    color: #adc7b8
+}
+html[data-theme="dark"] .academic-period-settings-card .academic-period-field input[type=date] {
+    border: 1px solid #39423b;
+    background: #1a211e;
+    color: #c0e2ce
+}
+html[data-theme="dark"] .academic-period-settings-card .academic-period-field input[type=date]:focus {
+    box-shadow: 0 0 0 3px rgba(0,0,0,0.256)
+}
 /* ---- css/account-devices.css ---- */
 html[data-theme="dark"] .account-devices-card {
     --device-green: #90d1ab;

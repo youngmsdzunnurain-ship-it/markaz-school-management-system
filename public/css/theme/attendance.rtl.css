@@ -1208,6 +1208,12 @@ html[dir="rtl"] .settings-page .result-footer-settings-card #saveResultFooterBut
 html[dir="rtl"] .staff-photo-crop-zoom strong {
     text-align: left
 }
+html[dir="rtl"] .academic-period-settings-card .academic-period-summary>div {
+    background: linear-gradient(-180deg,#f2f8f3 0,#fff 70%)
+}
+html[dir="rtl"] .academic-period-settings-card .academic-period-summary>div:nth-child(even) {
+    background: linear-gradient(-180deg,#fcf8eb 0,#fff 70%)
+}
 /* ---- css/attendance.css ---- */
 html[dir="rtl"] .attendance-header {
     background: linear-gradient(-115deg,#123d2a 0%,#17643a 68%,#1c7043 100%)
