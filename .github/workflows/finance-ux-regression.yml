@@ -30,6 +30,7 @@ on:
       - 'tests/teacher-attendance-policy-regression.test.php'
       - 'tests/finance-term-fees-regression.test.php'
       - 'tests/markaz-workspace-consistency-regression.test.php'
+      - 'tests/online-class-regression.test.php'
 jobs:
   finance-ux:
     runs-on: ubuntu-latest
