@@ -1323,7 +1323,7 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 
 /* 2026 Finance polish: full-width LTR payment entry and consistent hierarchy. */
 .finance-workspace-page .topbar{justify-content:flex-start}
-.finance-workspace-page .topbar>div:last-child{margin-left:12px;margin-right:auto;text-align:left}
+.finance-workspace-page .topbar>.finance-title-group{margin-left:12px;margin-right:auto;text-align:left}
 #tab-payments #paymentForm.payment-record-form{
  grid-column:1/-1;direction:ltr;text-align:left;display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:14px;
