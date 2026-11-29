@@ -34,6 +34,10 @@ jobs:
           php -l api/students/photo.php
           php -l api/students/photos.php
           php -l scripts/migrate-student-photos-private.php
+          php -l app/helpers/website-image-storage.php
+          php -l app/helpers/website-image-catalogue.php
+          php -l public/api/settings/website-images.php
+          php -l scripts/migrate-website-image-settings.php
           php -l tests/account-device-activity-regression.test.php
           php -l tests/online-class-architecture-regression.test.php
           php -l tests/online-class-archive-crypto.test.php
@@ -47,6 +51,8 @@ jobs:
           php -l tests/student-photo-privacy-regression.test.php
           php -l tests/security-headers.test.php
           php -l tests/ss-curriculum-read-only-regression.test.php
+          php -l tests/website-image-manager-save.test.php
+          php -l tests/website-image-storage.test.php
           node --check public/js/students.js
           node --check public/js/student-result.js
           node --check student-result-check.js
@@ -63,6 +69,8 @@ jobs:
           php tests/ss-curriculum-read-only-regression.test.php
           php tests/student-photo-storage.test.php
           php tests/student-photo-privacy-regression.test.php
+          php tests/website-image-manager-save.test.php
+          php tests/website-image-storage.test.php
           php tests/online-class-architecture-regression.test.php
           php tests/online-class-archive-crypto.test.php
           php tests/online-class-archives-device-activity.test.php
