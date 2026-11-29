@@ -6,6 +6,9 @@ on:
       - 'api/attendance/teachers.php'
       - 'api/finance/index.php'
       - 'public/finance.html'
+      - 'public/attendance.html'
+      - 'public/settings.html'
+      - 'public/css/settings.css'
       - 'public/js/finance.js'
       - 'public/js/teacher-attendance.js'
       - 'public/css/finance.css'
@@ -14,6 +17,7 @@ on:
       - 'public/dashboard.html'
       - 'public/js/dashboard.js'
       - 'tests/finance-roster-receipts-audit-regression.test.php'
+      - 'tests/finance-attendance-polish-regression.test.php'
       - 'tests/teacher-attendance-policy-regression.test.php'
       - 'tests/finance-term-fees-regression.test.php'
 jobs:
@@ -34,6 +38,7 @@ jobs:
           set -e
           php -l api/attendance/teachers.php
           php -l api/finance/index.php
+          php -l tests/finance-attendance-polish-regression.test.php
           php -l tests/finance-roster-receipts-audit-regression.test.php
           php -l tests/teacher-attendance-policy-regression.test.php
           php -l tests/finance-term-fees-regression.test.php
@@ -43,6 +48,7 @@ jobs:
       - name: Run Finance and teacher attendance regressions
         run: |
           set -e
+          php tests/finance-attendance-polish-regression.test.php
           php tests/finance-roster-receipts-audit-regression.test.php
           php tests/teacher-attendance-policy-regression.test.php
           php tests/finance-term-fees-regression.test.php

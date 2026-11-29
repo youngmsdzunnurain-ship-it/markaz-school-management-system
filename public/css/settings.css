@@ -5566,3 +5566,39 @@ body {
 .academic-term-date-range{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .academic-term-date-range label{min-width:0}
 @media(max-width:700px){.academic-term-date-range{grid-template-columns:1fr;gap:10px}}
+
+
+/* Academic period form: balanced date cards with clear green/gold hierarchy. */
+.academic-period-settings-card .academic-period-summary>div{
+ border:1px solid #dce8df;border-top:3px solid #247044;border-radius:12px;
+ background:linear-gradient(180deg,#f2f8f3 0,#fff 70%);box-shadow:0 5px 16px rgba(22,70,43,.045)
+}
+.academic-period-settings-card .academic-period-summary>div:nth-child(even){
+ border-top-color:#c6a03b;background:linear-gradient(180deg,#fcf8eb 0,#fff 70%)
+}
+.academic-period-settings-card .academic-period-field{
+ max-width:none;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px
+}
+.academic-period-settings-card .academic-period-field label{
+ min-width:0;padding:13px;border:1px solid #e0e9e2;border-radius:11px;background:#fbfdfb
+}
+.academic-period-settings-card .academic-period-field label:nth-child(even){
+ border-color:#eee4c8;background:#fffdf7
+}
+.academic-period-settings-card .academic-period-field label>span{
+ margin-bottom:8px;font-size:11px;letter-spacing:.025em;color:#476253
+}
+.academic-period-settings-card .academic-period-field input[type=date]{
+ width:100%;min-width:0;min-height:43px;padding:9px 10px;border:1px solid #d7e2d9;
+ border-radius:8px;background:#fff;color:#183b29;font:600 13px Manrope,Arial,sans-serif
+}
+.academic-period-settings-card .academic-period-field input[type=date]:focus{
+ outline:0;border-color:#247044;box-shadow:0 0 0 3px rgba(36,112,68,.12)
+}
+@media(max-width:760px){
+ .academic-period-settings-card .academic-period-field{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media(max-width:520px){
+ .academic-period-settings-card .academic-period-field{grid-template-columns:minmax(0,1fr)}
+ .academic-period-settings-card .academic-period-field label{padding:11px}
+}

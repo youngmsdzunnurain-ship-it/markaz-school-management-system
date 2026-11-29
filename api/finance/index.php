@@ -346,21 +346,52 @@ try {
         $bank=trim((string)($input['bank_name']??''));
         $employmentDate=trim((string)($input['employment_date']??''))?:null;
         $notes=trim((string)($input['notes']??''))?:null;
+        $salary=financeMoney($input['initial_salary']??'',true);
+        $attendanceMode=(string)($input['attendance_mode']??'time_based');
+        $expectedArrival=trim((string)($input['expected_arrival']??''));
+        $validArrival=$attendanceMode==='attendance_only'?$expectedArrival==='':preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/',$expectedArrival)===1;
+        $latenessRate=financeMoney($input['lateness_rate_per_minute']??'13',true);
+        $deductLateness=($input['deduct_lateness']??'0')==='1';
+        if($attendanceMode==='attendance_only'){$expectedArrival=null;$latenessRate='0.00';$deductLateness=false;}
         if($id<1||$name===''||mb_strlen($name)>160||$jobTitle===''||mb_strlen($jobTitle)>100
             ||$phone===null||$email===null||!filter_var($email,FILTER_VALIDATE_EMAIL)
-            ||!preg_match('/^\d{6,34}$/',$bankNumber)||$bankName===''||$bank===''
+            ||!preg_match('/^\\d{6,34}$/',$bankNumber)||$bankName===''||$bank===''
+            ||!in_array($attendanceMode,['time_based','attendance_only'],true)||!$validArrival
             ||($age!==null&&($age<16||$age>100))
             ||($employmentDate!==null&&!financeValidDate($employmentDate))
             ||($notes!==null&&mb_strlen($notes)>500)){
-            financeJson(['success'=>false,'message'=>'Enter valid teacher contact, bank and employment details.'],422);
+            financeJson(['success'=>false,'message'=>'Enter valid staff details, salary, attendance policy and arrival time.'],422);
         }
-        $check=$pdo->prepare('SELECT id FROM finance_staff WHERE id=?');
-        $check->execute([$id]);
-        if(!$check->fetchColumn())financeJson(['success'=>false,'message'=>'Finance staff member not found.'],404);
-        $update=$pdo->prepare('UPDATE finance_staff SET full_name=?,phone=?,email=?,job_title=?,teaching_type=?,age=?,bank_account_number=?,bank_account_name=?,bank_name=?,employment_date=?,notes=? WHERE id=?');
-        $update->execute([$name,$phone,$email,$jobTitle,$teachingType,$age,$bankNumber,$bankName,$bank,$employmentDate,$notes,$id]);
-        financeAudit($pdo,'finance_staff_details_updated','finance_staff',$id,['updated_fields'=>['full_name','phone','email','job_title','teaching_type','age','bank_details','employment_date','notes'],'salary_and_attendance_history_preserved'=>true]);
-        financeJson(['success'=>true,'message'=>'Teacher details updated. Existing salary settings, attendance and payroll history were preserved.']);
+        $pdo->beginTransaction();
+        try{
+            $check=$pdo->prepare('SELECT id FROM finance_staff WHERE id=? FOR UPDATE');
+            $check->execute([$id]);
+            if(!$check->fetchColumn())throw new DomainException('Finance staff member not found.');
+            $update=$pdo->prepare('UPDATE finance_staff SET full_name=?,phone=?,email=?,job_title=?,teaching_type=?,age=?,bank_account_number=?,bank_account_name=?,bank_name=?,employment_date=?,notes=? WHERE id=?');
+            $update->execute([$name,$phone,$email,$jobTitle,$teachingType,$age,$bankNumber,$bankName,$bank,$employmentDate,$notes,$id]);
+
+            $profileQuery=$pdo->prepare('SELECT id,effective_from FROM staff_salary_profiles WHERE finance_staff_id=? AND is_active=1 AND effective_from<=CURDATE() AND (effective_until IS NULL OR effective_until>=CURDATE()) ORDER BY effective_from DESC,id DESC LIMIT 1 FOR UPDATE');
+            $profileQuery->execute([$id]);
+            $currentProfile=$profileQuery->fetch(PDO::FETCH_ASSOC);
+            if($currentProfile && (string)$currentProfile['effective_from']>=date('Y-m-d')){
+                $profileUpdate=$pdo->prepare('UPDATE staff_salary_profiles SET base_salary=?,expected_arrival=?,attendance_mode=?,lateness_rate_per_minute=?,deduct_lateness=? WHERE id=?');
+                $profileUpdate->execute([$salary,$expectedArrival,$attendanceMode,$latenessRate,(int)$deductLateness,(int)$currentProfile['id']]);
+            }else{
+                if($currentProfile){
+                    $close=$pdo->prepare('UPDATE staff_salary_profiles SET is_active=0,effective_until=DATE_SUB(CURDATE(),INTERVAL 1 DAY) WHERE id=?');
+                    $close->execute([(int)$currentProfile['id']]);
+                }
+                $profileInsert=$pdo->prepare('INSERT INTO staff_salary_profiles(finance_staff_id,base_salary,expected_arrival,attendance_mode,lateness_rate_per_minute,deduct_lateness,effective_from,created_by) VALUES(?,?,?,?,?,?,CURDATE(),?)');
+                $profileInsert->execute([$id,$salary,$expectedArrival,$attendanceMode,$latenessRate,(int)$deductLateness,(int)$_SESSION['admin_id']]);
+            }
+            financeAudit($pdo,'finance_staff_details_updated','finance_staff',$id,['updated_fields'=>['full_name','phone','email','job_title','teaching_type','age','bank_details','employment_date','notes','base_salary','expected_arrival','attendance_mode','lateness_rate_per_minute','deduct_lateness'],'salary_and_attendance_history_preserved'=>true]);
+            $pdo->commit();
+        }catch(Throwable $error){
+            if($pdo->inTransaction())$pdo->rollBack();
+            if($error instanceof DomainException)financeJson(['success'=>false,'message'=>$error->getMessage()],404);
+            throw $error;
+        }
+        financeJson(['success'=>true,'message'=>'Staff details and current salary/attendance settings updated. Earlier salary profiles, attendance and payroll history were preserved.']);
     }
 
     if ($action === 'deactivate_staff') {
@@ -538,7 +569,7 @@ try {
             }
             financeAudit($pdo,'fee_payment_'.$new,'fee_payment',$id,[]);
             $pdo->commit();
-        }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+        }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();if($e instanceof DomainException)financeJson(['success'=>false,'message'=>$e->getMessage()],422);throw $e;}
         financeJson(['success'=>true,'message'=>'Payment '.$new.'.']);
     }
 
