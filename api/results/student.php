@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/middleware/auth.php';
 require_once __DIR__ . '/../../app/config/app.php';
-require_once __DIR__ . '/../../app/helpers/ss-curriculum.php';
 require_once __DIR__ . '/../../app/helpers/student-portal-access.php';
 require_once __DIR__ . '/../../app/helpers/arabic-class-names.php';
 
@@ -170,10 +169,6 @@ try {
                 : 'Student is not assigned to a conventional class.'
         ]);
         exit;
-    }
-
-    if ($classType === 'conventional') {
-        ensureSeniorSecondaryCurriculum($pdo, $classId);
     }
 
     if ($requestedClassId !== null
