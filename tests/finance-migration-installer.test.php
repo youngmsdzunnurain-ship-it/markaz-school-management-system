@@ -24,6 +24,7 @@ $refunds = file_get_contents($root . '/database/migrations/20261126_markaz_fee_r
 $receiptPayroll = file_get_contents($root . '/database/migrations/20261128_finance_receipts_payroll_periods_manual_payments.sql');
 $demoStaffCleanup = file_get_contents($root . '/database/migrations/20261126_remove_finance_demo_staff.sql');
 $testHistoryCleanup = file_get_contents($root . '/database/migrations/20261201_clear_confirmed_finance_test_audit_history.sql');
+$utilityRegisterCleanup = file_get_contents($root . '/database/migrations/20261202_clear_demo_utility_register_entries.sql');
 
 financeInstallerCheck(str_contains($foundation, 'CREATE TABLE finance_fee_payments'), 'foundation migration creates the payment table required by term fees');
 financeInstallerCheck(str_contains($terms, 'REFERENCES finance_fee_payments(id)'), 'term-fee payment allocation references the foundation payment table');
@@ -59,6 +60,10 @@ financeInstallerCheck(str_contains($installer, '20261125_teacher_attendance_mode
 financeInstallerCheck(str_contains($installer, '20261126_remove_finance_demo_staff.sql') && str_contains($demoStaffCleanup, 'demo') && str_contains($demoStaffCleanup, '@example'), 'installer runs the existing targeted Finance demo-staff and draft payroll cleanup');
 financeInstallerCheck(str_contains($installer, '20261201_clear_confirmed_finance_test_audit_history.sql') && str_contains($installer, 'apply_migration "20261201_clear_confirmed_finance_test_audit_history.sql"'), 'already-installed Finance databases still receive the one-time test-history cleanup');
 financeInstallerCheck(strpos($installer, 'Creating verified pre-cleanup backup') < strpos($installer, 'apply_migration "20261201_clear_confirmed_finance_test_audit_history.sql"'), 'already-installed Finance databases are backed up before the test-history cleanup runs');
+financeInstallerCheck(str_contains($installer, '20261202_clear_demo_utility_register_entries.sql') && str_contains($installer, 'apply_migration "20261202_clear_demo_utility_register_entries.sql"'), 'installer applies the one-time demo utility register cleanup on existing and fresh Finance installations');
+financeInstallerCheck(str_contains($utilityRegisterCleanup, "LOWER(TRIM(category)) IN ('utility', 'utilities')") && str_contains($utilityRegisterCleanup, 'finance_other_income') && str_contains($utilityRegisterCleanup, 'finance_expenses'), 'utility cleanup is restricted to Utility/Utilities categories in both registers');
+financeInstallerCheck(str_contains($utilityRegisterCleanup, 'finance_data_cleanup_migrations') && str_contains($utilityRegisterCleanup, 'INSERT IGNORE'), 'utility cleanup is marked as one-time so future genuine utility transactions are preserved');
+financeInstallerCheck(str_contains($utilityRegisterCleanup, 'finance_journal_lines') && str_contains($utilityRegisterCleanup, 'finance_journals') && str_contains($utilityRegisterCleanup, 'finance_audit_logs'), 'utility cleanup removes only linked demo journal lines, journals and audit rows');
 financeInstallerCheck(str_contains($testHistoryCleanup, "DATABASE() = 'markaz_result_system'") && str_contains($testHistoryCleanup, "entity_type = 'fee_payment'") && str_contains($testHistoryCleanup, 'entity_id IN (1,10,11,12)'), 'test audit cleanup is restricted to the confirmed live database and exact test payment IDs');
 financeInstallerCheck(!str_contains($testHistoryCleanup, 'finance_journals') && !str_contains($testHistoryCleanup, 'students SET'), 'test-history cleanup preserves posted journals and the genuine student register');
 echo "MARKAZ Finance migration installer regression checks passed.\n";
