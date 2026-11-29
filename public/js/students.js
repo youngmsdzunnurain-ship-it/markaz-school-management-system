@@ -415,7 +415,7 @@ function renderStudents() {
 
 function isSafeStudentPhotoPath(path) {
     const value = String(path || "");
-    return /^(?:images|uploads\/students)\/[A-Za-z0-9._/-]+$/.test(value) && !value.includes("..");
+    return /^api\/students\/photo\.php\?student_id=\d+$/.test(value);
 }
 
 function applyStudentPhotoPaths() {
@@ -1194,9 +1194,10 @@ function openViewStudent(studentId) {
             ? "Boarding Student"
             : "Day Student";
 
-    const photoMarkup = student.profile_image
+    const photoUrl = studentPhotoPaths.get(String(student.id));
+    const photoMarkup = photoUrl && isSafeStudentPhotoPath(photoUrl)
         ? `<div class="view-student-photo">
-                <img src="./${escapeHtml(String(student.profile_image).replace(/^\/+/, ""))}"
+                <img src="${escapeHtml(photoUrl)}"
                      alt="${escapeHtml(fullName)}" loading="lazy">
             </div>`
         : `<div class="view-student-photo view-student-photo-placeholder">
