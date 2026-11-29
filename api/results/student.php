@@ -88,7 +88,6 @@ try {
             st.student_type,
             st.date_of_birth,
             st.is_active,
-            st.profile_image,
             st.class_id,
             COALESCE(NULLIF(st.arabic_class_id, 0), st.arabia_class_id) AS arabic_class_id,
             st.memorization_portion_override,
@@ -659,8 +658,8 @@ try {
             'is_active' =>
                 (int) $student['is_active'],
 
-            'profile_image' =>
-                $student['profile_image'],
+            'has_profile_image' =>
+                !empty($student['profile_image']),
 
             'class_id' =>
                 (int) $student['class_id'],
