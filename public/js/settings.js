@@ -1635,7 +1635,7 @@ whenStaffRole(["admin", "exam_officer"], loadAcademicPeriodSettings);
     }
 
     async function loadActivity() {
-        activityStatus.textContent = "Loading staff, conventional students and Online Class students…";
+        activityStatus.textContent = "Loading staff, conventional students and Online Learning students…";
         activityRows.replaceChildren();
         try {
             const data = await requestActivity();
@@ -2201,7 +2201,7 @@ whenStaffRole(["admin", "exam_officer"], loadAcademicArchive);
             return;
         }
 
-        if (!window.confirm("FINAL WARNING: Every Conventional and Arabic daily attendance record across all dates and academic periods will be permanently deleted. Online Class attendance and all other school data will remain. Continue?")) return;
+        if (!window.confirm("FINAL WARNING: Every Conventional and Arabic daily attendance record across all dates and academic periods will be permanently deleted. Online Learning attendance and all other school data will remain. Continue?")) return;
 
         button.disabled = true;
         if (submit) submit.disabled = true;
@@ -2232,7 +2232,7 @@ whenStaffRole(["admin", "exam_officer"], loadAcademicArchive);
 
             closeDialog();
             if (message) {
-                message.textContent = `School attendance cleared: ${Number(data.deleted_count || 0)} daily records removed. Online Class attendance and all other school data were preserved.`;
+                message.textContent = `School attendance cleared: ${Number(data.deleted_count || 0)} daily records removed. Online Learning attendance and all other school data were preserved.`;
                 message.className = "form-message success";
             }
         } catch (error) {
