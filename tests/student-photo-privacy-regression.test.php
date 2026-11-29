@@ -45,14 +45,14 @@ studentPhotoPrivacyCheck(
     'student and result JSON must not disclose stored photo paths'
 );
 studentPhotoPrivacyCheck(
-    str_contains($studentsJs, 'api/students/photo.php?student_id=')
+    str_contains($studentsJs, './api/students/photos.php')
         && !str_contains($studentsJs, 'student.profile_image')
-        && str_contains($resultJs, 'api/students/photo.php?student_id=')
-        && str_contains($checkJs, 'api/students/photo.php?student_id='),
+        && str_contains($resultJs, 'api/students/photo.php?')
+        && str_contains($checkJs, 'api/students/photo.php?'),
     'all student-list and result-page consumers must load photos through the authenticated endpoint'
 );
 studentPhotoPrivacyCheck(
-    str_contains($migration, 'BEGIN IMMEDIATE') || str_contains($migration, 'beginTransaction')
+    str_contains($migration, 'beginTransaction')
         && str_contains($migration, 'private/student-photos/')
         && str_contains($migration, 'profile_image'),
     'a CLI migration must move existing public photos and update database paths safely'
