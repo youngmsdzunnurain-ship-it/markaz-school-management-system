@@ -346,7 +346,7 @@ onlinePortalUiAssert(
     str_contains($portalJs, 'The results request timed out.') &&
     str_contains($portalJs, 'Checking your selected academic session and term…') &&
     str_contains($portalJs, 'Unable to load your selected academic session and term.') &&
-    str_contains($portalJs, 'Assalamualaikum. I am a student using the MARKAZ Online Class portal') &&
+    str_contains($portalJs, 'Assalamualaikum. I am a student using the Online Learning portal') &&
     str_contains($portalJs, 'Jazakumullahu khairan.') &&
     !str_contains($portalJs, "setNumber('2347048657955')") &&
     !str_contains($portalJs, "digits='2347048657955'") &&
@@ -521,9 +521,9 @@ onlinePortalUiAssert(
 );
 
 onlinePortalUiAssert(
-    str_contains($portalJs, "return 'MARKAZ Online Class - '") &&
-    str_contains($workspaceJs, "return 'MARKAZ Online Class - '"),
-    'Staff and student PDF filenames must identify MARKAZ Online Class and include student, session and term'
+    str_contains($portalJs, "return 'Online Learning - '") &&
+    str_contains($workspaceJs, "return 'Online Learning - '"),
+    'Staff and student PDF filenames must identify Online Learning and include student, session and term'
 );
 
 
