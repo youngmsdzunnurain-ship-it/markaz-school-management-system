@@ -8,6 +8,7 @@
 /node_modules/
 
 # Runtime / application data
+/app/storage/private/
 storage/logs/*
 !storage/logs/.gitkeep
 
