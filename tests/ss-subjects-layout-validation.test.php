@@ -52,11 +52,9 @@ ssSubjectsCheck(
 ssSubjectsCheck(
     str_contains($curriculumHelper, "'Quran'")
         && str_contains($curriculumHelper, "'Economics'")
-        && str_contains($curriculumHelper, 'DELETE FROM class_subjects')
-        && str_contains($classResultsApi, 'ensureSeniorSecondaryCurriculum')
-        && str_contains($studentApi, 'ensureSeniorSecondaryCurriculum')
-        && str_contains($classSubjectsListApi, 'ensureSeniorSecondaryCurriculum'),
-    'SS curriculum is synchronized by class results, student results and subject management APIs'
+        && str_contains($curriculumHelper, 'DELETE FROM class_subjects WHERE class_id = ?')
+        && str_contains($saveApi, 'ensureSeniorSecondaryCurriculum'),
+    'The approved SS curriculum is applied only by the explicit save action and only to its selected class'
 );
 
 $saveApi = file_get_contents(__DIR__ . '/../api/class-subjects/save.php');
