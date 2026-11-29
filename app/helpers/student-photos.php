@@ -58,7 +58,10 @@ function markazStoreStudentPhoto(PDO $db, array $upload): string
 
     $tmpFile = (string) ($upload['tmp_name'] ?? '');
     $size = (int) ($upload['size'] ?? 0);
-    if ($tmpFile === '' || $size < 1 || $size > 3 * 1024 * 1024 || !is_uploaded_file($tmpFile)) {
+    $actualSize = $tmpFile !== '' ? @filesize($tmpFile) : false;
+    if ($tmpFile === '' || $size < 1 || $size > 3 * 1024 * 1024
+        || $actualSize === false || $actualSize < 1 || $actualSize > 3 * 1024 * 1024
+        || !is_uploaded_file($tmpFile)) {
         throw new InvalidArgumentException('Student photo must be a valid image not exceeding 3MB.');
     }
 
