@@ -68,9 +68,24 @@
                 </button>
 </div>
 
-                <div>
+                <div class="finance-title-group">
                     <h1 id="pageTitle">Finance</h1>
                     <p>MARKAZ financial management</p>
+                </div>
+                <div class="topbar-actions finance-topbar-actions">
+                    <div class="admin-profile-wrap">
+                        <button type="button" class="admin-profile-button" id="financeProfileButton" aria-expanded="false" aria-controls="financeProfileDropdown">
+                            <span class="admin-profile-avatar" id="financeProfileAvatar">AD</span>
+                            <span class="admin-profile-text"><strong id="financeProfileName">Loading account…</strong><span id="financeProfileRole">Finance</span></span>
+                            <i class="fa-solid fa-chevron-down admin-profile-arrow" aria-hidden="true"></i>
+                        </button>
+                        <div class="profile-dropdown" id="financeProfileDropdown">
+                            <div class="profile-dropdown-header"><strong id="financeProfileMenuName">Administrator</strong><span id="financeProfileEmail"></span></div>
+                            <a class="profile-dropdown-item" href="./settings.html">Profile settings</a>
+                            <div class="profile-dropdown-divider"></div>
+                            <button type="button" class="profile-dropdown-item logout" id="financeProfileLogout">Logout</button>
+                        </div>
+                    </div>
                 </div>
             </header>
 <div class="page-content">
