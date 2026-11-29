@@ -29,6 +29,8 @@ jobs:
           php -l tests/request-origin-security.test.php
           php -l tests/database-credential-security.test.php
           php -l tests/admin-password-reset.test.php
+          php -l app/helpers/student-photos.php
+          php -l tests/student-photo-storage.test.php
           php -l tests/security-headers.test.php
       - name: Run security regressions
         run: |
@@ -39,3 +41,4 @@ jobs:
           php tests/admin-password-reset.test.php
           php tests/account-security-regression.test.php
           php tests/security-headers.test.php
+          php tests/student-photo-storage.test.php
