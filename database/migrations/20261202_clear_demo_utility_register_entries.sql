@@ -1,6 +1,7 @@
 -- One-time removal of demo utility entries from the Other Income and Expense registers.
--- Only rows explicitly categorized Utility/Utilities are targeted. All other categories,
--- student data, payroll, and unrelated financial history remain untouched.
+-- Only obvious utility demo entries (Utility/Utilities, electricity, water, internet,
+-- waste/sewage and gas bills) are targeted by their entry category/details. Other
+-- transactions, student data, payroll and unrelated financial history remain untouched.
 -- The marker makes this safe to rerun: genuine utility transactions added later survive.
 CREATE TABLE IF NOT EXISTS finance_data_cleanup_migrations (
     migration_key VARCHAR(160) NOT NULL PRIMARY KEY,
@@ -22,7 +23,7 @@ INSERT INTO tmp_demo_utility_expenses (id, journal_id)
 SELECT id, journal_id
 FROM finance_expenses
 WHERE @apply_utility_cleanup = 1
-  AND LOWER(TRIM(category)) IN ('utility', 'utilities');
+  AND LOWER(CONCAT_WS(' ', category, description)) REGEXP 'utility|utilities|electricity|power bill|water bill|water supply|internet|wi-fi|wifi|waste disposal|waste collection|sewage|gas bill';
 
 CREATE TEMPORARY TABLE tmp_demo_utility_income (
     id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
