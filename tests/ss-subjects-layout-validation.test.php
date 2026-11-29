@@ -72,7 +72,7 @@ ssSubjectsCheck(
 ssSubjectsCheck(
     str_contains($curriculumHelper, 'WHERE id = ?')
         && str_contains($curriculumHelper, 'WHERE class_id = ?')
-        && !str_contains($curriculumHelper, 'SELECT id, name FROM classes')
+        && str_contains($curriculumHelper, 'SELECT id, name FROM classes WHERE id = ? LIMIT 1')
         && !str_contains($curriculumHelper, 'foreach ($seniorClasses as $seniorClassId)'),
     'SS curriculum reconciliation is scoped to the requested class only'
 );
