@@ -42,6 +42,7 @@ jobs:
           php -l app/helpers/online-class-archives.php
           php -l tests/student-photo-storage.test.php
           php -l tests/security-headers.test.php
+          php -l tests/ss-curriculum-read-only-regression.test.php
       - name: Run security regressions
         run: |
           set -e
@@ -52,6 +53,7 @@ jobs:
           php tests/account-security-regression.test.php
           php tests/account-device-activity-regression.test.php
           php tests/security-headers.test.php
+          php tests/ss-curriculum-read-only-regression.test.php
           php tests/student-photo-storage.test.php
           php tests/online-class-architecture-regression.test.php
           php tests/online-class-archive-crypto.test.php
