@@ -1253,13 +1253,16 @@ html[dir="rtl"] .attendance-overview-layout .attendance-chart-panel {
     background: linear-gradient(-145deg,#fff 0%,#fbfdf9 100%)
 }
 html[dir="rtl"] .attendance-overview-layout .attendance-summary-card::after {
-    background: linear-gradient(-90deg,#17643a,#4d9866,#c8a43a)
+    background:#c8a43a
+}
+html[dir="rtl"] .attendance-overview-layout .attendance-summary-card:nth-child(even)::after {
+    background:#17643a
 }
 html[dir="rtl"] .attendance-header {
     background: linear-gradient(-115deg,#123d2a 0%,#17643a 68%,#1c7043 100%)
 }
 html[dir="rtl"] .attendance-header::before {
-    background: linear-gradient(-90deg,#17643a,#4d9866,#c8a43a,#17643a)
+    background:#c8a43a
 }
 html[dir="rtl"] .admission-number {
     background: linear-gradient(-135deg,#fff9df,#f5e8b5)
