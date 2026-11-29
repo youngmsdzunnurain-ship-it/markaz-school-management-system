@@ -263,18 +263,23 @@ jobs:
           CREATE TABLE finance_expenses (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             category VARCHAR(120) NOT NULL,
+            description TEXT NULL,
             journal_id BIGINT UNSIGNED NULL
           ) ENGINE=InnoDB;
           CREATE TABLE finance_other_income (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
             category VARCHAR(120) NOT NULL,
+            description TEXT NULL,
             journal_id BIGINT UNSIGNED NULL
           ) ENGINE=InnoDB;
-          INSERT INTO finance_journals(id) VALUES (10),(11),(12);
-          INSERT INTO finance_journal_lines(journal_id) VALUES (10),(11),(12);
-          INSERT INTO finance_expenses(id,category,journal_id) VALUES (1,'Utilities',10),(2,'Classroom supplies',12);
-          INSERT INTO finance_other_income(id,category,journal_id) VALUES (1,'Utility',11),(2,'Donations',12);
-          INSERT INTO finance_audit_logs(entity_type,entity_id) VALUES ('expense',1),('expense',2),('other_income',1),('other_income',2);
+          INSERT INTO finance_journals(id) VALUES (10),(11),(12),(13),(14);
+          INSERT INTO finance_journal_lines(journal_id) VALUES (10),(11),(12),(13),(14);
+          INSERT INTO finance_expenses(id,category,description,journal_id) VALUES
+            (1,'Utilities','General utility demo',10),(2,'Classroom supplies','Chairs',12),(3,'Electricity bill','Demo electricity',13);
+          INSERT INTO finance_other_income(id,category,description,journal_id) VALUES
+            (1,'Utility','General utility demo',11),(2,'Donations','Community donation',12),(3,'School income','Water bill refund demo',14);
+          INSERT INTO finance_audit_logs(entity_type,entity_id) VALUES
+            ('expense',1),('expense',2),('expense',3),('other_income',1),('other_income',2),('other_income',3);
           SQL
           mariadb --protocol=TCP -h127.0.0.1 -uroot -proot markaz_utility_cleanup_test < database/migrations/20261202_clear_demo_utility_register_entries.sql
           counts="$(mariadb --protocol=TCP -h127.0.0.1 -uroot -proot -N markaz_utility_cleanup_test -e "SELECT (SELECT COUNT(*) FROM finance_expenses),(SELECT COUNT(*) FROM finance_other_income),(SELECT COUNT(*) FROM finance_journals),(SELECT COUNT(*) FROM finance_journal_lines),(SELECT COUNT(*) FROM finance_audit_logs)")"
