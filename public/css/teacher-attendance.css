@@ -5,7 +5,7 @@
 .teacher-attendance-tools .button{min-height:36px;padding:8px 11px;border-radius:8px;font-size:11px}
 .teacher-attendance-table{width:100%;min-width:720px;border-collapse:separate;border-spacing:0;font-size:12px}
 .teacher-attendance-table th,.teacher-attendance-table td{padding:8px 9px}
-.teacher-attendance-table th{font-size:10px}
+.teacher-attendance-table thead th{font-size:10px}
 .teacher-attendance-table input,.teacher-attendance-table select{min-height:35px;padding:6px 8px;border-radius:8px;font-size:11px}
 .teacher-attendance-table .staff-name{font-size:12px}
 .teacher-attendance-table .staff-meta{font-size:10px;line-height:1.35}
