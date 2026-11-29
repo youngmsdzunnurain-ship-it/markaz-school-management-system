@@ -3,9 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Stores student photos in a directory for the active academic session.
- * Returned paths are relative to the public document root and safe to persist
- * in students.profile_image.
+ * Stores student photographs outside the public document root.
+ * Persisted paths are opaque relative identifiers, never public URLs.
  */
 function markazStoreStudentPhoto(PDO $db, array $upload): string
 {
@@ -95,16 +94,17 @@ function markazStoreStudentPhoto(PDO $db, array $upload): string
         $sessionFolder = 'session-' . (int) $session['id'];
     }
 
-    $relativeDirectory = 'images/' . $sessionFolder;
-    $publicRoot = dirname(__DIR__, 2) . '/public';
-    $uploadDirectory = $publicRoot . '/' . $relativeDirectory;
+    // Keep the session name in the storage path for operational organisation,
+    // but never place student records beneath the web document root.
+    $storageRoot = dirname(__DIR__, 2) . '/app/storage/private/student-photos';
+    $uploadDirectory = $storageRoot . '/' . $sessionFolder;
 
     if (
         !is_dir($uploadDirectory)
-        && !mkdir($uploadDirectory, 0755, true)
+        && !mkdir($uploadDirectory, 0750, true)
         && !is_dir($uploadDirectory)
     ) {
-        throw new RuntimeException('Unable to prepare the academic-session photo directory.');
+        throw new RuntimeException('Unable to prepare the private student photo directory.');
     }
 
     $fileName = bin2hex(random_bytes(16)) . '.jpg';
@@ -117,6 +117,35 @@ function markazStoreStudentPhoto(PDO $db, array $upload): string
         imagedestroy($outputImage);
     }
 
-    @chmod($destination, 0644);
-    return $relativeDirectory . '/' . $fileName;
+    @chmod($destination, 0640);
+    return 'private/student-photos/' . $sessionFolder . '/' . $fileName;
+}
+
+/**
+ * Resolve a stored private photo identifier without allowing traversal or
+ * arbitrary filesystem paths.
+ */
+function markazResolvePrivateStudentPhoto(string $storedPath): ?string
+{
+    if (!preg_match(
+        '~^private/student-photos/([A-Za-z0-9._-]{1,100})/([a-f0-9]{32})\\.jpg$~D',
+        $storedPath,
+        $matches
+    )) {
+        return null;
+    }
+
+    $root = dirname(__DIR__, 2) . '/app/storage/private/student-photos';
+    $directory = realpath($root . '/' . $matches[1]);
+    $expectedRoot = realpath($root);
+    if ($directory === false || $expectedRoot === false || dirname($directory) !== $expectedRoot) {
+        return null;
+    }
+
+    $file = realpath($directory . '/' . $matches[2] . '.jpg');
+    if ($file === false || dirname($file) !== $directory || !is_file($file) || !is_readable($file)) {
+        return null;
+    }
+
+    return $file;
 }
