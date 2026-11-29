@@ -31,6 +31,8 @@ financeRegressionCheck(financeCalculateLateMinutes('15:30', '15:30') === 0, 'arr
 financeRegressionCheck(financeCalculateLateMinutes('15:30', '15:35') === 5, 'five minutes late is counted exactly');
 financeRegressionCheck(financeCalculateLateMinutes('15:30', '15:40') === 10, 'ten minutes late is counted exactly');
 financeRegressionCheck(financeCalculateLateMinutes('15:30', '15:29') === 0, 'early arrival never creates a negative deduction');
+financeRegressionCheck(financeCalculateLateMinutes('15:30:00', '15:30:01') === 1, 'no-grace lateness rounds any positive partial minute up to one full deduction minute');
+financeRegressionCheck(financeCalculateLateMinutes('15:30:00', '15:31:01') === 2, 'no-grace lateness rounds partial minutes up rather than silently granting a grace period');
 financeRegressionCheck(financeValidDate('2026-02-28') && !financeValidDate('2026-02-31'), 'calendar dates are validated rather than regex-only');
 financeRegressionCheck(financeToCents('10.00') * 5 === 5000, 'five late minutes at NGN 10 per minute equals NGN 50');
 financeRegressionCheck(financeToCents('10.00') * 10 === 10000, 'ten late minutes at NGN 10 per minute equals NGN 100');
