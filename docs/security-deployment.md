@@ -6,7 +6,7 @@ This guide records the deployment controls enforced by the application and the w
 
 Production .env must contain:
 
-\`\`\`dotenv
+```dotenv
 APP_ENV=production
 DB_HOST=127.0.0.1
 DB_PORT=3306
@@ -14,7 +14,7 @@ DB_NAME=markaz_result_system
 DB_USER=markaz_app
 DB_PASSWORD=use-a-long-unique-secret
 APP_URL=https://your-markaz-domain.example
-\`\`\`
+```
 
 Do not copy placeholder values into production. Create a dedicated database account; never run the web application as the MariaDB/MySQL root account. The application now refuses to connect outside development when the database username is missing, the password is empty, or the username is root.
 
@@ -46,7 +46,7 @@ Required Apache modules include mod_headers, mod_authz_core, and mod_rewrite; mo
 
 Nginx does not read Apache .htaccess files. Apply equivalent rules in the HTTPS server block and keep the document root pointed at public/:
 
-\`\`\`nginx
+```nginx
 root /path/to/markaz-result-system/public;
 index index.php index.html;
 
@@ -69,7 +69,7 @@ add_header Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
 add_header Cross-Origin-Opener-Policy "same-origin" always;
 add_header X-Permitted-Cross-Domain-Policies "none" always;
 add_header Strict-Transport-Security "max-age=31536000" always;
-\`\`\`
+```
 
 Put the HSTS header only in the TLS server block. Do not enable includeSubDomains until every subdomain is confirmed to support HTTPS.
 
