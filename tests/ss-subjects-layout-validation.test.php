@@ -58,6 +58,28 @@ ssSubjectsCheck(
         && str_contains($classSubjectsListApi, 'ensureSeniorSecondaryCurriculum'),
     'SS curriculum is synchronized by class results, student results and subject management APIs'
 );
+
+$saveApi = file_get_contents(__DIR__ . '/../api/class-subjects/save.php');
+
+ssSubjectsCheck(
+    !str_contains($classResultsApi, 'ensureSeniorSecondaryCurriculum')
+        && !str_contains($studentApi, 'ensureSeniorSecondaryCurriculum')
+        && !str_contains($classSubjectsListApi, 'ensureSeniorSecondaryCurriculum'),
+    'Read-only result and subject-list endpoints never synchronize or mutate the SS curriculum'
+);
+ssSubjectsCheck(
+    str_contains($saveApi, 'ensureSeniorSecondaryCurriculum')
+        && str_contains($saveApi, 'The approved 11-subject SS curriculum has been applied.'),
+    'The explicit class-subject save endpoint applies the approved SS curriculum'
+);
+ssSubjectsCheck(
+    str_contains($curriculumHelper, 'WHERE id = ?')
+        && str_contains($curriculumHelper, 'WHERE class_id = ?')
+        && !str_contains($curriculumHelper, 'SELECT id, name FROM classes')
+        && !str_contains($curriculumHelper, 'foreach ($seniorClasses as $seniorClassId)'),
+    'SS curriculum reconciliation is scoped to the requested class only'
+);
+
 ssSubjectsCheck(
     str_contains($availableSubjectsApi, "'animal husbandry'")
         && str_contains($classResultsApi, 'mapped_subject.subject_id')
