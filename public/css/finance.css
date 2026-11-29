@@ -1432,9 +1432,9 @@ body.finance-workspace-page .topbar>div:not(.finance-menu-control){text-align:le
 @media(max-width:850px){
  .finance-workspace-page .topbar>.topbar-actions{flex:0 0 auto!important;width:auto!important;margin-left:auto!important;overflow:visible!important}
  .finance-workspace-page .topbar>.finance-title-group{flex:1 1 auto;overflow:hidden}
+}
+@media(max-width:560px){
  .finance-workspace-page .topbar>.topbar-actions .admin-profile-text,
  .finance-workspace-page .topbar>.topbar-actions .admin-profile-arrow{display:none}
  .finance-workspace-page .topbar>.topbar-actions .admin-profile-button{width:44px;min-width:44px;height:44px;padding:5px;justify-content:center}
 }
-@media(max-width:560px){
-  }
