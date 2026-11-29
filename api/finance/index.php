@@ -39,7 +39,7 @@ try {
                 "SELECT p.id,p.receipt_number,p.amount,p.method,p.status,p.paid_at,
                         s.admission_number,CONCAT_WS(' ',s.first_name,s.middle_name,s.last_name) student_name
                  FROM finance_fee_payments p INNER JOIN students s ON s.id=p.student_id
-                 ORDER BY p.created_at DESC LIMIT 8"
+                 ORDER BY CASE WHEN p.status='pending' THEN 0 ELSE 1 END,p.created_at DESC LIMIT 8"
             )->fetchAll(PDO::FETCH_ASSOC);
 
             // Six-month trend from confirmed receipts and paid expenses only.

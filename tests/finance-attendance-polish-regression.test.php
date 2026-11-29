@@ -20,4 +20,5 @@ financePolishCheck(str_contains($financeCss,'.finance-overview-metrics .metric:n
 financePolishCheck(str_contains($financeJs,'form.elements.initial_salary.value=person.base_salary') && str_contains($financeJs,"form.elements.attendance_mode.value=person.attendance_mode||'time_based'"),'Finance staff editing enables salary and arrival schedule fields');
 financePolishCheck(str_contains($api,'effective_until=DATE_SUB(CURDATE(),INTERVAL 1 DAY)') && str_contains($api,'INSERT INTO staff_salary_profiles'),'staff salary and attendance edits create a new effective profile without overwriting history');
 financePolishCheck(str_contains($api,'if($e instanceof DomainException)financeJson') && str_contains($api,'verify_payment'),'payment verification returns actionable allocation errors instead of masking domain validation as HTTP 500');
+financePolishCheck(str_contains($api,"ORDER BY CASE WHEN p.status='pending' THEN 0 ELSE 1 END,p.created_at DESC LIMIT 8"),'pending payments appear before confirmed payments in the Finance overview recent-payments list');
 echo "MARKAZ Finance and attendance polish regression checks passed.\n";
