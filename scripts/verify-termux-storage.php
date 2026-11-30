@@ -38,7 +38,7 @@ try {
 
     $projectRoot = dirname(__DIR__);
     $manifestDirectory = $projectRoot . '/app/storage';
-    if (is_link($manifestDirectory)) {
+    if (is_link($projectRoot . '/app') || is_link($manifestDirectory)) {
         throw new RuntimeException('The website image manifest directory cannot be a symbolic link.');
     }
     if (!is_dir($manifestDirectory) && !mkdir($manifestDirectory, 0750, true) && !is_dir($manifestDirectory)) {
