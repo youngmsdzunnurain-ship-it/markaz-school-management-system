@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -122,6 +123,16 @@ try {
     );
     $audit->execute([$deviceId, (int) $device['account_id'], $action, $reason !== '' ? $reason : null, $actorId, (string) $actorName]);
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        $actorId,
+        currentAdminRole(),
+        $action === 'block' ? 'account_device_blocked' : 'account_device_unblocked',
+        'admin',
+        (int) $device['account_id'],
+        ['device_id' => (int) $deviceId, 'target_role' => (string) $device['role']]
+    );
 
     deviceAdminJson([
         'success' => true,
