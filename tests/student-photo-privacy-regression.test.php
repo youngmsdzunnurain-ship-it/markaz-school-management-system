@@ -36,6 +36,9 @@ studentPhotoPrivacyCheck(
 );
 studentPhotoPrivacyCheck(
     str_contains($helper, 'function markazStudentPhotoStorageRoot')
+        && str_contains($helper, 'MARKAZ_STUDENT_PHOTO_STORAGE_PATH')
+        && str_contains($helper, 'Android shared storage is not private.')
+        && str_contains($helper, '/storage/emulated/')
         && str_contains($helper, 'is_link($path)')
         && str_contains($helper, 'is_link($photoPath)')
         && str_contains($migration, 'markazStudentPhotoStorageRoot($apply)')
