@@ -81,8 +81,8 @@ apiOwnershipCheck(
 apiOwnershipCheck(
     str_contains($onlineStudentResults, 'onlineClassStudentSession()')
         && str_contains($onlineStudentResults, '$studentId')
-        && str_contains($onlineStudentResults, 'WHERE s.id=? AND s.is_active=1')
-        && str_contains($onlineStudentResults, '$row[\'student_id\']??0)===$studentId'),
+        && str_contains($onlineStudentResults, 'r.student_id=?')
+        && str_contains($onlineStudentResults, '$stmt->execute([$studentId,$session,$term,$levelId])'),
     'Online Learning result reads must derive the student owner from the isolated authenticated student session'
 );
 apiOwnershipCheck(
