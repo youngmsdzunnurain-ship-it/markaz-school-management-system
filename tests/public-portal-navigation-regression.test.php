@@ -12,6 +12,10 @@ function portalNavigationCheck(bool $condition, string $message): void
 $root = dirname(__DIR__);
 $home = file_get_contents($root . '/public/home.html');
 $navigation = file_get_contents($root . '/public/js/home.js');
+$publicPortalPages = [
+    'about.html', 'academics.html', 'admissions.html', 'faq.html',
+    'contact.html', 'facilities.html', 'gallery.html',
+];
 
 portalNavigationCheck(is_string($home), 'public home page is available');
 portalNavigationCheck(is_string($navigation), 'public navigation script is available');
@@ -48,4 +52,19 @@ portalNavigationCheck(
     'anchor activation does not synchronously hide the mobile navigation'
 );
 
-echo "PASS: public portal navigation destinations and mobile activation regression checks\n";
+foreach ($publicPortalPages as $page) {
+    $content = file_get_contents($root . '/public/' . $page);
+    portalNavigationCheck(is_string($content), "{$page} is available");
+    foreach ($destinations as $label => $destination) {
+        portalNavigationCheck(
+            str_contains($content, 'href="' . $destination . '">' . $label . '</a>'),
+            "{$page}: {$label} portal is an active link to its login page"
+        );
+    }
+    portalNavigationCheck(
+        !str_contains($content, 'portal-disabled'),
+        "{$page}: no portal is rendered as disabled text"
+    );
+}
+
+echo "PASS: public portal navigation destinations, all public-page dropdowns and mobile activation regression checks\\n";
