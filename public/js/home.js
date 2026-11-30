@@ -123,8 +123,9 @@ document.addEventListener('DOMContentLoaded', () => {
         mainNav.querySelectorAll('a[href]').forEach(link => {
             link.addEventListener('click', () => {
                 setActiveDestination(new URL(link.href, location.href));
-                closeDropdowns();
-                closeMobileNav();
+                // These are full-page destinations. Let the browser activate the
+                // anchor before the document unloads; hiding the mobile nav here
+                // can cancel navigation on some mobile browsers.
             });
         });
     }
