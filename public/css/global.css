@@ -67,7 +67,7 @@ html {
 
 body {
     position: relative;
-    min-height: 100vh;
+    min-height: calc(100vh / var(--page-zoom, 1));
     isolation: isolate;
     border-top: 4px solid #17643a;
     background: #ffffff;

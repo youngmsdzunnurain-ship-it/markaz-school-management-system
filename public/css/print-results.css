@@ -1,0 +1,265 @@
+/* ==========================================================================
+   MARKAZ — Print Results (class picker + student list)
+   One scoped stylesheet. The green minaret banner, the top bar and the avatar
+   come from the shared css/page-header-2026.css; the footer from css/global.css.
+   Nothing here restyles bare tags (header, main, button), so the shared top bar
+   is never affected.
+   ========================================================================== */
+.print-results-page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh / var(--page-zoom, 1));
+  min-height: calc(100dvh / var(--page-zoom, 1));
+  background: #f3f6f4;
+  color: #172b22;
+}
+
+.print-results-shell {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 26px clamp(12px, 2.4vw, 24px) 0;
+  box-sizing: border-box;
+}
+.print-results-shell > .markaz-global-footer { margin-top: auto; }
+.print-results-main { flex: 1 0 auto; padding-top: 22px; padding-bottom: 28px; }
+
+.print-results-back {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---- panels ---- */
+.print-results-page .pr-panel {
+  position: relative;
+  margin-bottom: 20px;
+  padding: clamp(18px, 2.6vw, 26px);
+  border: 1px solid #dce7df;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .93);
+  box-shadow: 0 12px 30px rgba(16, 45, 27, .07);
+  overflow: hidden;
+}
+.print-results-page .pr-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, #15603f, #d4b45f);
+}
+.pr-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin-bottom: 6px;
+}
+.pr-panel-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pr-panel-title .pr-kicker {
+  display: block;
+  margin: 0 0 2px;
+  color: #a98425;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.pr-panel-title h2 {
+  margin: 0;
+  color: #103c29;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.25rem, 2vw, 1.6rem);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.pr-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border: 1px solid #d9e4dc;
+  border-radius: 999px;
+  background: #f1f6f2;
+  color: #3b5547;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pr-message {
+  margin: 8px 0 18px;
+  color: #5d6f64;
+  line-height: 1.6;
+  font-size: .95rem;
+}
+
+/* ---- class cards ---- */
+.pr-class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+}
+.print-results-page .class-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 78px;
+  padding: 14px 16px;
+  border: 1px solid #dfe8e1;
+  border-radius: 16px;
+  background: #fff;
+  color: #173b2a;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: translate .28s cubic-bezier(.22, 1, .36, 1), box-shadow .28s ease, border-color .2s ease, background-color .2s ease;
+}
+.class-button .class-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #e3cf8d;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #0f4a31, #1b6a45);
+  color: #f3e3a6;
+  font-size: 14px;
+  font-weight: 800;
+}
+.class-button .class-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.class-button strong { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.class-button small { color: #64746a; font-size: 12px; }
+.class-button::after {
+  content: "→";
+  color: #b8933a;
+  font-size: 18px;
+  font-weight: 700;
+  transition: translate .28s cubic-bezier(.22, 1, .36, 1);
+}
+.class-button:hover,
+.class-button:focus-visible {
+  border-color: #cfae55;
+  background: #fffdf5;
+  box-shadow: 0 12px 26px rgba(16, 45, 27, .1);
+  translate: 0 -3px;
+}
+.class-button:hover::after,
+.class-button:focus-visible::after { translate: 4px 0; }
+.class-button:focus-visible { outline: 3px solid rgba(23, 100, 58, .3); outline-offset: 2px; }
+
+/* ---- students ---- */
+.pr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 14px 0 6px;
+}
+.pr-search {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.pr-search input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #dce6de;
+  border-radius: 12px;
+  background: #fff;
+  color: #173125;
+  font: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+.pr-search input:focus-visible { outline: 3px solid rgba(23, 100, 58, .25); outline-offset: 1px; border-color: #15603f; }
+
+.print-results-page #printAllEligibleButton {
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0f4a31, #17643a);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(15, 74, 49, .22);
+  transition: translate .25s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease, opacity .2s ease;
+}
+.print-results-page #printAllEligibleButton:hover:not(:disabled) { translate: 0 -2px; box-shadow: 0 12px 24px rgba(15, 74, 49, .28); }
+.print-results-page #printAllEligibleButton:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+.print-results-page #printAllEligibleButton[hidden] { display: none; }
+
+.pr-student-list { display: grid; gap: 10px; margin-top: 12px; }
+.print-results-page .student {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  border: 1px solid #e3ebe5;
+  border-left: 4px solid #cfd8d2;
+  border-radius: 14px;
+  background: #fff;
+  transition: box-shadow .25s ease, border-color .2s ease;
+}
+.print-results-page .student:hover { box-shadow: 0 8px 20px rgba(16, 45, 27, .07); }
+.print-results-page .student[data-state="eligible"] { border-left-color: #1e8b57; }
+.print-results-page .student[data-state="blocked"] { border-left-color: #d4a02f; }
+.print-results-page .student[data-state="error"] { border-left-color: #c0392b; }
+.print-results-page .student[hidden] { display: none; }
+
+.student-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #e3cf8d;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #0f4a31, #1b6a45);
+  color: #f3e3a6;
+  font-size: 13px;
+  font-weight: 800;
+}
+.print-results-page .student-name { color: #12372a; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.print-results-page .student button {
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 11px;
+  background: #15603f;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: translate .22s cubic-bezier(.22, 1, .36, 1), background-color .2s ease;
+}
+.print-results-page .student button:hover:not(:disabled) { background: #0f4a31; translate: 0 -2px; }
+.print-results-page .student button:disabled { background: #e6ebe7; color: #7d8a82; cursor: not-allowed; }
+.print-results-page .student button:focus-visible { outline: 3px solid rgba(23, 100, 58, .3); outline-offset: 2px; }
+
+.print-results-page .hidden { display: none !important; }
+
+/* ---- motion (same soft language as the dashboard; off for reduced motion) ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .pr-panel { animation: mkapp-rise 315ms var(--mkapp-ease, cubic-bezier(.22, 1, .36, 1)) backwards; }
+  .class-button, .student { animation: mkapp-row 480ms var(--mkapp-ease, cubic-bezier(.22, 1, .36, 1)) backwards; }
+  .pr-class-grid > :nth-child(2), .pr-student-list > :nth-child(2) { animation-delay: 40ms; }
+  .pr-class-grid > :nth-child(3), .pr-student-list > :nth-child(3) { animation-delay: 80ms; }
+  .pr-class-grid > :nth-child(4), .pr-student-list > :nth-child(4) { animation-delay: 120ms; }
+  .pr-class-grid > :nth-child(n+5), .pr-student-list > :nth-child(n+5) { animation-delay: 160ms; }
+}
+
+/* ---- phones ---- */
+@media (max-width: 600px) {
+  .print-results-page .student { grid-template-columns: auto minmax(0, 1fr); }
+  .print-results-page .student > button { grid-column: 1 / -1; width: 100%; }
+  .pr-search { max-width: none; }
+  .pr-toolbar > #printAllEligibleButton { width: 100%; }
+}
