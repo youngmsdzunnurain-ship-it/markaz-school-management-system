@@ -42,7 +42,11 @@ foreach ($catalogue as $image) {
         $lookup->execute([$key]);
         $replacement = $lookup->fetchColumn();
     } catch (PDOException $error) {
-        fwrite(STDERR, "Legacy website image settings table is unavailable; no manifest was written.\n");
+        if ((int) ($error->errorInfo[1] ?? 0) === 1146) {
+            echo "No legacy markaz_app_settings table exists; there are no database-backed website image mappings to import.\n";
+            exit(0);
+        }
+        fwrite(STDERR, "Legacy website image settings could not be read; no manifest was written.\n");
         exit(2);
     }
 
