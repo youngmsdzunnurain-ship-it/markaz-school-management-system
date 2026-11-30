@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
 require_once __DIR__ . '/../../app/helpers/login-lockout.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 requireSeniorAdmin();
@@ -47,8 +48,22 @@ if (!$id || ($input['action'] ?? '') !== 'unlock') {
     exit;
 }
 
+$target = $pdo->prepare('SELECT role FROM login_lockouts WHERE id = ? AND locked_until IS NOT NULL LIMIT 1');
+$target->execute([$id]);
+$targetRole = $target->fetchColumn();
 $stmt = $pdo->prepare('DELETE FROM login_lockouts WHERE id = ? AND locked_until IS NOT NULL');
 $stmt->execute([$id]);
+if ($stmt->rowCount() > 0) {
+    markazRecordActivitySafely(
+        $pdo,
+        (int) ($_SESSION['admin_id'] ?? 0),
+        currentAdminRole(),
+        'account_lockout_released',
+        'login_lockout',
+        (int) $id,
+        ['target_role' => (string) $targetRole]
+    );
+}
 
 echo json_encode([
     'success' => true,
