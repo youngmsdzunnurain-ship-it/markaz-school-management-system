@@ -12,7 +12,12 @@ require_once __DIR__ . '/../app/helpers/student-photos.php';
 $apply = in_array('--apply', $argv, true);
 $pdo = db();
 $publicRoot = realpath(__DIR__ . '/../public');
-$storageRoot = markazStudentPhotoStorageRoot($apply);
+try {
+    $storageRoot = markazStudentPhotoStorageRoot($apply);
+} catch (Throwable $error) {
+    fwrite(STDERR, "Private student-photo storage is not ready: " . $error->getMessage() . "\\n");
+    exit(1);
+}
 $privateRoot = ($storageRoot ?? (dirname(__DIR__) . '/app/storage/private/student-photos')) . '/migrated-legacy';
 
 if ($publicRoot === false) {
