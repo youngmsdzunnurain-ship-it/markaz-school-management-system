@@ -15,11 +15,17 @@ function markazStudentPhotoStorageRoot(bool $create = false): ?string
         throw new RuntimeException('The application root could not be verified.');
     }
 
-    $configuredValue = $_ENV['MARKAZ_STUDENT_PHOTO_STORAGE_PATH']
-        ?? $_SERVER['MARKAZ_STUDENT_PHOTO_STORAGE_PATH']
-        ?? getenv('MARKAZ_STUDENT_PHOTO_STORAGE_PATH')
-        ?? '';
-    $configuredPath = trim((string) $configuredValue);
+    $configuredPath = '';
+    foreach ([
+        $_ENV['MARKAZ_STUDENT_PHOTO_STORAGE_PATH'] ?? '',
+        $_SERVER['MARKAZ_STUDENT_PHOTO_STORAGE_PATH'] ?? '',
+        getenv('MARKAZ_STUDENT_PHOTO_STORAGE_PATH')
+    ] as $configuredValue) {
+        if (is_string($configuredValue) && trim($configuredValue) !== '') {
+            $configuredPath = trim($configuredValue);
+            break;
+        }
+    }
     $isAndroidSharedStorage = str_starts_with($realProjectRoot, '/storage/emulated/')
         || str_starts_with($realProjectRoot, '/sdcard/')
         || str_contains($realProjectRoot, '/storage/shared/');
