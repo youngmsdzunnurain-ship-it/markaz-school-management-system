@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -228,6 +229,17 @@ $stmt->execute([
     $isActive,
     $id
 ]);
+
+markazRecordActivitySafely(
+    $db,
+    (int) ($_SESSION['admin_id'] ?? 0),
+    currentAdminRole(),
+    'student_updated',
+    'student',
+    $id,
+    ['class_id' => $classId, 'arabic_class_id' => $arabicClassId, 'is_active' => $isActive,
+     'photo_changed' => $oldProfileImage !== (string) ($profileImage ?? '')]
+);
 
 if ($oldProfileImage !== '' && $oldProfileImage !== (string) ($profileImage ?? '')) {
     try {
