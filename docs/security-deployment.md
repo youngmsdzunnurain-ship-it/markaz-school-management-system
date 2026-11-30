@@ -85,9 +85,37 @@ The 600,000 PBKDF2-HMAC-SHA256 work factor follows the current OWASP recommendat
 
 ## Student photo uploads
 
-Student photo uploads now require an actual supported image, verify MIME using both image decoding and Fileinfo, reject dimensions over 12 megapixels or 6000 pixels on either side, and re-encode to a maximum 1600-pixel JPEG. Re-encoding removes EXIF metadata and appended payloads. Uploaded image directories deny executable script files.
+New student photos are stored outside the public document root under `app/storage/private/student-photos` and are served only by `api/students/photo.php` after staff, teacher-assignment or matching Student Portal authorization. Roster and result JSON no longer disclose stored photo paths, and roster/result clients use the authenticated endpoint. Uploads require PHP GD and Fileinfo, verify MIME and dimensions, and re-encode to a maximum 1600-pixel JPEG.
 
-Important remaining limitation: the current application stores student photos below public/images/, so anyone who already knows a photo URL can request that image directly. The authenticated photo-path API does not make the underlying static file private. Converting these photos to authenticated private storage requires updating every result, print, roster and portal image consumer together; do not assume the current public URL layout provides access control.
+Existing public student photos are not moved automatically by a GitHub deployment. Back up the database and public image directories, run the dry-run and then the `--apply` mode of `scripts/migrate-student-photos-private.php` on the deployed host, and verify that migrated old URLs return 404. See `docs/student-photo-storage.md`. Until that migration is completed, legacy files that remain in `public/` are still directly accessible; code changes alone do not make those existing files private.
+
+## Database migrations and least-privilege runtime account
+
+Apply the repository's database migrations with a separate database-administrator account before deploying code that depends on them. In particular, apply the existing account-device and device-activity migrations, the Online Class device-activity extension, and `database/migrations/20261130_security_runtime_tables.sql`. Back up the database first and apply each migration only once where it contains an `ALTER TABLE`.
+
+The reviewed login, password-reset, account-device and settings endpoints no longer create tables during normal HTTP requests. Their required tables are provisioned by migrations. The web application's database account should therefore not have `CREATE`, `ALTER`, `DROP`, `INDEX`, `FILE`, `SUPER` or `GRANT OPTION` privileges.
+
+After creating a dedicated runtime account that matches `DB_USER` and `DB_HOST`, review and adapt `database/production-runtime-grants.sql.example` to the actual database name and host, then apply it as a database administrator. It grants only `SELECT`, `INSERT`, `UPDATE` and `DELETE`. Keep the migration administrator separate from the account used by PHP. Verify the result with `SHOW GRANTS FOR 'markaz_app'@'127.0.0.1';` and run `php scripts/verify-production-db-grants.php` from the deployed repository. Confirm no schema-changing privileges are present.
+
+The GitHub changes prepare the migrations and grant template; they do not apply them to the live database. Production grant verification and a full login/settings smoke test still require access to the deployed database.
+
+## Website-managed image storage and Android shared storage
+
+Website-managed images are intentionally public school-site assets. The upload endpoint verifies the uploaded MIME using Fileinfo and image decoding, enforces an 8 MB / 12-megapixel ceiling, re-encodes JPEG/PNG/WebP to discard metadata and appended payloads, and writes a random-named file using a same-directory temporary file and rename. The destination is checked against symlink escapes beneath `public/`.
+
+The replacement manifest lives at `app/storage/website-image-map.json`, outside the public document root. Public GET requests are now read-only and no longer create database tables or write the manifest. Import old database-backed replacements explicitly with `php scripts/migrate-website-image-settings.php` (dry run), then `php scripts/migrate-website-image-settings.php --apply` after reviewing the output and backing up the storage directory.
+
+Manifest updates use a same-directory temporary file, atomic rename and an atomic directory lock. They intentionally do not use PHP `LOCK_EX`, which is unreliable on Android shared storage used by Termux. GitHub tests cover the implementation, but actual shared-storage behaviour, permissions and rename semantics must still be verified on the TECNO/Termux deployment. After setting `MARKAZ_STUDENT_PHOTO_STORAGE_PATH` to a directory under Termux's private home, run `php scripts/verify-termux-storage.php` in Termux to test private directory permissions, same-directory rename and website manifest locking. Student photos use a separate `MARKAZ_STUDENT_PHOTO_STORAGE_PATH` setting; when the repository resolves inside Android shared storage, the helper refuses to store private photos there and requires an absolute path under Termux's private home.
+
+## Security activity audit trail
+
+Sensitive school changes now write non-sensitive event metadata to `markaz_activity_events`: student creation/updates, memorization changes, class-subject changes, result saves, daily attendance saves, Senior Admin lockout releases, password-reset completions and website-image changes. The standalone `database/migrations/20261130_security_audit_events.sql` provisions this ledger without installing any AI features. Audit write failures are sent to the PHP error log and do not undo an otherwise successful school operation. Do not add passwords, reset tokens, marks, photo bytes or private file paths to event metadata.
+
+## Focused API authorization and ownership controls
+
+Result writes require result-staff access, a teacher's assigned class and subject, an active student in that class, and a subject mapped to that class. Student memorization edits verify the student's class and require the teacher's full-class assignment. Daily attendance uses shared server-side permission, class-active and teacher-assignment checks. Private student-photo delivery separately verifies the matching Student Portal student or the staff/teacher class scope.
+
+These are covered by focused regression tests; they are not a substitute for completing the remaining endpoint-by-endpoint authorization review or testing every role against the live database.
 
 ## Verification
 

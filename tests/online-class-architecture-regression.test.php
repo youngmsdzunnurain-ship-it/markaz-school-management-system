@@ -31,6 +31,10 @@ $checks = [
         && str_contains($studentLogin, 'startOnlineClassStudentSession()')
         && str_contains($studentLogout, 'startOnlineClassStudentSession()')
         && !str_contains($studentLogin, 'startSecureSession()'),
+    'Online Learning JSON mutations require application/json and enforce a 1 MiB body limit' =>
+        str_contains($onlineHelper, "\$contentType !== 'application/json'")
+        && str_contains($onlineHelper, "file_get_contents('php://input', false, null, 0, 1048577)")
+        && str_contains($onlineHelper, "strlen(\$raw) > 1048576"),
 ];
 foreach ($checks as $label => $passed) {
     if (!$passed) {

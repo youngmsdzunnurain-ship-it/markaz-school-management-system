@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 $profileRole = currentAdminRole();
 if (!in_array($profileRole, ['admin', 'exam_officer', 'management', 'teacher'], true)) {
@@ -254,6 +255,17 @@ if ($removeProfileImage && !empty($admin['profile_image'])) {
         }
     }
 }
+
+markazRecordActivitySafely(
+    $db,
+    (int) ($_SESSION['admin_id'] ?? 0),
+    $profileRole,
+    'admin_profile_updated',
+    'admin',
+    (int) $admin['id'],
+    ['email_changed' => strtolower((string) $admin['email']) !== strtolower($email),
+     'photo_changed' => (string) ($admin['profile_image'] ?? '') !== (string) $profileImage]
+);
 
 $_SESSION['admin_name'] = $name;
 $_SESSION['admin_email'] = $email;

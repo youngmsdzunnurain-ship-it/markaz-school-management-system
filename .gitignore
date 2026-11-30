@@ -8,6 +8,9 @@
 /node_modules/
 
 # Runtime / application data
+/app/storage/private/
+/app/storage/website-image-map.json
+/app/storage/website-image-map.json.lock/
 storage/logs/*
 !storage/logs/.gitkeep
 
