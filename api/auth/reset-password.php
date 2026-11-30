@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
@@ -66,6 +67,16 @@ try {
     $pdo->prepare("UPDATE admin_password_resets SET used_at = NOW() WHERE admin_id = ? AND used_at IS NULL")->execute([(int) $reset['admin_id']]);
     $pdo->prepare("DELETE FROM login_lockouts WHERE role = 'admin' AND identifier = ?")->execute([$email]);
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        0,
+        'system',
+        'admin_password_reset_completed',
+        'admin',
+        (int) $reset['admin_id'],
+        ['initiated_by' => 'email_reset']
+    );
 
     echo json_encode(['success' => true, 'message' => 'Your administrator password has been reset. You can now sign in.']);
 } catch (Throwable $error) {
