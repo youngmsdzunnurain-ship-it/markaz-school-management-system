@@ -12,7 +12,7 @@ function auditCoverageCheck(bool $ok, string $message): void
 $root = dirname(__DIR__);
 $read = static fn(string $path): string => (string) file_get_contents($root . '/' . $path);
 $helper = $read('app/helpers/activity-log.php');
-$schema = $read('database/migrations/20261116_markaz_ai_foundation.sql');
+$schema = $read('database/migrations/20261130_security_audit_events.sql');
 $files = [
     'result saves' => $read('api/results/save.php'),
     'attendance saves' => $read('api/attendance/register.php'),
@@ -30,7 +30,7 @@ auditCoverageCheck(
         && str_contains($helper, 'function markazRecordActivitySafely')
         && str_contains($helper, 'MARKAZ activity audit write failed')
         && str_contains($schema, 'CREATE TABLE IF NOT EXISTS markaz_activity_events'),
-    'the shared audit logger writes to the migrated activity ledger and safely reports logging failures'
+    'the standalone security migration provisions the shared activity ledger and the logger safely reports failures'
 );
 
 $events = [
