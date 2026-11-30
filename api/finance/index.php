@@ -264,7 +264,8 @@ try {
                  LEFT JOIN staff_salary_profiles p ON p.finance_staff_id=s.id
                     AND p.effective_from<=CURDATE()
                     AND (p.effective_until IS NULL OR p.effective_until>=CURDATE())
-                 ORDER BY s.is_active DESC,s.full_name,s.id"
+                 WHERE s.is_active=1
+                 ORDER BY s.full_name,s.id"
             )->fetchAll(PDO::FETCH_ASSOC);
             financeJson(['success'=>true,'staff'=>$rows]);
         }
@@ -742,16 +743,29 @@ function financeAllocatePayment(PDO $pdo,int $paymentId,int $studentId,string $a
     $term='';
     foreach(['first','second','third'] as $termKey){if(str_contains($termName,$termKey)){$term=$termKey;break;}}
 
+    $termRefundSql="COALESCE((SELECT SUM(x.amount)
+        FROM finance_fee_refund_allocations x
+        INNER JOIN finance_fee_refunds rf ON rf.id=x.refund_id AND rf.status='approved'
+        INNER JOIN finance_term_fee_payments source_payment ON x.allocation_type='term' AND source_payment.id=x.source_allocation_id
+        WHERE source_payment.term_invoice_id=i.id),0)";
+    $monthlyRefundSql="COALESCE((SELECT SUM(x.amount)
+        FROM finance_fee_refund_allocations x
+        INNER JOIN finance_fee_refunds rf ON rf.id=x.refund_id AND rf.status='approved'
+        INNER JOIN finance_fee_allocations source_payment ON x.allocation_type='monthly' AND source_payment.id=x.source_allocation_id
+        WHERE source_payment.invoice_id=i.id),0)";
+
     $termInsert=$pdo->prepare('INSERT INTO finance_term_fee_payments (term_invoice_id,payment_id,amount) VALUES (?,?,?)');
     $termUpdate=$pdo->prepare(
         "UPDATE finance_term_fee_invoices i SET status=CASE
-         WHEN (i.amount_due-(SELECT COALESCE(SUM(p.amount),0) FROM finance_term_fee_payments p WHERE p.term_invoice_id=i.id))<=0 THEN 'paid'
+         WHEN (i.amount_due-(SELECT COALESCE(SUM(p.amount),0) FROM finance_term_fee_payments p WHERE p.term_invoice_id=i.id)
+               + {$termRefundSql})<=0 THEN 'paid'
          ELSE 'partial' END WHERE id=?"
     );
     $allocateTermRows=function(array $invoices) use (&$remainingCents,$termInsert,$termUpdate,$paymentId):void {
         foreach($invoices as $invoice){
             if($remainingCents<=0)break;
             $balanceCents=financeToCents((string)$invoice['balance']);
+            if($balanceCents<=0)continue;
             $partCents=min($remainingCents,$balanceCents);
             $termInsert->execute([(int)$invoice['id'],$paymentId,financeFromCents($partCents)]);
             $termUpdate->execute([(int)$invoice['id']]);
@@ -763,10 +777,15 @@ function financeAllocatePayment(PDO $pdo,int $paymentId,int $studentId,string $a
     // previous-term carry-forward remain separately visible in the register.
     if($periodId>0 && $term!==''){
         $currentTerm=$pdo->prepare(
-            "SELECT i.id,(i.amount_due-COALESCE(a.paid,0)) balance
+            "SELECT i.id,(i.amount_due-COALESCE(a.paid,0)+COALESCE(r.refunded,0)) balance
              FROM finance_term_fee_invoices i
              LEFT JOIN (SELECT term_invoice_id,SUM(amount) paid FROM finance_term_fee_payments GROUP BY term_invoice_id) a ON a.term_invoice_id=i.id
-             WHERE i.student_id=? AND i.status IN ('unpaid','partial') AND (i.amount_due-COALESCE(a.paid,0))>0
+             LEFT JOIN (SELECT source_payment.term_invoice_id,SUM(x.amount) refunded
+                        FROM finance_fee_refund_allocations x
+                        INNER JOIN finance_fee_refunds rf ON rf.id=x.refund_id AND rf.status='approved'
+                        INNER JOIN finance_term_fee_payments source_payment ON x.allocation_type='term' AND source_payment.id=x.source_allocation_id
+                        GROUP BY source_payment.term_invoice_id) r ON r.term_invoice_id=i.id
+             WHERE i.student_id=? AND i.status IN ('unpaid','partial') AND (i.amount_due-COALESCE(a.paid,0)+COALESCE(r.refunded,0))>0
                AND (i.academic_period_id=? OR (i.academic_period_id IS NULL AND i.session_id=? AND i.term=?))
              ORDER BY i.due_on,i.id FOR UPDATE"
         );
@@ -777,10 +796,15 @@ function financeAllocatePayment(PDO $pdo,int $paymentId,int $studentId,string $a
     // Legacy monthly invoices remain payable, but cannot consume an instalment
     // before the current academic-term school fee.
     $monthly=$pdo->prepare(
-        "SELECT i.id,(i.amount_due-i.discount_amount-COALESCE(a.paid,0)) balance
+        "SELECT i.id,(i.amount_due-i.discount_amount-COALESCE(a.paid,0)+COALESCE(r.refunded,0)) balance
          FROM finance_fee_invoices i
          LEFT JOIN (SELECT invoice_id,SUM(amount) paid FROM finance_fee_allocations GROUP BY invoice_id) a ON a.invoice_id=i.id
-         WHERE i.student_id=? AND i.status IN ('unpaid','partial') AND (i.amount_due-i.discount_amount-COALESCE(a.paid,0))>0
+         LEFT JOIN (SELECT source_payment.invoice_id,SUM(x.amount) refunded
+                    FROM finance_fee_refund_allocations x
+                    INNER JOIN finance_fee_refunds rf ON rf.id=x.refund_id AND rf.status='approved'
+                    INNER JOIN finance_fee_allocations source_payment ON x.allocation_type='monthly' AND source_payment.id=x.source_allocation_id
+                    GROUP BY source_payment.invoice_id) r ON r.invoice_id=i.id
+         WHERE i.student_id=? AND i.status IN ('unpaid','partial') AND (i.amount_due-i.discount_amount-COALESCE(a.paid,0)+COALESCE(r.refunded,0))>0
          ORDER BY i.due_on,i.id FOR UPDATE"
     );
     $monthly->execute([$studentId]);
@@ -788,12 +812,14 @@ function financeAllocatePayment(PDO $pdo,int $paymentId,int $studentId,string $a
     $monthlyInsert=$pdo->prepare('INSERT INTO finance_fee_allocations (payment_id,invoice_id,amount) VALUES (?,?,?)');
     $monthlyUpdate=$pdo->prepare(
         "UPDATE finance_fee_invoices i SET status=CASE
-          WHEN (i.amount_due-i.discount_amount-(SELECT COALESCE(SUM(a.amount),0) FROM finance_fee_allocations a WHERE a.invoice_id=i.id))<=0 THEN 'paid'
+          WHEN (i.amount_due-i.discount_amount-(SELECT COALESCE(SUM(a.amount),0) FROM finance_fee_allocations a WHERE a.invoice_id=i.id)
+                + {$monthlyRefundSql})<=0 THEN 'paid'
           ELSE 'partial' END WHERE id=?"
     );
     foreach($monthlyRows as $invoice){
         if($remainingCents<=0)break;
         $balanceCents=financeToCents((string)$invoice['balance']);
+        if($balanceCents<=0)continue;
         $partCents=min($remainingCents,$balanceCents);
         $monthlyInsert->execute([$paymentId,(int)$invoice['id'],financeFromCents($partCents)]);
         $monthlyUpdate->execute([(int)$invoice['id']]);
@@ -802,10 +828,15 @@ function financeAllocatePayment(PDO $pdo,int $paymentId,int $studentId,string $a
 
     // Previous-term balances carry forward and are settled after current-term fees.
     $previousTerms=$pdo->prepare(
-        "SELECT i.id,(i.amount_due-COALESCE(a.paid,0)) balance
+        "SELECT i.id,(i.amount_due-COALESCE(a.paid,0)+COALESCE(r.refunded,0)) balance
          FROM finance_term_fee_invoices i
          LEFT JOIN (SELECT term_invoice_id,SUM(amount) paid FROM finance_term_fee_payments GROUP BY term_invoice_id) a ON a.term_invoice_id=i.id
-         WHERE i.student_id=? AND i.status IN ('unpaid','partial') AND (i.amount_due-COALESCE(a.paid,0))>0
+         LEFT JOIN (SELECT source_payment.term_invoice_id,SUM(x.amount) refunded
+                    FROM finance_fee_refund_allocations x
+                    INNER JOIN finance_fee_refunds rf ON rf.id=x.refund_id AND rf.status='approved'
+                    INNER JOIN finance_term_fee_payments source_payment ON x.allocation_type='term' AND source_payment.id=x.source_allocation_id
+                    GROUP BY source_payment.term_invoice_id) r ON r.term_invoice_id=i.id
+         WHERE i.student_id=? AND i.status IN ('unpaid','partial') AND (i.amount_due-COALESCE(a.paid,0)+COALESCE(r.refunded,0))>0
            AND (i.academic_period_id IS NULL OR i.academic_period_id<>?)
            AND NOT (i.academic_period_id IS NULL AND i.session_id=? AND i.term=?)
          ORDER BY i.due_on,i.id FOR UPDATE"

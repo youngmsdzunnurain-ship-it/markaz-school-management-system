@@ -59,9 +59,10 @@ SKYLINE_RTL = uri(svg.replace('meet">', 'meet"><g transform="translate(600 0) sc
 BANNERS = [
     ".students-topbar", ".classes-topbar", ".class-topbar", ".settings-header", ".attendance-header",
     ".class-subjects-page .page-header", ".welcome-card", ".online-welcome-card", ".fees-placeholder-top",
+    ".print-results-header",
 ]
 BACKS = [".students-back-link", ".classes-back-link", ".class-back-link", ".settings-header .back-link",
-         ".attendance-back", ".class-subjects-page .page-header .back-link"]
+         ".attendance-back", ".class-subjects-page .page-header .back-link", ".print-results-back"]
 def sel(prefix, tail=""):
     return ",\n".join(f"{prefix} {b}{tail}" for b in BANNERS)
 
@@ -159,7 +160,7 @@ css = f"""/* ===================================================================
     {P} .class-subjects-page .page-header-left {{ flex-wrap: nowrap; }}
 }}
 {P} .class-subjects-page .page-header-left {{ display: flex; align-items: center; flex-wrap: wrap; gap: 16px 22px; flex: 1 1 320px; min-width: 0; flex-direction: row; }}
-{P} :is(.students-heading-copy, .class-heading-copy, .attendance-brand, .welcome-content, .settings-header > div:not(.settings-header-actions)) {{ flex: 1 1 280px; min-width: 0; }}
+{P} :is(.students-heading-copy, .class-heading-copy, .attendance-brand, .print-results-heading-content, .welcome-content, .settings-header > div:not(.settings-header-actions)) {{ flex: 1 1 280px; min-width: 0; }}
 {P} :is(.class-header-actions, .attendance-header-actions, .page-header-actions) {{ display: flex; flex-wrap: wrap; gap: 10px; margin-inline-start: auto; }}
 {P} :is(.subjects-class-topbar, .fees-placeholder-top) {{ margin: 16px 16px 0 !important; }}
 {P} .subjects-class-topbar .markaz-go-back {{ display: none !important; }}
@@ -244,7 +245,7 @@ html[dir="rtl"] body:not(#mkhdr) :is({", ".join(BANNERS)})::after {{
 @media (max-width: 899px) {{
     {sel(P)} {{ flex-direction: column !important; align-items: flex-start !important; flex-wrap: nowrap !important; }}
     {sel(P, " > *")} {{ max-width: 100%; }}
-    {P} :is(.students-heading-copy, .class-heading-copy, .attendance-brand, .welcome-content, .settings-header > div:not(.settings-header-actions), .page-header-left > div) {{ flex: 0 0 auto !important; width: 100%; }}
+    {P} :is(.students-heading-copy, .class-heading-copy, .attendance-brand, .print-results-heading-content, .welcome-content, .settings-header > div:not(.settings-header-actions), .page-header-left > div) {{ flex: 0 0 auto !important; width: 100%; }}
     {P} :is(.class-header-actions, .attendance-header-actions, .page-header-actions, .students-header-actions, .classes-header-actions) {{ width: 100%; margin-inline-start: 0; }}
     {P} .class-subjects-page .page-header-left {{ flex-direction: column; align-items: flex-start; width: 100%; }}
 }}

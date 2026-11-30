@@ -11,6 +11,14 @@ refundCheck(str_contains($api,'reserved_refund_amount')&&str_contains($api,'refu
 refundCheck(str_contains($api,'fees_net')&&str_contains($api,'refunds_approved'),'financial reports separate gross receipts, approved refunds and net fee income');
 refundCheck(str_contains($api,'overdue_1_30')&&str_contains($api,'r.refunded'),'student statement and arrears reports calculate net paid balances after refunds');
 refundCheck(str_contains($termApi,'r.refunded'),'term class reports and invoices include approved refunds');
+$allocatorStart = strpos($api, 'function financeAllocatePayment(');
+$allocator = $allocatorStart === false ? '' : substr($api, $allocatorStart);
+refundCheck(substr_count($allocator, 'finance_fee_refund_allocations') >= 4
+    && str_contains($allocator, 'COALESCE(r.refunded,0)')
+    && str_contains($allocator, 'source_payment.invoice_id'),
+    'payment allocation restores approved monthly and term refunds when calculating outstanding balances');
+refundCheck(str_contains($allocator, '+ {$termRefundSql}') && str_contains($allocator, '+ {$monthlyRefundSql}'),
+    'invoice status recalculation uses net outstanding balances after approved refunds');
 refundCheck(str_contains($html,'id="refundForm"')&&str_contains($html,'id="refundQueue"'),'Finance UI provides refund request and maker-checker approval workspaces');
 refundCheck(str_contains($js,"request('payments'")&&str_contains($js,"request('income'")&&str_contains($js,"request('refunds'"),'Finance loads payment, other income and refund registers from their live API actions');
 refundCheck(str_contains($js,'async function loadPayments()')&&str_contains($js,'async function loadIncome()')&&str_contains($js,'async function loadRefunds()'),'Finance defines every data loader invoked by startup and payment/refund controls');

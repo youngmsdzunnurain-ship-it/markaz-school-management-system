@@ -377,7 +377,27 @@
     filterState.forEach((_, id) => applyFilter(id));
   }
 
+<<<<<<< HEAD
   function start() {
+=======
+
+  /* ---------------------------------------------------------------------------
+   * 10. Keep the Finance welcome text. dashboard.js (shared with the main
+   *     dashboard) overwrites it with the dashboard sentence about students,
+   *     classes and results, which is wrong on the Finance page.
+   * ------------------------------------------------------------------------- */
+  function keepFinanceWelcome() {
+    const desc = document.getElementById('dashboardWelcomeDescription');
+    if (!desc) return;
+    const copy = desc.textContent.trim();
+    if (!copy || typeof MutationObserver === 'undefined') return;
+    const keep = () => { if (desc.textContent !== copy) desc.textContent = copy; };
+    new MutationObserver(keep).observe(desc, { childList: true, characterData: true, subtree: true });
+  }
+
+  function start() {
+    keepFinanceWelcome();
+>>>>>>> c4bc8e0f8060b303daf82bc3bd756d42def0b5d9
     TABLES.forEach(buildTools);
     buildReportTools();
     buildFeesViewSwitch();

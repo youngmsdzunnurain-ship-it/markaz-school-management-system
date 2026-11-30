@@ -1,6 +1,8 @@
 name: MARKAZ Independent Finance Staff Regression
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     paths:
@@ -12,6 +14,8 @@ on:
       - 'database/migrations/20261124_markaz_independent_finance_staff.sql'
       - 'database/migrations/20261125_teacher_attendance_modes.sql'
       - 'database/migrations/20261126_markaz_fee_refunds.sql'
+      - 'database/migrations/20261126_remove_finance_demo_staff.sql'
+      - 'database/migrations/20261201_clear_confirmed_finance_test_audit_history.sql'
       - 'database/migrations/20261128_finance_receipts_payroll_periods_manual_payments.sql'
       - 'database/migrations/20261128_teacher_account_gender.sql'
       - 'public/attendance.html'
@@ -201,3 +205,86 @@ jobs:
           mariadb --protocol=TCP -h127.0.0.1 -uroot -proot markaz_receipt_payroll_test -e "INSERT INTO finance_payroll_periods(academic_period_id,period_year,period_month) VALUES(2,2026,11); INSERT INTO finance_payroll_payments(payroll_item_id,provider,idempotency_key,amount,status,recorded_by,payment_method) VALUES(1,'manual','manual-payroll-item-1',50000.00,'successful',1,'cash')"
           payment="$(mariadb --protocol=TCP -h127.0.0.1 -uroot -proot -N markaz_receipt_payroll_test -e "SELECT CONCAT(recorded_by,':',payment_method,':',amount) FROM finance_payroll_payments WHERE payroll_item_id=1")"
           test "$payment" = "1:cash:50000.00"
+      - name: Verify targeted Finance test-history cleanup
+        run: |
+          set -e
+          mariadb --protocol=TCP -h127.0.0.1 -uroot -proot -e "CREATE DATABASE markaz_result_system"
+          mariadb --protocol=TCP -h127.0.0.1 -uroot -proot markaz_result_system <<'SQL'
+          CREATE TABLE finance_audit_logs (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            actor_id BIGINT UNSIGNED NULL,
+            action VARCHAR(100) NOT NULL,
+            entity_type VARCHAR(100) NOT NULL,
+            entity_id BIGINT UNSIGNED NULL,
+            details_json JSON NULL,
+            ip_address VARCHAR(45) NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+          ) ENGINE=InnoDB;
+          INSERT INTO finance_audit_logs(action,entity_type,entity_id,created_at) VALUES
+            ('fee_payment_recorded','fee_payment',1,'2026-11-29 10:00:00'),
+            ('fee_payment_recorded','fee_payment',10,'2026-11-29 10:01:00'),
+            ('finance_staff_created','finance_staff',1,'2026-11-29 10:02:00'),
+            ('salary_profile_saved','salary_profile',1,'2026-11-29 10:03:00'),
+            ('payroll_salary_paid','payroll_item',19,'2026-11-29 10:04:00'),
+            ('payroll_calculated','payroll_period',1,'2026-11-29 10:05:00'),
+            ('teacher_attendance_register_saved','teacher_attendance',NULL,'2026-11-29 10:06:00'),
+            ('monthly_invoices_generated','invoice_batch',NULL,'2026-11-29 10:07:00'),
+            ('term_fee_invoice_created','term_fee_invoice',87,'2026-11-29 10:08:00'),
+            ('fee_adjustment_created','student_fee_adjustment',1,'2026-11-29 10:09:00'),
+            ('fee_payment_recorded','fee_payment',50,'2026-11-29 10:10:00'),
+            ('expense_submitted','expense',1,'2026-11-29 10:11:00'),
+            ('fee_payment_recorded','fee_payment',1,'2026-11-27 10:00:00');
+          INSERT INTO finance_audit_logs(action,entity_type,entity_id,details_json,created_at) VALUES
+            ('fee_refund_requested','fee_refund',77,'{"payment_id":10}','2026-11-29 10:12:00'),
+            ('fee_refund_requested','fee_refund',78,'{"payment_id":50}','2026-11-29 10:13:00');
+          SQL
+          mariadb --protocol=TCP -h127.0.0.1 -uroot -proot markaz_result_system < database/migrations/20261201_clear_confirmed_finance_test_audit_history.sql
+          remaining="$(mariadb --protocol=TCP -h127.0.0.1 -uroot -proot -N markaz_result_system -e "SELECT COUNT(*) FROM finance_audit_logs")"
+          test "$remaining" = "4"
+          protected="$(mariadb --protocol=TCP -h127.0.0.1 -uroot -proot -N markaz_result_system -e "SELECT COUNT(*) FROM finance_audit_logs WHERE (entity_type='fee_payment' AND entity_id=50) OR (entity_type='expense' AND entity_id=1) OR (entity_type='fee_payment' AND entity_id=1 AND created_at<'2026-11-28') OR (entity_type='fee_refund' AND entity_id=78)")"
+          test "$protected" = "4"
+      - name: Verify one-time utility register cleanup preserves other transactions
+        run: |
+          set -e
+          mariadb --protocol=TCP -h127.0.0.1 -uroot -proot -e "CREATE DATABASE markaz_utility_cleanup_test"
+          mariadb --protocol=TCP -h127.0.0.1 -uroot -proot markaz_utility_cleanup_test <<'SQL'
+          CREATE TABLE finance_audit_logs (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            entity_type VARCHAR(100) NOT NULL,
+            entity_id BIGINT UNSIGNED NULL
+          ) ENGINE=InnoDB;
+          CREATE TABLE finance_journals (
+            id BIGINT UNSIGNED NOT NULL PRIMARY KEY
+          ) ENGINE=InnoDB;
+          CREATE TABLE finance_journal_lines (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            journal_id BIGINT UNSIGNED NOT NULL
+          ) ENGINE=InnoDB;
+          CREATE TABLE finance_expenses (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            category VARCHAR(120) NOT NULL,
+            description TEXT NULL,
+            journal_id BIGINT UNSIGNED NULL
+          ) ENGINE=InnoDB;
+          CREATE TABLE finance_other_income (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            category VARCHAR(120) NOT NULL,
+            description TEXT NULL,
+            journal_id BIGINT UNSIGNED NULL
+          ) ENGINE=InnoDB;
+          INSERT INTO finance_journals(id) VALUES (10),(11),(12),(13),(14);
+          INSERT INTO finance_journal_lines(journal_id) VALUES (10),(11),(12),(13),(14);
+          INSERT INTO finance_expenses(id,category,description,journal_id) VALUES
+            (1,'Utilities','General utility demo',10),(2,'Classroom supplies','Chairs',12),(3,'Electricity bill','Demo electricity',13);
+          INSERT INTO finance_other_income(id,category,description,journal_id) VALUES
+            (1,'Utility','General utility demo',11),(2,'Donations','Community donation',12),(3,'School income','Water bill refund demo',14);
+          INSERT INTO finance_audit_logs(entity_type,entity_id) VALUES
+            ('expense',1),('expense',2),('expense',3),('other_income',1),('other_income',2),('other_income',3);
+          SQL
+          mariadb --protocol=TCP -h127.0.0.1 -uroot -proot markaz_utility_cleanup_test < database/migrations/20261202_clear_demo_utility_register_entries.sql
+          counts="$(mariadb --protocol=TCP -h127.0.0.1 -uroot -proot -N markaz_utility_cleanup_test -e "SELECT (SELECT COUNT(*) FROM finance_expenses),(SELECT COUNT(*) FROM finance_other_income),(SELECT COUNT(*) FROM finance_journals),(SELECT COUNT(*) FROM finance_journal_lines),(SELECT COUNT(*) FROM finance_audit_logs)")"
+          test "$counts" = "$(printf '1\t1\t1\t1\t2')"
+          mariadb --protocol=TCP -h127.0.0.1 -uroot -proot markaz_utility_cleanup_test -e "INSERT INTO finance_expenses(category) VALUES ('Utilities')"
+          mariadb --protocol=TCP -h127.0.0.1 -uroot -proot markaz_utility_cleanup_test < database/migrations/20261202_clear_demo_utility_register_entries.sql
+          later="$(mariadb --protocol=TCP -h127.0.0.1 -uroot -proot -N markaz_utility_cleanup_test -e "SELECT COUNT(*) FROM finance_expenses WHERE category='Utilities'")"
+          test "$later" = "1"

@@ -89,6 +89,10 @@ jobs:
           php -l tests/online-class-archives-device-activity.test.php
           node --check public/js/finance.js
           node --check public/js/finance-extras.js
+<<<<<<< HEAD
+=======
+          node --check public/js/ui-floor.js
+>>>>>>> c4bc8e0f8060b303daf82bc3bd756d42def0b5d9
           node --check public/js/teacher-attendance.js
           node --check public/js/dashboard.js
           node --check public/js/online-class-login.js

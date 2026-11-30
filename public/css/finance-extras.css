@@ -161,3 +161,87 @@ body.finance-workspace-page :is(button,a,input,select,textarea,summary):focus-vi
   body.finance-printing .finance-print-target .metric{flex:1 1 140px;border:1px solid #cfd8d1}
   body.finance-printing .pill{border:1px solid #cfd8d1;background:#fff!important;color:#173125!important}
 }
+<<<<<<< HEAD
+=======
+
+/* ==========================================================================
+   Header: the profile avatar belongs on the RIGHT, like every other page.
+   (An older rule matched the avatar block as "the last div" and pushed it left.)
+   ========================================================================== */
+body.finance-workspace-page .topbar > .finance-title-group { flex: 1 1 auto; min-width: 0; margin-right: 0; }
+body.finance-workspace-page .topbar > .topbar-actions {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  flex: 0 0 auto !important;
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+   Soft motion, same language as the Dashboard / Attendance pages
+   (translate + scale only, never layout; off for reduced motion and print).
+   ========================================================================== */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Overview tiles pop in one after another, icons settle with a tiny bounce. */
+  body.finance-workspace-page .tab-panel.active .metric,
+  body.finance-workspace-page .tab-panel:not([hidden]) .metric-grid > .metric {
+    animation: mkapp-pop 700ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) backwards;
+  }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(1) { animation-delay: 80ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(2) { animation-delay: 150ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(3) { animation-delay: 220ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(4) { animation-delay: 290ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(5) { animation-delay: 360ms; }
+  body.finance-workspace-page .metric-grid > .metric:nth-child(n+6) { animation-delay: 420ms; }
+  body.finance-workspace-page .metric-icon {
+    animation: mkapp-icon 800ms cubic-bezier(.34,1.56,.64,1) 260ms backwards;
+    transition: rotate 420ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)), scale 420ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1));
+  }
+
+  /* Panels glide up when you open a tab. */
+  body.finance-workspace-page .tab-panel.active > .panel,
+  body.finance-workspace-page .tab-panel.active > section {
+    animation: mkapp-rise 700ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) backwards;
+  }
+  body.finance-workspace-page .tab-panel.active > :nth-child(2) { animation-delay: 70ms; }
+  body.finance-workspace-page .tab-panel.active > :nth-child(3) { animation-delay: 140ms; }
+  body.finance-workspace-page .tab-panel.active > :nth-child(n+4) { animation-delay: 200ms; }
+
+  /* First rows of every list cascade in softly. */
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(-n+10):not([hidden]) {
+    animation: mkapp-row 480ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) backwards;
+  }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(2) { animation-delay: 35ms; }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(3) { animation-delay: 70ms; }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(4) { animation-delay: 105ms; }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(5) { animation-delay: 140ms; }
+  body.finance-workspace-page .table-wrap tbody tr:nth-child(n+6) { animation-delay: 180ms; }
+
+  /* Everything you can press responds softly. */
+  body.finance-workspace-page .metric,
+  body.finance-workspace-page .panel,
+  body.finance-workspace-page .finance-view-switch button,
+  body.finance-workspace-page .finance-tool-btn,
+  body.finance-workspace-page .btn,
+  body.finance-workspace-page .finance-nav-link {
+    transition: translate 320ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)), scale 320ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)), box-shadow 320ms ease, border-color 240ms ease, background-color 240ms ease;
+  }
+  body.finance-workspace-page .finance-nav-link > i {
+    transition: translate 320ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)), scale 320ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1));
+  }
+  body.finance-workspace-page .finance-confirm[open] {
+    animation: mkapp-dialog 380ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) both;
+  }
+  body.finance-workspace-page .notice:not([hidden]) {
+    animation: mkapp-menu 300ms var(--mkapp-ease, cubic-bezier(.22,1,.36,1)) backwards;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body.finance-workspace-page .metric:hover { translate: 0 -3px; box-shadow: 0 14px 30px rgba(24,65,43,.10); }
+  body.finance-workspace-page .metric:hover .metric-icon { rotate: -9deg; scale: 1.14; }
+  body.finance-workspace-page .panel:hover { box-shadow: 0 12px 28px rgba(24,65,43,.07); }
+  body.finance-workspace-page .finance-nav-link:hover > i { translate: 3px 0; scale: 1.12; }
+  body.finance-workspace-page .finance-tool-btn:hover,
+  body.finance-workspace-page .finance-view-switch button:hover { translate: 0 -1px; }
+}
+@media print { body.finance-workspace-page * { animation: none !important; transition: none !important; } }
+>>>>>>> c4bc8e0f8060b303daf82bc3bd756d42def0b5d9
