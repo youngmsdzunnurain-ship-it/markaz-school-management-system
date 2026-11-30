@@ -49,7 +49,12 @@ foreach ($rows as $row) {
     $studentId = (int) $row['id'];
     $stored = trim((string) $row['profile_image']);
     if (str_starts_with($stored, 'private/student-photos/')) {
-        $skipped++;
+        if (markazResolvePrivateStudentPhoto($stored) === null) {
+            fwrite(STDERR, "SKIP student {$studentId}: private photo reference is missing or invalid.\\n");
+            $failed++;
+        } else {
+            $skipped++;
+        }
         continue;
     }
 
