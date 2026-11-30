@@ -243,7 +243,12 @@ function markazResolvePrivateStudentPhoto(string $storedPath): ?string
         return null;
     }
 
-    $root = markazStudentPhotoStorageRoot(false);
+    try {
+        $root = markazStudentPhotoStorageRoot(false);
+    } catch (Throwable $error) {
+        error_log('Private student photo storage is not ready: ' . $error->getMessage());
+        return null;
+    }
     if ($root === null || is_link($root . '/' . $matches[1])) {
         return null;
     }
