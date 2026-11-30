@@ -95,7 +95,7 @@ Apply the repository's database migrations with a separate database-administrato
 
 The reviewed login, password-reset, account-device and settings endpoints no longer create tables during normal HTTP requests. Their required tables are provisioned by migrations. The web application's database account should therefore not have `CREATE`, `ALTER`, `DROP`, `INDEX`, `FILE`, `SUPER` or `GRANT OPTION` privileges.
 
-After creating a dedicated runtime account that matches `DB_USER` and `DB_HOST`, review and adapt `database/production-runtime-grants.sql.example` to the actual database name and host, then apply it as a database administrator. It grants only `SELECT`, `INSERT`, `UPDATE` and `DELETE`. Keep the migration administrator separate from the account used by PHP. Verify the result with `SHOW GRANTS FOR 'markaz_app'@'127.0.0.1';` and confirm no schema-changing privileges are present.
+After creating a dedicated runtime account that matches `DB_USER` and `DB_HOST`, review and adapt `database/production-runtime-grants.sql.example` to the actual database name and host, then apply it as a database administrator. It grants only `SELECT`, `INSERT`, `UPDATE` and `DELETE`. Keep the migration administrator separate from the account used by PHP. Verify the result with `SHOW GRANTS FOR 'markaz_app'@'127.0.0.1';` and run `php scripts/verify-production-db-grants.php` from the deployed repository. Confirm no schema-changing privileges are present.
 
 The GitHub changes prepare the migrations and grant template; they do not apply them to the live database. Production grant verification and a full login/settings smoke test still require access to the deployed database.
 
