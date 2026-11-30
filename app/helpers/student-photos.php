@@ -15,12 +15,54 @@ function markazStudentPhotoStorageRoot(bool $create = false): ?string
         throw new RuntimeException('The application root could not be verified.');
     }
 
-    $paths = [
-        $realProjectRoot . '/app',
-        $realProjectRoot . '/app/storage',
-        $realProjectRoot . '/app/storage/private',
-        $realProjectRoot . '/app/storage/private/student-photos',
-    ];
+    $configuredValue = $_ENV['MARKAZ_STUDENT_PHOTO_STORAGE_PATH']
+        ?? $_SERVER['MARKAZ_STUDENT_PHOTO_STORAGE_PATH']
+        ?? getenv('MARKAZ_STUDENT_PHOTO_STORAGE_PATH')
+        ?? '';
+    $configuredPath = trim((string) $configuredValue);
+    $isAndroidSharedStorage = str_starts_with($realProjectRoot, '/storage/emulated/')
+        || str_starts_with($realProjectRoot, '/sdcard/')
+        || str_contains($realProjectRoot, '/storage/shared/');
+
+    if ($configuredPath === '' && $isAndroidSharedStorage) {
+        throw new RuntimeException(
+            'MARKAZ_STUDENT_PHOTO_STORAGE_PATH must point to Termux private home storage; Android shared storage is not private.'
+        );
+    }
+
+    if ($configuredPath !== '') {
+        if ($configuredPath[0] !== DIRECTORY_SEPARATOR
+            || str_contains($configuredPath, "\0")
+            || preg_match('~/(?:\\.|\\.\\.)(?:/|$)~', $configuredPath)) {
+            throw new RuntimeException('MARKAZ_STUDENT_PHOTO_STORAGE_PATH must be a normalized absolute directory path.');
+        }
+        $target = rtrim($configuredPath, DIRECTORY_SEPARATOR);
+        if ($target === '') {
+            throw new RuntimeException('The configured private student-photo path is invalid.');
+        }
+        if ($isAndroidSharedStorage
+            && (str_starts_with($target, '/storage/emulated/')
+                || str_starts_with($target, '/sdcard/')
+                || str_contains($target, '/storage/shared/'))) {
+            throw new RuntimeException('The configured student-photo path must be outside Android shared storage.');
+        }
+
+        $paths = [];
+        $current = '';
+        foreach (explode(DIRECTORY_SEPARATOR, ltrim($target, DIRECTORY_SEPARATOR)) as $segment) {
+            $current .= DIRECTORY_SEPARATOR . $segment;
+            $paths[] = $current;
+        }
+        $expected = $target;
+    } else {
+        $paths = [
+            $realProjectRoot . '/app',
+            $realProjectRoot . '/app/storage',
+            $realProjectRoot . '/app/storage/private',
+            $realProjectRoot . '/app/storage/private/student-photos',
+        ];
+        $expected = $realProjectRoot . '/app/storage/private/student-photos';
+    }
 
     foreach ($paths as $path) {
         if (is_link($path)) {
@@ -37,10 +79,12 @@ function markazStudentPhotoStorageRoot(bool $create = false): ?string
         }
     }
 
-    $root = realpath(end($paths));
-    $expected = $realProjectRoot . '/app/storage/private/student-photos';
-    if ($root === false || $root !== $expected) {
-        throw new RuntimeException('Private student-photo storage resolved outside the application directory.');
+    $root = realpath($expected);
+    $publicRoot = realpath($realProjectRoot . '/public');
+    if ($root === false || $root !== $expected
+        || ($publicRoot !== false
+            && ($root === $publicRoot || str_starts_with($root, $publicRoot . DIRECTORY_SEPARATOR)))) {
+        throw new RuntimeException('Private student-photo storage resolved inside the public document root or outside its configured path.');
     }
 
     return $root;
