@@ -105,7 +105,7 @@ Website-managed images are intentionally public school-site assets. The upload e
 
 The replacement manifest lives at `app/storage/website-image-map.json`, outside the public document root. Public GET requests are now read-only and no longer create database tables or write the manifest. Import old database-backed replacements explicitly with `php scripts/migrate-website-image-settings.php` (dry run), then `php scripts/migrate-website-image-settings.php --apply` after reviewing the output and backing up the storage directory.
 
-Manifest updates use a same-directory temporary file, atomic rename and an atomic directory lock. They intentionally do not use PHP `LOCK_EX`, which is unreliable on Android shared storage used by Termux. GitHub tests cover the implementation, but actual shared-storage behaviour, permissions and rename semantics must still be verified on the TECNO/Termux deployment.
+Manifest updates use a same-directory temporary file, atomic rename and an atomic directory lock. They intentionally do not use PHP `LOCK_EX`, which is unreliable on Android shared storage used by Termux. GitHub tests cover the implementation, but actual shared-storage behaviour, permissions and rename semantics must still be verified on the TECNO/Termux deployment. Student photos use a separate `MARKAZ_STUDENT_PHOTO_STORAGE_PATH` setting; when the repository resolves inside Android shared storage, the helper refuses to store private photos there and requires an absolute path under Termux's private home.
 
 ## Security activity audit trail
 
