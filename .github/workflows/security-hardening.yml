@@ -30,6 +30,9 @@ jobs:
           php -l app/helpers/login-lockout.php
           php -l app/helpers/device-activity-schema.php
           php -l api/settings/login-lockouts.php
+          php -l api/settings/accounts.php
+          php -l api/settings/account-devices.php
+          php -l api/results/batch-save.php
           php -l api/settings/account-devices.php
           php -l public/api/settings/social-links.php
           php -l public/api/settings/result-footer.php
