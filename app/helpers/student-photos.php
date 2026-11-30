@@ -96,6 +96,7 @@ function markazStudentPhotoStorageRoot(bool $create = false): ?string
         throw new RuntimeException('Private student-photo storage resolved inside the public document root or outside its configured path.');
     }
 
+    @chmod($root, 0700);
     return $root;
 }
 
