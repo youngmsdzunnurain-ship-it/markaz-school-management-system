@@ -15,6 +15,9 @@ $helper = $read('app/helpers/activity-log.php');
 $schema = $read('database/migrations/20261130_security_audit_events.sql');
 $files = [
     'result saves' => $read('api/results/save.php'),
+    'batch result saves' => $read('api/results/batch-save.php'),
+    'staff account changes' => $read('api/settings/accounts.php'),
+    'device controls' => $read('api/settings/account-devices.php'),
     'attendance saves' => $read('api/attendance/register.php'),
     'student creation' => $read('api/students/create.php'),
     'student updates' => $read('api/students/update.php'),
@@ -35,6 +38,9 @@ auditCoverageCheck(
 
 $events = [
     'result saves' => 'result_updated',
+    'batch result saves' => 'result_updated',
+    'staff account changes' => 'staff_account_updated',
+    'device controls' => 'account_device_blocked',
     'attendance saves' => 'attendance_register_saved',
     'student creation' => 'student_created',
     'student updates' => 'student_updated',
