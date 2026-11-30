@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/login-lockout.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 requireSeniorAdmin();
@@ -10,24 +12,11 @@ requireSeniorAdmin();
 $pdo = db();
 
 try {
-    // Self-heal older installations where the lockout table was never created.
-    $pdo->exec(
-        "CREATE TABLE IF NOT EXISTS login_lockouts (
-            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            role VARCHAR(40) NOT NULL,
-            identifier VARCHAR(190) NOT NULL,
-            failed_attempts INT UNSIGNED NOT NULL DEFAULT 0,
-            locked_until DATETIME NULL,
-            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            UNIQUE KEY uq_login_lockout_role_identifier (role, identifier),
-            KEY idx_login_lockout_expiry (locked_until)
-        ) ENGINE=InnoDB"
-    );
+    markazEnsureLoginLockoutSchema($pdo);
 } catch (Throwable $error) {
-    error_log('Login lockout table initialization failed: ' . $error->getMessage());
-    http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Unable to initialize account locking. Check database permissions and server logs.']);
+    error_log('Login lockout schema check failed: ' . $error->getMessage());
+    http_response_code(503);
+    echo json_encode(['success' => false, 'message' => 'Apply the required security database migration before managing account locks.']);
     exit;
 }
 
@@ -59,8 +48,22 @@ if (!$id || ($input['action'] ?? '') !== 'unlock') {
     exit;
 }
 
+$target = $pdo->prepare('SELECT role FROM login_lockouts WHERE id = ? AND locked_until IS NOT NULL LIMIT 1');
+$target->execute([$id]);
+$targetRole = $target->fetchColumn();
 $stmt = $pdo->prepare('DELETE FROM login_lockouts WHERE id = ? AND locked_until IS NOT NULL');
 $stmt->execute([$id]);
+if ($stmt->rowCount() > 0) {
+    markazRecordActivitySafely(
+        $pdo,
+        (int) ($_SESSION['admin_id'] ?? 0),
+        currentAdminRole(),
+        'account_lockout_released',
+        'login_lockout',
+        (int) $id,
+        ['target_role' => (string) $targetRole]
+    );
+}
 
 echo json_encode([
     'success' => true,

@@ -4,8 +4,10 @@ on:
   push:
     branches:
       - security/markaz-production-hardening
+      - security/markaz-production-hardening-followup
   pull_request:
     branches:
+      - markaz-ui-fit-finance-1129
       - main
 
 jobs:
@@ -24,13 +26,57 @@ jobs:
           php -l app/config/database.php
           php -l app/middleware/session.php
           php -l app/middleware/auth.php
+          php -l api/auth/login.php
           php -l api/auth/forgot-password.php
+          php -l api/auth/reset-password.php
+          php -l app/helpers/login-lockout.php
+          php -l app/helpers/device-activity-schema.php
+          php -l api/settings/login-lockouts.php
+          php -l api/settings/accounts.php
+          php -l api/settings/clear-attendance-data.php
+          php -l api/settings/clear-academic-entry-data.php
+          php -l api/settings/admin-profile.php
+          php -l api/online-class/archives.php
+          php -l api/settings/account-devices.php
+          php -l api/results/batch-save.php
+          php -l api/settings/account-devices.php
+          php -l public/api/settings/social-links.php
+          php -l public/api/settings/result-footer.php
+          php -l public/api/settings/support-contact.php
           php -l api/settings/account-device-activity.php
           php -l tests/session-cookie-security.test.php
           php -l tests/request-origin-security.test.php
           php -l tests/database-credential-security.test.php
           php -l tests/admin-password-reset.test.php
+          php -l tests/login-lockout-coverage.test.php
+          php -l tests/print-threshold-profile-image.test.php
           php -l app/helpers/student-photos.php
+          php -l app/helpers/activity-log.php
+          php -l app/helpers/markaz-ai.php
+          php -l api/students/list.php
+          php -l api/students/update.php
+          php -l api/results/student.php
+          php -l api/results/student-profile-save.php
+          php -l api/results/save.php
+          php -l api/class-subjects/save.php
+          php -l api/auth/reset-password.php
+          php -l api/settings/login-lockouts.php
+          php -l api/students/create.php
+          php -l public/api/settings/website-images.php
+          php -l api/attendance/_common.php
+          php -l api/attendance/register.php
+          php -l api/attendance/teachers.php
+          php -l api/students/photo.php
+          php -l public/api/students/photo.php
+          php -l public/api/students/photos.php
+          php -l api/students/photos.php
+          php -l scripts/migrate-student-photos-private.php
+          php -l app/helpers/website-image-storage.php
+          php -l app/helpers/website-image-catalogue.php
+          php -l public/api/settings/website-images.php
+          php -l scripts/migrate-website-image-settings.php
+          php -l scripts/verify-production-db-grants.php
+          php -l scripts/verify-termux-storage.php
           php -l tests/account-device-activity-regression.test.php
           php -l tests/online-class-architecture-regression.test.php
           php -l tests/online-class-archive-crypto.test.php
@@ -41,7 +87,17 @@ jobs:
           php -l api/online-class/student-results.php
           php -l app/helpers/online-class-archives.php
           php -l tests/student-photo-storage.test.php
+          php -l tests/student-photo-privacy-regression.test.php
           php -l tests/security-headers.test.php
+          php -l tests/ss-curriculum-read-only-regression.test.php
+          php -l tests/website-image-manager-save.test.php
+          php -l tests/website-image-storage.test.php
+          php -l tests/runtime-database-privilege-regression.test.php
+          php -l tests/api-authorization-ownership-regression.test.php
+          php -l tests/audit-event-coverage.test.php
+          node --check public/js/students.js
+          node --check public/js/student-result.js
+          node --check student-result-check.js
       - name: Run security regressions
         run: |
           set -e
@@ -49,10 +105,19 @@ jobs:
           php tests/request-origin-security.test.php
           php tests/database-credential-security.test.php
           php tests/admin-password-reset.test.php
+          php tests/login-lockout-coverage.test.php
+          php tests/print-threshold-profile-image.test.php
           php tests/account-security-regression.test.php
           php tests/account-device-activity-regression.test.php
           php tests/security-headers.test.php
+          php tests/ss-curriculum-read-only-regression.test.php
           php tests/student-photo-storage.test.php
+          php tests/student-photo-privacy-regression.test.php
+          php tests/website-image-manager-save.test.php
+          php tests/website-image-storage.test.php
+          php tests/runtime-database-privilege-regression.test.php
+          php tests/api-authorization-ownership-regression.test.php
+          php tests/audit-event-coverage.test.php
           php tests/online-class-architecture-regression.test.php
           php tests/online-class-archive-crypto.test.php
           php tests/online-class-archives-device-activity.test.php

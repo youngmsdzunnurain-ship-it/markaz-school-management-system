@@ -31,20 +31,6 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 try {
     $pdo = db();
-    $pdo->exec("CREATE TABLE IF NOT EXISTS admin_password_resets (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        admin_id BIGINT UNSIGNED NOT NULL,
-        token_hash CHAR(64) NOT NULL,
-        expires_at DATETIME NOT NULL,
-        used_at DATETIME NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE KEY uq_admin_password_reset_token (token_hash),
-        KEY idx_admin_password_reset_admin (admin_id, created_at),
-        KEY idx_admin_password_reset_expiry (expires_at),
-        CONSTRAINT fk_admin_password_reset_admin FOREIGN KEY (admin_id)
-            REFERENCES admins(id) ON DELETE CASCADE
-    ) ENGINE=InnoDB");
-
     $stmt = $pdo->prepare("SELECT id, name, email FROM admins WHERE email = ? AND role = 'admin' AND is_active = 1 AND is_frozen = 0 LIMIT 1");
     $stmt->execute([$email]);
     $admin = $stmt->fetch(PDO::FETCH_ASSOC);

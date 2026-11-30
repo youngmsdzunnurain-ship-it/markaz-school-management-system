@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -628,6 +629,16 @@ try {
     }
 
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        (int) ($_SESSION['admin_id'] ?? 0),
+        currentAdminRole(),
+        $action === 'create' ? 'staff_account_created' : 'staff_account_updated',
+        'admin',
+        $targetId,
+        ['target_role' => $role, 'is_active' => (bool) $isActive]
+    );
 
     accountResponse([
         'success' => true,
