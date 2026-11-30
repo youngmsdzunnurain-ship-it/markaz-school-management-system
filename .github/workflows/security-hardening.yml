@@ -45,6 +45,10 @@ jobs:
           php -l api/students/list.php
           php -l api/students/update.php
           php -l api/results/student.php
+          php -l api/results/student-profile-save.php
+          php -l api/attendance/_common.php
+          php -l api/attendance/register.php
+          php -l api/attendance/teachers.php
           php -l api/students/photo.php
           php -l public/api/students/photo.php
           php -l public/api/students/photos.php
@@ -70,6 +74,7 @@ jobs:
           php -l tests/website-image-manager-save.test.php
           php -l tests/website-image-storage.test.php
           php -l tests/runtime-database-privilege-regression.test.php
+          php -l tests/api-authorization-ownership-regression.test.php
           node --check public/js/students.js
           node --check public/js/student-result.js
           node --check student-result-check.js
@@ -91,6 +96,7 @@ jobs:
           php tests/website-image-manager-save.test.php
           php tests/website-image-storage.test.php
           php tests/runtime-database-privilege-regression.test.php
+          php tests/api-authorization-ownership-regression.test.php
           php tests/online-class-architecture-regression.test.php
           php tests/online-class-archive-crypto.test.php
           php tests/online-class-archives-device-activity.test.php
