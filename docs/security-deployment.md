@@ -107,6 +107,10 @@ The replacement manifest lives at `app/storage/website-image-map.json`, outside 
 
 Manifest updates use a same-directory temporary file, atomic rename and an atomic directory lock. They intentionally do not use PHP `LOCK_EX`, which is unreliable on Android shared storage used by Termux. GitHub tests cover the implementation, but actual shared-storage behaviour, permissions and rename semantics must still be verified on the TECNO/Termux deployment.
 
+## Security activity audit trail
+
+Sensitive school changes now write non-sensitive event metadata to `markaz_activity_events`: student creation/updates, memorization changes, class-subject changes, result saves, daily attendance saves, Senior Admin lockout releases, password-reset completions and website-image changes. The standalone `database/migrations/20261130_security_audit_events.sql` provisions this ledger without installing any AI features. Audit write failures are sent to the PHP error log and do not undo an otherwise successful school operation. Do not add passwords, reset tokens, marks, photo bytes or private file paths to event metadata.
+
 ## Focused API authorization and ownership controls
 
 Result writes require result-staff access, a teacher's assigned class and subject, an active student in that class, and a subject mapped to that class. Student memorization edits verify the student's class and require the teacher's full-class assignment. Daily attendance uses shared server-side permission, class-active and teacher-assignment checks. Private student-photo delivery separately verifies the matching Student Portal student or the staff/teacher class scope.
