@@ -33,6 +33,9 @@ function markazStudentPhotoStorageRoot(bool $create = false): ?string
     if ($configuredPath !== '') {
         if ($configuredPath[0] !== DIRECTORY_SEPARATOR
             || str_contains($configuredPath, "\0")
+            || str_contains($configuredPath, '//')
+            || str_contains($configuredPath, "\n")
+            || str_contains($configuredPath, "\r")
             || preg_match('~/(?:\\.|\\.\\.)(?:/|$)~', $configuredPath)) {
             throw new RuntimeException('MARKAZ_STUDENT_PHOTO_STORAGE_PATH must be a normalized absolute directory path.');
         }
