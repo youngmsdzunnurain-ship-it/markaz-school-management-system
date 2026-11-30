@@ -26,5 +26,9 @@ jobs:
           node --check public/js/online-class-login.js
       - name: Check regression test syntax
         run: php -l tests/shared-book-auth-portals.test.php
+      - name: Check public portal navigation regression syntax
+        run: php -l tests/public-portal-navigation-regression.test.php
+      - name: Verify public portal navigation and all login destinations
+        run: php tests/public-portal-navigation-regression.test.php
       - name: Verify all six book login portals and security boundaries
         run: php tests/shared-book-auth-portals.test.php
