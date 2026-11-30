@@ -4,8 +4,10 @@ on:
   push:
     branches:
       - security/markaz-production-hardening
+      - security/markaz-production-hardening-followup
   pull_request:
     branches:
+      - markaz-ui-fit-finance-1129
       - main
 
 jobs:
