@@ -15,10 +15,14 @@ function markazRecordActivity(
     ?int $entityId = null,
     array $metadata = []
 ): void {
-    $accountId = $accountId > 0 ? $accountId : 0;
-    $nameStmt = $pdo->prepare('SELECT name FROM admins WHERE id = ? LIMIT 1');
-    $nameStmt->execute([$accountId]);
-    $accountName = (string) ($nameStmt->fetchColumn() ?: 'Former MARKAZ account');
+    $storedAccountId = $accountId > 0 ? $accountId : null;
+    if ($storedAccountId !== null) {
+        $nameStmt = $pdo->prepare('SELECT name FROM admins WHERE id = ? LIMIT 1');
+        $nameStmt->execute([$storedAccountId]);
+        $accountName = (string) ($nameStmt->fetchColumn() ?: 'Former MARKAZ account');
+    } else {
+        $accountName = 'MARKAZ system';
+    }
 
     $encodedMetadata = json_encode(
         $metadata,
@@ -34,7 +38,7 @@ function markazRecordActivity(
          VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
     $stmt->execute([
-        $accountId,
+        $storedAccountId,
         $accountName,
         substr($role, 0, 30),
         substr($eventType, 0, 60),
