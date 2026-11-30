@@ -31,6 +31,10 @@ jobs:
           php -l app/helpers/device-activity-schema.php
           php -l api/settings/login-lockouts.php
           php -l api/settings/accounts.php
+          php -l api/settings/clear-attendance-data.php
+          php -l api/settings/clear-academic-entry-data.php
+          php -l api/settings/admin-profile.php
+          php -l api/online-class/archives.php
           php -l api/settings/account-devices.php
           php -l api/results/batch-save.php
           php -l api/settings/account-devices.php
