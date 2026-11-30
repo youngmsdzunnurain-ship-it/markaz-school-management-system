@@ -50,6 +50,13 @@ try {
     if (preg_match('/\\broot\\b/i', $currentUser)) {
         $elevated[] = 'root account';
     }
+    foreach ($grants as $grantLine) {
+        if (stripos((string) $grantLine, 'GRANT ') === 0
+            && stripos((string) $grantLine, ' ON ') === false) {
+            $elevated[] = 'database role grant';
+            break;
+        }
+    }
 
     if ($elevated) {
         fwrite(STDERR, "FAIL: {$currentUser} has elevated privileges: " . implode(', ', array_unique($elevated)) . "\n");
