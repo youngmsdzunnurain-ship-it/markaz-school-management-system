@@ -22,6 +22,7 @@ $studentsJs = $read('public/js/students.js');
 $resultJs = $read('public/js/student-result.js');
 $checkJs = $read('student-result-check.js');
 $migration = $read('scripts/migrate-student-photos-private.php');
+$termuxStorageVerifier = $read('scripts/verify-termux-storage.php');
 
 studentPhotoPrivacyCheck(
     str_contains($helper, '/app/storage/private/student-photos')
@@ -42,7 +43,10 @@ studentPhotoPrivacyCheck(
         && str_contains($helper, 'is_link($path)')
         && str_contains($helper, 'is_link($photoPath)')
         && str_contains($migration, 'markazStudentPhotoStorageRoot($apply)')
-        && str_contains($migration, 'if ($apply)'),
+        && str_contains($migration, 'if ($apply)')
+        && str_contains($termuxStorageVerifier, 'markazStudentPhotoStorageRoot(true)')
+        && str_contains($termuxStorageVerifier, 'writeWebsiteImageManifest')
+        && str_contains($termuxStorageVerifier, 'rename('),
     'private storage and its CLI migration must reject symlink escapes and keep dry runs from creating files'
 );
 studentPhotoPrivacyCheck(
