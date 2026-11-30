@@ -21,6 +21,9 @@ $studentList = $read('api/students/list.php');
 $studentUpdate = $read('api/students/update.php');
 $photoApi = $read('api/students/photo.php');
 $photoLookup = $read('api/students/photos.php');
+$batchResultSave = $read('api/results/batch-save.php');
+$onlineStudentResults = $read('api/online-class/student-results.php');
+$onlineArchives = $read('api/online-class/archives.php');
 
 apiOwnershipCheck(
     str_contains($resultSave, 'requireResultStaff()')
@@ -68,6 +71,26 @@ apiOwnershipCheck(
         && str_contains($photoApi, 'markazResolvePrivateStudentPhoto')
         && str_contains($photoLookup, "requireAdminOrManagementPermission('students')"),
     'private photo delivery and batch lookup must enforce the relevant owner or staff scope'
+);
+apiOwnershipCheck(
+    str_contains($batchResultSave, 'requireTeacherAssignment(')
+        && str_contains($batchResultSave, 'students WHERE id = ?')
+        && str_contains($batchResultSave, 'is_active = 1'),
+    'batch result writes must verify each active student belongs to the selected class and teacher assignment'
+);
+apiOwnershipCheck(
+    str_contains($onlineStudentResults, 'onlineClassStudentSession()')
+        && str_contains($onlineStudentResults, '$studentId')
+        && str_contains($onlineStudentResults, 'WHERE s.id=? AND s.is_active=1')
+        && str_contains($onlineStudentResults, '$row[\'student_id\']??0)===$studentId'),
+    'Online Learning result reads must derive the student owner from the isolated authenticated student session'
+);
+apiOwnershipCheck(
+    str_contains($onlineArchives, 'requireSeniorAdmin()')
+        && str_contains($onlineArchives, 'confirm_clear')
+        && str_contains($onlineArchives, 'DELETE a FROM online_class_attendance')
+        && str_contains($onlineArchives, 'DELETE r FROM online_class_results'),
+    'Online Learning archive restore and clear operations must remain Senior Admin-only with explicit confirmation'
 );
 apiOwnershipCheck(
     str_contains($attendanceTeachers, 'attendanceRequireTeacherAttendanceAccess()')
