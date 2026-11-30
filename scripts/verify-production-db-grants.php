@@ -50,12 +50,32 @@ try {
     if (preg_match('/\\broot\\b/i', $currentUser)) {
         $elevated[] = 'root account';
     }
+
+    $databaseName = (string) $pdo->query('SELECT DATABASE()')->fetchColumn();
+    $databasePattern = preg_quote($databaseName, '/');
+    $grantedDml = [];
     foreach ($grants as $grantLine) {
-        if (stripos((string) $grantLine, 'GRANT ') === 0
-            && stripos((string) $grantLine, ' ON ') === false) {
-            $elevated[] = 'database role grant';
-            break;
+        $line = trim((string) $grantLine);
+        if (preg_match('/^GRANT\\s+USAGE\\s+ON\\s+\\*\\.\\*\\s+TO\\s+/i', $line)) {
+            continue;
         }
+        if (stripos($line, 'WITH GRANT OPTION') === false
+            && preg_match(
+                '/^GRANT\\s+((?:SELECT|INSERT|UPDATE|DELETE)(?:\\s*,\\s*(?:SELECT|INSERT|UPDATE|DELETE))*)\\s+ON\\s+`?' . $databasePattern . '`?\\.\\*\\s+TO\\s+/i',
+                $line,
+                $matches
+            )) {
+            foreach (explode(',', $matches[1]) as $privilege) {
+                $grantedDml[] = strtoupper(trim($privilege));
+            }
+            continue;
+        }
+        $elevated[] = 'non-DML, global, role or non-database-scoped grant';
+    }
+
+    $missingDml = array_diff(['SELECT', 'INSERT', 'UPDATE', 'DELETE'], array_unique($grantedDml));
+    if ($missingDml) {
+        $elevated[] = 'missing required database-scoped DML: ' . implode(', ', $missingDml);
     }
 
     if ($elevated) {
