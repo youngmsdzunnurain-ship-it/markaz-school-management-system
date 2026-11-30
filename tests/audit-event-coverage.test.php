@@ -52,7 +52,7 @@ foreach ($events as $label => $event) {
 }
 
 auditCoverageCheck(
-    str_contains($files['memorization updates'], "$_SERVER['REQUEST_METHOD']") || str_contains($files['memorization updates'], "REQUEST_METHOD"),
+    str_contains($files['memorization updates'], 'REQUEST_METHOD'),
     'memorization updates must be restricted to POST requests'
 );
 auditCoverageCheck(
