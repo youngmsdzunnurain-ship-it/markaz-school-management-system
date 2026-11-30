@@ -429,7 +429,7 @@ These code changes do not configure the hosting environment automatically. Befor
 - Review every non-session endpoint and integration for appropriate request-origin protection, authentication and rate limiting.
 - Keep .env, logs, session storage, backups, SQL dumps and private uploads outside the public document root.
 - Run the documented student-photo migration on the deployed host after taking verified database and file backups. Until it succeeds, pre-existing public photo files remain accessible at their old URLs.
-- Apply `database/migrations/20261130_security_runtime_tables.sql` and the existing account-device/device-activity migrations with a database administrator before restricting the PHP database account. Adapt `database/production-runtime-grants.sql.example` to the production database name and DB_HOST; the runtime account should receive DML-only privileges.
+- Apply `database/migrations/20261130_security_runtime_tables.sql`, `database/migrations/20261130_security_audit_events.sql`, and the existing account-device/device-activity migrations with a database administrator before restricting the PHP database account. Adapt `database/production-runtime-grants.sql.example` to the production database name and DB_HOST; the runtime account should receive DML-only privileges.
 - Add a carefully tested Content Security Policy after inventorying existing inline scripts and external assets; a restrictive policy has not yet been enabled.
 - Keep PHP, MariaDB/MySQL, Composer dependencies and the hosting operating system patched; review dependency advisories and remove unused packages.
 - Enable reliable off-server database and file backups, restrict backup access, and test restoration periodically.
