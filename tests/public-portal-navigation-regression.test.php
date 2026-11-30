@@ -27,7 +27,7 @@ $destinations = [
 
 foreach ($destinations as $label => $destination) {
     portalNavigationCheck(
-        preg_match('~<a\\b[^>]*href=["\\'](?:\\./)?' . preg_quote($destination, '~') . '["\\'][^>]*>\\s*' . preg_quote($label, '~') . '\\s*</a>~i', $home) === 1,
+        str_contains($home, 'href="' . $destination . '">' . $label . '</a>'),
         "{$label} portal points to its own login page"
     );
     portalNavigationCheck(
@@ -36,12 +36,16 @@ foreach ($destinations as $label => $destination) {
     );
 }
 
-// A full-page navigation unloads the current document. Hiding the mobile nav
-// synchronously inside the anchor click handler can interfere with link activation
-// on mobile browsers, so only the dropdown toggle should change nav visibility.
+// Full-page navigation unloads this document. Do not hide the mobile navigation
+// synchronously from the anchor's click handler before the browser activates it.
+$anchorHandlerStart = strpos($navigation, "mainNav.querySelectorAll('a[href]')");
+$anchorHandler = $anchorHandlerStart === false
+    ? ''
+    : substr($navigation, $anchorHandlerStart, 600);
+portalNavigationCheck($anchorHandlerStart !== false, 'main navigation anchor handler exists');
 portalNavigationCheck(
-    preg_match('/mainNav\\.querySelectorAll\\([\'"]a\\[href\\][\'"]\\)\\.forEach\\(link => \\{[\\s\\S]*?addEventListener\\([\'"]click[\'"], \\(\\) => \\{[\\s\\S]*?closeMobileNav\\(\\)/', $navigation) !== 1,
-    'portal anchor activation is not synchronously hidden by the mobile-nav handler'
+    !str_contains($anchorHandler, 'closeMobileNav()'),
+    'anchor activation does not synchronously hide the mobile navigation'
 );
 
-echo "PASS: public portal navigation destinations and mobile activation regression checks\\n";
+echo "PASS: public portal navigation destinations and mobile activation regression checks\n";
