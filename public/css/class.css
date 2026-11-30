@@ -1,5 +1,5 @@
 .class-page {
-    min-height: 100vh;
+    min-height: calc(100vh / var(--page-zoom, 1));
     padding: 32px;
     background: #f6f8f7;
     color: #17211b;

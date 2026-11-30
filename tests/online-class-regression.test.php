@@ -15,7 +15,7 @@ $login = file_get_contents($root . '/api/online-class/student-login.php');
 $page = file_get_contents($root . '/public/online-class.html');
 onlineCheck(str_contains($schema, 'CREATE TABLE IF NOT EXISTS online_class_students') && str_contains($schema, 'CREATE TABLE IF NOT EXISTS online_class_results'), 'Online students and results have isolated tables');
 onlineCheck(str_contains($schema, 'attendance_score DECIMAL(5,2)') && str_contains($schema, 'test_score DECIMAL(5,2)') && str_contains($schema, 'exam_score DECIMAL(5,2)'), 'Results store Attendance 20, Test 20 and Exam 60 separately');
-onlineCheck(str_contains($schema, "('Level 1', 1), ('Level 2', 2), ('Level 3', 3), ('Level 4', 4)"), 'Four initial levels are seeded idempotently');
+onlineCheck(str_contains($schema, "('Level 1', 1), ('Level 2', 2), ('Level 3', 3)") && !str_contains($schema, "('Level 4', 4)"), 'Three supported initial levels are seeded idempotently without Level Four');
 onlineCheck(str_contains($helper, '$score >= 80') && str_contains($helper, '$score >= 70') && str_contains($helper, '$score >= 50') && str_contains($helper, '$score >= 30') && str_contains($helper, "'remark' => 'Poor'"), 'Online grading boundaries match the confirmed MARKAZ 80/70/50/30 grading scale');
 onlineCheck(str_contains($helper, 'function onlineClassStaffAccess'), 'Staff Online Class permission is enforced server-side');
 onlineCheck(str_contains($accounts, 'online_class_access') && str_contains($apiAccounts, 'online_class_access'), 'Account creation supports individual Online Class access');

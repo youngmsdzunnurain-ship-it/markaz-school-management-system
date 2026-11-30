@@ -550,3 +550,28 @@
 /* All attendance workflow section headers share the same gold/green cap. */
 .attendance-page .section-heading{position:relative;padding-top:12px;}
 .attendance-page .section-heading::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:12px;background:#c8a43a;}
+
+
+/* Footer pinned to the bottom of the screen on Student and Teacher Attendance.
+   (Short registers used to leave the footer floating mid-page.) */
+@media screen {
+    html:has(body.attendance-page) { min-height: 100%; }
+    body.attendance-page {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh / var(--page-zoom, 1));
+        min-height: calc(100dvh / var(--page-zoom, 1));
+    }
+    body.attendance-page > .attendance-shell {
+        display: flex;
+        flex: 1 0 auto;
+        flex-direction: column;
+        width: min(1480px, 100%);
+        box-sizing: border-box;
+    }
+    body.attendance-page > .attendance-shell > .markaz-global-footer {
+        flex: 0 0 auto;
+        margin-top: auto;
+        margin-bottom: 0;
+    }
+}

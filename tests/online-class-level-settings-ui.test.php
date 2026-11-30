@@ -14,9 +14,9 @@ function assertOnlineLevelUi(bool $condition, string $message): void
 }
 
 assertOnlineLevelUi(
-    str_contains($css, '#onlineLevelSettings{display:grid') &&
-    str_contains($css, 'grid-template-columns:repeat(2,minmax(0,1fr))') &&
-    str_contains($css, '@media(max-width:720px)'),
+    preg_match('/\\.online-workspace-page\\s+#onlineLevelSettings\\s*\\{\\s*display\\s*:\\s*grid\\s*;/', $css) === 1 &&
+    preg_match('/grid-template-columns\\s*:\\s*repeat\\(2,\\s*minmax\\(0,\\s*1fr\\)\\)/', $css) === 1 &&
+    preg_match('/@media\\s*\\(max-width\\s*:\\s*720px\\)/', $css) === 1,
     'Level settings must use a balanced two-column desktop layout and collapse cleanly on small screens'
 );
 assertOnlineLevelUi(

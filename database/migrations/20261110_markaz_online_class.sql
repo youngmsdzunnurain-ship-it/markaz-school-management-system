@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS online_class_levels (
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO online_class_levels (name, sort_order) VALUES
-('Level 1', 1), ('Level 2', 2), ('Level 3', 3), ('Level 4', 4);
+('Level 1', 1), ('Level 2', 2), ('Level 3', 3);
 
 CREATE TABLE IF NOT EXISTS online_class_subjects (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

@@ -65,7 +65,7 @@ function renderSettings(){
      '<div class="online-field"><label>Second Term — Next Term Begins</label><input type="date" name="second_term_resumption" value="'+esc(l.second_term_resumption||'')+'"></div>'+
      '<div class="online-field"><label>Third Term — Next Term Begins</label><input type="date" name="third_term_resumption" value="'+esc(l.third_term_resumption||'')+'"></div>'+
     '</div>'+
-    '<div class="online-level-form-actions"><button class="online-btn primary" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save '+esc(l.name)+' Settings</button></div>'+
+    '<div class="online-level-form-actions"><button class="online-btn primary" type="submit"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Save '+esc(l.name)+' Settings</button><button class="online-btn danger" type="button" data-archive-level="'+l.id+'"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archive Level</button></div>'+
    '</div>'+
   '</form>';
  }).join('');
@@ -86,6 +86,17 @@ function renderSettings(){
   const fd=new FormData(form),payload=Object.fromEntries(fd.entries());payload.id=form.dataset.level;
   try{const d=await request(API+'?action=save_level',{method:'POST',body:JSON.stringify(payload)});message(d.message);await bootstrap();renderSettings();}
   catch(err){message(err.message,true);}
+ }));
+ container.querySelectorAll('[data-archive-level]').forEach(button=>button.addEventListener('click',async()=>{
+  const form=button.closest('.online-level-form');
+  const name=form?.querySelector('h3')?.textContent||'this level';
+  if(!window.confirm('Archive '+name+'? It will disappear from Online Learning and the student result checker. Student accounts, attendance, results and backups will be retained, not deleted.'))return;
+  try{
+   const d=await request(API+'?action=archive_level',{method:'POST',body:JSON.stringify({id:button.dataset.archiveLevel})});
+   message(d.message);
+   await bootstrap();
+   renderSettings();
+  }catch(err){message(err.message,true);}
  }));
 }async function loadResults(){const optionsPromise=populateResultEntryOptions();try{state.session=$('resultSession').value.trim();state.term=$('resultTerm').value;const d=await request(API+'?action=results&level_id='+encodeURIComponent($('resultLevel').value)+'&academic_session='+encodeURIComponent(state.session)+'&term='+encodeURIComponent(state.term));state.results=d.results;state.release=d.is_released;await optionsPromise;$('resultReleaseStatus').textContent=state.release?'Results are RELEASED to students.':'Results are currently hidden from students.';$('toggleOnlineRelease').textContent=state.release?'Hide results':'Release results';$('onlineResultsTable').innerHTML=d.results.map(r=>{const total=[r.attendance_score,r.test_score,r.exam_score].every(v=>v!==null)?Number(r.attendance_score)+Number(r.test_score)+Number(r.exam_score):null;const grade=total===null?'':gradeFor(total);return '<tr><td>'+esc([r.first_name,r.middle_name,r.last_name].filter(Boolean).join(' '))+'<br><small>'+esc(r.admission_number)+'</small></td><td>'+esc(r.subject_name)+'</td><td>'+esc(r.attendance_score??'—')+'</td><td>'+esc(r.test_score??'—')+'</td><td>'+esc(r.exam_score??'—')+'</td><td><strong>'+(total===null?'—':total.toFixed(1))+'</strong></td><td>'+esc(grade?grade.grade+' · '+grade.remark:'')+'</td><td><button class="online-btn" data-edit-result="'+r.student_id+'" data-subject="'+r.subject_id+'">Enter</button> <button class="online-btn" data-print-result="'+r.student_id+'" data-subject="'+r.subject_id+'">PDF / Print</button></td></tr>';}).join('')||'<tr><td colspan="8">Add subjects and students to this level to begin entering results.</td></tr>';document.querySelectorAll('[data-edit-result]').forEach(b=>b.addEventListener('click',()=>editResult(b.dataset.editResult,b.dataset.subject)));document.querySelectorAll('[data-print-result]').forEach(b=>b.addEventListener('click',()=>printResult(b.dataset.printResult)));}catch(e){message(e.message,true);}}
 function gradeFor(n){if(n>=80)return{grade:'A',remark:'Awesome'};if(n>=70)return{grade:'B',remark:'Phenomenal'};if(n>=50)return{grade:'C',remark:'Impressive'};if(n>=30)return{grade:'D',remark:'Promising'};return{grade:'E',remark:'Poor'};}
