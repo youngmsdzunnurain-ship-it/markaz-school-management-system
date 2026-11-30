@@ -42,10 +42,18 @@ jobs:
           php -l tests/login-lockout-coverage.test.php
           php -l tests/print-threshold-profile-image.test.php
           php -l app/helpers/student-photos.php
+          php -l app/helpers/activity-log.php
+          php -l app/helpers/markaz-ai.php
           php -l api/students/list.php
           php -l api/students/update.php
           php -l api/results/student.php
           php -l api/results/student-profile-save.php
+          php -l api/results/save.php
+          php -l api/class-subjects/save.php
+          php -l api/auth/reset-password.php
+          php -l api/settings/login-lockouts.php
+          php -l api/students/create.php
+          php -l public/api/settings/website-images.php
           php -l api/attendance/_common.php
           php -l api/attendance/register.php
           php -l api/attendance/teachers.php
@@ -75,6 +83,7 @@ jobs:
           php -l tests/website-image-storage.test.php
           php -l tests/runtime-database-privilege-regression.test.php
           php -l tests/api-authorization-ownership-regression.test.php
+          php -l tests/audit-event-coverage.test.php
           node --check public/js/students.js
           node --check public/js/student-result.js
           node --check student-result-check.js
@@ -97,6 +106,7 @@ jobs:
           php tests/website-image-storage.test.php
           php tests/runtime-database-privilege-regression.test.php
           php tests/api-authorization-ownership-regression.test.php
+          php tests/audit-event-coverage.test.php
           php tests/online-class-architecture-regression.test.php
           php tests/online-class-archive-crypto.test.php
           php tests/online-class-archives-device-activity.test.php
