@@ -67,4 +67,4 @@ foreach ($publicPortalPages as $page) {
     );
 }
 
-echo "PASS: public portal navigation destinations, all public-page dropdowns and mobile activation regression checks\\n";
+echo "PASS: public portal navigation destinations, all public-page dropdowns and mobile activation regression checks\n";
