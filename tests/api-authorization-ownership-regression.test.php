@@ -94,7 +94,9 @@ apiOwnershipCheck(
 );
 apiOwnershipCheck(
     str_contains($attendanceTeachers, 'attendanceRequireTeacherAttendanceAccess()')
-        && str_contains($attendanceTeachers, 'attendanceRequireSafePost()'),
+        && str_contains($attendanceTeachers, 'attendanceRequireSafePost()')
+        && str_contains($attendanceCommon, "requireManagementPermission('attendance')")
+        && str_contains($attendanceCommon, 'Teacher attendance is available only to Admin and Management'),
     'teacher attendance writes must be limited to fully authorised Admin/Management accounts and same-origin requests'
 );
 
