@@ -26,6 +26,10 @@ $files = [
     'password resets' => $read('api/auth/reset-password.php'),
     'lockout releases' => $read('api/settings/login-lockouts.php'),
     'website image changes' => $read('public/api/settings/website-images.php'),
+    'attendance resets' => $read('api/settings/clear-attendance-data.php'),
+    'academic data resets' => $read('api/settings/clear-academic-entry-data.php'),
+    'admin profile changes' => $read('api/settings/admin-profile.php'),
+    'Online Learning archives' => $read('api/online-class/archives.php'),
 ];
 
 auditCoverageCheck(
@@ -49,6 +53,10 @@ $events = [
     'password resets' => 'admin_password_reset_completed',
     'lockout releases' => 'account_lockout_released',
     'website image changes' => 'website_image_replacement_saved',
+    'attendance resets' => 'school_daily_attendance_cleared',
+    'academic data resets' => 'school_academic_entry_data_cleared',
+    'admin profile changes' => 'admin_profile_updated',
+    'Online Learning archives' => 'online_class_archive_created',
 ];
 foreach ($events as $label => $event) {
     auditCoverageCheck(
