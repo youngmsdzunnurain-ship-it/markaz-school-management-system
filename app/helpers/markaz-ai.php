@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/activity-log.php';
+
 /**
  * Resolve AI capabilities exclusively from the authenticated account and
  * persisted MARKAZ permissions. Never accept role or scope from the browser.
@@ -304,27 +306,6 @@ function markazAiRecordEvent(PDO $pdo, int $accountId, string $role, string $eve
         $accountName,
         $role,
         substr($eventType, 0, 60),
-        json_encode($metadata, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
-    ]);
-}
-
-function markazRecordActivity(PDO $pdo, int $accountId, string $role, string $eventType, ?string $entityType = null, ?int $entityId = null, array $metadata = []): void
-{
-    $nameStmt = $pdo->prepare('SELECT name FROM admins WHERE id = ? LIMIT 1');
-    $nameStmt->execute([$accountId]);
-    $accountName = (string) ($nameStmt->fetchColumn() ?: 'Former MARKAZ account');
-    $stmt = $pdo->prepare(
-        'INSERT INTO markaz_activity_events
-         (account_id, account_name_snapshot, role_snapshot, event_type, entity_type, entity_id, metadata)
-         VALUES (?, ?, ?, ?, ?, ?, ?)'
-    );
-    $stmt->execute([
-        $accountId,
-        $accountName,
-        $role,
-        substr($eventType, 0, 60),
-        $entityType,
-        $entityId,
         json_encode($metadata, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
     ]);
 }
