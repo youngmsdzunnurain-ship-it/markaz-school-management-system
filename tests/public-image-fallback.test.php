@@ -11,6 +11,7 @@ function websiteImageCheck(bool $condition, string $message): void
 
 $api = file_get_contents(__DIR__ . '/../public/api/settings/website-images.php');
 $overrides = file_get_contents(__DIR__ . '/../public/js/website-image-overrides.js');
+$storage = file_get_contents(__DIR__ . '/../app/helpers/website-image-storage.php');
 
 websiteImageCheck(
     str_contains($api, 'realpath($candidate)') &&
@@ -29,8 +30,8 @@ websiteImageCheck(
     'missing or unreadable replacements are ignored and the read-only catalogue restores the original image without writing on GET'
 );
 websiteImageCheck(
-    str_contains($api, '@chmod($imageDirectory, 0755)') &&
-    str_contains($api, '@chmod($destination, 0644)'),
+    str_contains($storage, '@chmod($resolved, 0755)') &&
+    str_contains($storage, '@chmod($destination, 0644)'),
     'managed website uploads must have web-readable directory and file permissions'
 );
 websiteImageCheck(
