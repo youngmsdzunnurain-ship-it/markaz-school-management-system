@@ -6,6 +6,7 @@ ob_start();
 
 require_once __DIR__ . '/../../../app/config/app.php';
 require_once __DIR__ . '/../../../app/middleware/auth.php';
+require_once __DIR__ . '/../../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -162,6 +163,20 @@ try {
             throw $error;
         }
 
+        try {
+            markazRecordActivitySafely(
+                db(),
+                (int) ($_SESSION['admin_id'] ?? 0),
+                currentAdminRole(),
+                'website_images_batch_replaced',
+                'website_image_catalogue',
+                null,
+                ['replacement_count' => count($savedImages)]
+            );
+        } catch (Throwable $auditError) {
+            error_log('Website image activity audit failed: ' . $auditError->getMessage());
+        }
+
         respond([
             'success' => true,
             'message' => 'Image replacements were saved and verified.',
@@ -178,6 +193,19 @@ try {
     if ($action === 'reset') {
         unset($mappings[$source]);
         writeWebsiteImageManifest($manifestPath, $mappings);
+        try {
+            markazRecordActivitySafely(
+                db(),
+                (int) ($_SESSION['admin_id'] ?? 0),
+                currentAdminRole(),
+                'website_image_replacement_reset',
+                'website_image_catalogue',
+                null,
+                ['source_hash' => hash('sha256', $source)]
+            );
+        } catch (Throwable $auditError) {
+            error_log('Website image activity audit failed: ' . $auditError->getMessage());
+        }
         respond(['success' => true, 'message' => 'Original image restored.']);
     }
 
@@ -207,6 +235,19 @@ try {
     } catch (Throwable $error) {
         @unlink($destination);
         throw $error;
+    }
+    try {
+        markazRecordActivitySafely(
+            db(),
+            (int) ($_SESSION['admin_id'] ?? 0),
+            currentAdminRole(),
+            'website_image_replacement_saved',
+            'website_image_catalogue',
+            null,
+            ['source_hash' => hash('sha256', $source)]
+        );
+    } catch (Throwable $auditError) {
+        error_log('Website image activity audit failed: ' . $auditError->getMessage());
     }
     respond(['success' => true, 'message' => 'Image replacement saved.', 'source' => $source, 'replacement' => $replacementUrl]);
 } catch (Throwable $error) {
