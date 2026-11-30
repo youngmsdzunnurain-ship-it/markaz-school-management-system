@@ -47,7 +47,10 @@ try {
     // Public catalogue reads are read-only. Import older database-backed
     // replacements once with scripts/migrate-website-image-settings.php.
     $loadMappings = static function (array $catalogue) use ($manifestPath): array {
-        return readWebsiteImageManifest($manifestPath);
+        if (is_file($manifestPath)) {
+            return readWebsiteImageManifest($manifestPath);
+        }
+        return [];
     };
 
     if (!in_array($method, ['GET', 'POST'], true)) {
