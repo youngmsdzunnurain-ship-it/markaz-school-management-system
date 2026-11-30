@@ -8,7 +8,8 @@
  */
 (() => {
   'use strict';
-  const MIN = 11;
+  const MIN = 11; // effective on-screen px (page-fit zoom is taken into account)
+  const zoom = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--page-zoom')) || 1;
   const seen = new WeakSet();
 
   function scan(root) {
@@ -22,7 +23,7 @@
       if (!el || seen.has(el) || el.closest('script,style,svg,canvas')) continue;
       seen.add(el);
       const size = parseFloat(getComputedStyle(el).fontSize);
-      if (size && size < MIN - 0.01) el.classList.add('ui-floor');
+      if (size && size * zoom() < MIN - 0.01) el.classList.add('ui-floor');
     }
   }
 

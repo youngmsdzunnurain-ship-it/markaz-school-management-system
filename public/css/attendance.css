@@ -559,14 +559,15 @@
     body.attendance-page {
         display: flex;
         flex-direction: column;
-        min-height: 100vh;
-        min-height: 100dvh;
+        min-height: calc(100vh / var(--page-zoom, 1));
+        min-height: calc(100dvh / var(--page-zoom, 1));
     }
     body.attendance-page > .attendance-shell {
         display: flex;
         flex: 1 0 auto;
         flex-direction: column;
         width: min(1480px, 100%);
+        padding-bottom: 0;
         box-sizing: border-box;
     }
     body.attendance-page > .attendance-shell > .markaz-global-footer {

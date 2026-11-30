@@ -20,7 +20,7 @@ body {
 }
 
 .students-page {
-    min-height: 100vh;
+    min-height: calc(100vh / var(--page-zoom, 1));
     padding: 32px;
 }
 
@@ -1651,7 +1651,7 @@ body {
 .students-page {
     position: relative !important;
     isolation: isolate !important;
-    min-height: 100vh !important;
+    min-height: calc(100vh / var(--page-zoom, 1)) !important;
     padding: 34px 32px 56px !important;
 }
 
