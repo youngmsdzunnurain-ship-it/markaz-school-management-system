@@ -69,6 +69,7 @@ jobs:
           php -l app/helpers/website-image-catalogue.php
           php -l public/api/settings/website-images.php
           php -l scripts/migrate-website-image-settings.php
+          php -l scripts/verify-production-db-grants.php
           php -l tests/account-device-activity-regression.test.php
           php -l tests/online-class-architecture-regression.test.php
           php -l tests/online-class-archive-crypto.test.php
