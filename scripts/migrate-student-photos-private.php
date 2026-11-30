@@ -15,7 +15,7 @@ $publicRoot = realpath(__DIR__ . '/../public');
 try {
     $storageRoot = markazStudentPhotoStorageRoot($apply);
 } catch (Throwable $error) {
-    fwrite(STDERR, "Private student-photo storage is not ready: " . $error->getMessage() . "\\n");
+    fwrite(STDERR, "Private student-photo storage is not ready: " . $error->getMessage() . "\n");
     exit(1);
 }
 $privateRoot = ($storageRoot ?? (dirname(__DIR__) . '/app/storage/private/student-photos')) . '/migrated-legacy';
