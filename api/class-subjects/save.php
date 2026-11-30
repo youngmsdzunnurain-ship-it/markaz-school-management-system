@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
 require_once __DIR__ . '/../../app/helpers/ss-curriculum.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -159,6 +160,16 @@ try {
     }
 
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        (int) ($_SESSION['admin_id'] ?? 0),
+        currentAdminRole(),
+        'class_subjects_updated',
+        'class',
+        $classId,
+        ['subject_count' => count($cleanSubjects)]
+    );
 
     echo json_encode([
         'success' => true,
