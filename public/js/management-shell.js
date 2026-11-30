@@ -35,7 +35,7 @@ const loginPathForRole = role => ({
   management: "/management-login.html",
   student: "/student-login.html"
 })[String(role || "").toLowerCase()] || "/login.html";
-if (!/\/(students\.html|classes\.html|class\.html|class-subjects\/(index\.html)?|subjects\/(index\.html)?|attendance\.html|school-fees\.html|settings\.html|student-result\.html|print-results\.html)$/.test(path)) return;
+if (!/\/(students\.html|classes\.html|class\.html|class-subjects\/(index\.html)?|subjects\/(index\.html)?|attendance\.html|teacher-attendance\.html|school-fees\.html|settings\.html|student-result\.html|print-results\.html)$/.test(path)) return;
 if (document.querySelector(".markaz-management-shell")) return;
 
 const header = document.createElement("header");
@@ -121,6 +121,7 @@ shellAccountPromise
       const required = {
         "/students.html": permissions.students === true,
         "/attendance.html": permissions.attendance === true,
+        "/teacher-attendance.html": permissions.attendance === true,
         "/school-fees.html": permissions.school_fees === true,
         "/settings.html": true
       };

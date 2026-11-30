@@ -31,6 +31,20 @@ async function getList(url, key) {
     return listFrom(payload, key);
 }
 
+function classBadge(label) {
+    const words = String(label || "").replace(/[·].*$/, "").split(/[\s\-]+/).filter(Boolean);
+    if (!words.length) return "•";
+    if (/^[A-Z]{1,4}\d*$/.test(words[0])) {
+        return (words[0] + (/^\d+$/.test(words[1] || "") ? words[1] : "")).slice(0, 4);
+    }
+    return words.map(w => /^\d+$/.test(w) ? w : w.charAt(0).toUpperCase()).join("").slice(0, 4);
+}
+
+function personInitials(name) {
+    const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    return ((parts[0] || "").charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : "")).toUpperCase() || "•";
+}
+
 function classId(item) {
     return String(item.id ?? item.class_id ?? "");
 }
@@ -114,7 +128,15 @@ function renderClasses() {
         const hint = document.createElement("small");
         hint.textContent = "View students and print results";
 
-        button.append(title, hint);
+        const badge = document.createElement("span");
+        badge.className = "class-badge";
+        badge.setAttribute("aria-hidden", "true");
+        badge.textContent = classBadge(title.textContent);
+        const copy = document.createElement("span");
+        copy.className = "class-copy";
+        copy.append(title, hint);
+
+        button.append(badge, copy);
         button.addEventListener("click", () => showStudents(item));
         container.append(button);
     });
@@ -270,6 +292,14 @@ async function showStudents(selectedClass) {
   const container = $("studentsList");
   container.replaceChildren();
 
+  const countChip = $("studentCount");
+  if (countChip) {
+    countChip.textContent = matching.length + (matching.length === 1 ? " student" : " students");
+    countChip.hidden = false;
+  }
+  const searchBox = $("studentSearch");
+  if (searchBox) searchBox.value = "";
+
   $("studentMessage").textContent = matching.length
     ? "Checking each student's results and print eligibility…"
     : "No students were found for this class.";
@@ -310,9 +340,15 @@ async function showStudents(selectedClass) {
     });
 
     details.append(name, status, missing);
-    row.append(details, button);
+    const avatar = document.createElement("span");
+    avatar.className = "student-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = personInitials(name.textContent);
+    row.dataset.state = "checking";
+
+    row.append(avatar, details, button);
     container.append(row);
-    rows.set(sid, { status, missing, button });
+    rows.set(sid, { status, missing, button, row });
   });
 
   if (!matching.length) return;
@@ -326,12 +362,13 @@ async function showStudents(selectedClass) {
     if ($("selectedClassTitle").textContent !== displayClassLabel(selectedClass)) return;
 
     const eligibleIds = [];
-    rows.forEach(({ status, missing, button }, sid) => {
+    rows.forEach(({ status, missing, button, row }, sid) => {
       const item = completion.byStudent.get(sid);
 
       if (!item) {
         status.textContent = "Eligibility could not be verified — printing disabled.";
         status.style.color = "#b42318";
+        row.dataset.state = "error";
         button.textContent = "Unavailable";
         return;
       }
@@ -344,6 +381,7 @@ async function showStudents(selectedClass) {
         ? `Eligible to print · Completion ${percentage}% (required ${threshold}%)`
         : `Not eligible to print · Completion ${percentage}% (required ${threshold}%)`;
       status.style.color = eligible ? "#18794e" : "#b42318";
+      row.dataset.state = eligible ? "eligible" : "blocked";
 
       const missingFields = Array.isArray(item.missing_fields)
         ? item.missing_fields
@@ -367,7 +405,8 @@ async function showStudents(selectedClass) {
     $("studentMessage").textContent =
       "Only students meeting the configured result-entry completion threshold can be printed. Each eligible student will print on a separate page.";
   } catch (error) {
-    rows.forEach(({ status, button }) => {
+    rows.forEach(({ status, button, row }) => {
+      row.dataset.state = "error";
       status.textContent = "Eligibility could not be verified — printing disabled.";
       status.style.color = "#b42318";
       button.disabled = true;
@@ -377,6 +416,16 @@ async function showStudents(selectedClass) {
       "Could not verify completion. Students are still listed, but printing stays disabled until verification works.";
     console.error("Class completion check failed:", error);
   }
+}
+
+const studentSearchBox = $("studentSearch");
+if (studentSearchBox) {
+    studentSearchBox.addEventListener("input", () => {
+        const term = studentSearchBox.value.trim().toLowerCase();
+        $("studentsList").querySelectorAll(".student").forEach(row => {
+            row.hidden = Boolean(term) && !row.textContent.toLowerCase().includes(term);
+        });
+    });
 }
 
 $("backToClasses").addEventListener("click", () => {
