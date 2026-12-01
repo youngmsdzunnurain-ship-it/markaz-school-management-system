@@ -15,7 +15,7 @@ function calendarCanManage(PDO $pdo,string $role,int $id): bool {
  $q->execute([$id]); return (int)$q->fetchColumn()===1;
 }
 function calendarValidDate(string $v): bool { $d=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$v); $e=DateTimeImmutable::getLastErrors(); return $d!==false&&($e===false||($e['warning_count']===0&&$e['error_count']===0))&&$d->format('Y-m-d\TH:i')===$v; }
-require_once __DIR__ . '/notifications.php';
+require_once __DIR__ . '/../../app/services/calendar-push.php';
 $pdo=db(); $method=$_SERVER['REQUEST_METHOD']??'GET';
 if($method==='GET') {
  startSecureSession(); requireLogin();
