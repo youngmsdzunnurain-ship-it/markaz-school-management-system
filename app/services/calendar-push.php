@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/../../app/config/app.php';
+require_once __DIR__ . '/../config/app.php';
+$composerAutoload = dirname(__DIR__, 2) . '/vendor/autoload.php';
+if (is_file($composerAutoload)) { require_once $composerAutoload; }
 function pushConfig():array{$public=trim((string)getenv('MARKAZ_VAPID_PUBLIC_KEY'));$private=trim((string)getenv('MARKAZ_VAPID_PRIVATE_KEY'));$subject=trim((string)getenv('MARKAZ_VAPID_SUBJECT'));return ['publicKey'=>$public,'privateKey'=>$private,'subject'=>$subject];}
 function pushIdentity(string $kind):array{if($kind==='student'){startOnlineClassStudentSession();$id=(int)($_SESSION['online_student_id']??0);if($id<1)pushJson(['success'=>false,'message'=>'Sign in to Online Learning to enable notifications.'],401);return ['student',$id];}startSecureSession();requireLogin();$id=(int)($_SESSION['admin_id']??0);if($id<1)pushJson(['success'=>false,'message'=>'Sign in to MARKAZ to enable notifications.'],401);return ['staff',$id];}
 function markazSendCalendarPush(PDO $pdo,int $eventId):void{
