@@ -40,6 +40,7 @@ $start=(string)($in['starts_at']??'');$end=(string)($in['ends_at']??'');$color=(
 $categories=['term','exam','test','break','holiday','open_day','meeting','programme','deadline','other'];
 if($title===''||mb_strlen($title)>190||!in_array($category,$categories,true)||!in_array($audience,['staff','students','everyone'],true)||!in_array($response,['none','acknowledge','rsvp','both'],true)||!calendarValidDate($start)||!calendarValidDate($end)||$end<$start||!preg_match('/^#[0-9a-fA-F]{6}$/',$color)) calendarJson(['success'=>false,'message'=>'Check the title, category, audience, dates and colour.'],422);
 $published=!empty($in['is_published'])?1:0;$allDay=!empty($in['all_day'])?1:0;
+if($allDay){$start=substr($start,0,10).'T00:00';$end=substr($end,0,10).'T23:59';}
 if($audience==='staff')$response='none';
 $description=trim((string)($in['description']??''));$location=trim((string)($in['location']??''));$sessionId=filter_var($in['academic_session_id']??null,FILTER_VALIDATE_INT)?:null;$termId=filter_var($in['term_id']??null,FILTER_VALIDATE_INT)?:null;
 if($id>0){$q=$pdo->prepare('UPDATE school_calendar_events SET title=?,description=?,category=?,starts_at=?,ends_at=?,all_day=?,audience=?,student_response=?,location=?,color=?,is_published=?,academic_session_id=?,term_id=?,recurrence_rule=?,updated_by=? WHERE id=?');$q->execute([$title,$description,$category,str_replace('T',' ',$start).':00',str_replace('T',' ',$end).':00',$allDay,$audience,$response,$location,$color,$published,$sessionId,$termId,$in['recurrence_rule']??null,$actor,$id]);}
