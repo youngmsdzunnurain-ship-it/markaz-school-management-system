@@ -22,9 +22,17 @@ calendarPageCheck(
     str_contains($html, 'id="calendarLoadStatus"'),
     'calendar page exposes a visible event-loading status region'
 );
+$loadStart = strpos($js, 'async function load(){');
+$requestAt = strpos($js, 'await request(api+', $loadStart === false ? 0 : $loadStart);
+$renderAt = strpos($js, 'render();', $loadStart === false ? 0 : $loadStart);
 calendarPageCheck(
-    str_contains($js, 'render();') && str_contains($js, 'calendarLoadStatus'),
-    'calendar grid renders before the events API response and reports load failures'
+    $loadStart !== false && $renderAt !== false && $requestAt !== false && $renderAt < $requestAt,
+    'calendar dates render before the events API request completes'
+);
+calendarPageCheck(
+    str_contains($js, 'Calendar dates are shown, but events could not be loaded.') &&
+    str_contains($html, 'id="calendarLoadStatus"'),
+    'calendar API failures are explained visibly instead of leaving a blank calendar'
 );
 
 echo "PASS: calendar-only navigation and resilient calendar rendering contracts\n";
