@@ -10,8 +10,8 @@ function calendarJson(array $data,int $status=200): never { http_response_code($
 function calendarInput(): array { $v=json_decode((string)file_get_contents('php://input'),true); if(!is_array($v)) calendarJson(['success'=>false,'message'=>'Invalid calendar request.'],400); return $v; }
 function calendarCanManage(PDO $pdo,string $role,int $id): bool {
  if($role==='admin') return true;
- if(!in_array($role,['management','exam_officer'],true)) return false;
- $q=$pdo->prepare("SELECT is_allowed FROM account_permissions WHERE account_id=? AND permission_key='calendar_manage' LIMIT 1");
+ if($role!=='management') return false;
+ $q=$pdo->prepare("SELECT is_allowed FROM account_permissions WHERE account_id=? AND permission_key='management_calendar' LIMIT 1");
  $q->execute([$id]); return (int)$q->fetchColumn()===1;
 }
 function calendarValidDate(string $v): bool { $d=DateTimeImmutable::createFromFormat('!Y-m-d\TH:i',$v); $e=DateTimeImmutable::getLastErrors(); return $d!==false&&($e===false||($e['warning_count']===0&&$e['error_count']===0))&&$d->format('Y-m-d\TH:i')===$v; }
