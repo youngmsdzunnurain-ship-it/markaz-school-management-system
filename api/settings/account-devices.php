@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -11,37 +12,18 @@ requireSeniorAdmin();
 $pdo = db();
 $actorId = (int) ($_SESSION['admin_id'] ?? 0);
 
-$pdo->exec("CREATE TABLE IF NOT EXISTS login_devices (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    account_id BIGINT UNSIGNED NOT NULL,
-    device_token_hash CHAR(64) NOT NULL,
-    user_agent VARCHAR(500) NOT NULL DEFAULT '',
-    last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    is_blocked TINYINT(1) NOT NULL DEFAULT 0,
-    blocked_at DATETIME NULL,
-    blocked_by BIGINT UNSIGNED NULL,
-    block_reason VARCHAR(500) NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_login_device_account_token (account_id, device_token_hash),
-    KEY idx_login_device_account_status (account_id, is_blocked),
-    CONSTRAINT fk_login_devices_account FOREIGN KEY (account_id) REFERENCES admins(id) ON DELETE CASCADE,
-    CONSTRAINT fk_login_devices_blocked_by FOREIGN KEY (blocked_by) REFERENCES admins(id) ON DELETE SET NULL
-) ENGINE=InnoDB");
-$pdo->exec("CREATE TABLE IF NOT EXISTS login_device_blocks (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    device_id BIGINT UNSIGNED NOT NULL,
-    account_id BIGINT UNSIGNED NOT NULL,
-    action ENUM('block','unblock') NOT NULL,
-    reason VARCHAR(500) NULL,
-    performed_by BIGINT UNSIGNED NOT NULL,
-    performed_by_name VARCHAR(190) NOT NULL,
-    performed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    KEY idx_login_device_block_history (device_id, performed_at),
-    CONSTRAINT fk_login_device_blocks_device FOREIGN KEY (device_id) REFERENCES login_devices(id) ON DELETE CASCADE,
-    CONSTRAINT fk_login_device_blocks_account FOREIGN KEY (account_id) REFERENCES admins(id) ON DELETE CASCADE,
-    CONSTRAINT fk_login_device_blocks_actor FOREIGN KEY (performed_by) REFERENCES admins(id) ON DELETE RESTRICT
-) ENGINE=InnoDB");
+$schemaStmt = $pdo->query(
+    "SELECT table_name FROM information_schema.tables
+     WHERE table_schema = DATABASE()
+       AND table_name IN ('login_devices', 'login_device_blocks')"
+);
+$availableTables = $schemaStmt->fetchAll(PDO::FETCH_COLUMN);
+if (!in_array('login_devices', $availableTables, true)
+    || !in_array('login_device_blocks', $availableTables, true)) {
+    http_response_code(503);
+    echo json_encode(['success' => false, 'message' => 'Apply the account-device security migrations before using this page.']);
+    exit;
+}
 
 function deviceAdminJson(array $payload, int $status = 200): never
 {
@@ -141,6 +123,16 @@ try {
     );
     $audit->execute([$deviceId, (int) $device['account_id'], $action, $reason !== '' ? $reason : null, $actorId, (string) $actorName]);
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        $actorId,
+        currentAdminRole(),
+        $action === 'block' ? 'account_device_blocked' : 'account_device_unblocked',
+        'admin',
+        (int) $device['account_id'],
+        ['device_id' => (int) $deviceId, 'target_role' => (string) $device['role']]
+    );
 
     deviceAdminJson([
         'success' => true,

@@ -17,31 +17,44 @@ function requireLogin(): void
         exit;
     }
 
-    // Recheck persistent account freezes on every authenticated request.
+    // Refresh active status, freeze status and role from the database on
+    // every authenticated request. A demoted or deactivated account must not
+    // keep the privileges stored in an older session.
     require_once __DIR__ . '/../config/app.php';
-    $freezeStmt = db()->prepare(
-        'SELECT is_frozen FROM admins WHERE id = ? LIMIT 1'
+    $accountStmt = db()->prepare(
+        'SELECT role, is_active, is_frozen FROM admins WHERE id = ? LIMIT 1'
     );
-    $freezeStmt->execute([(int) $_SESSION['admin_id']]);
-    $isFrozen = $freezeStmt->fetchColumn();
+    $accountStmt->execute([(int) $_SESSION['admin_id']]);
+    $accountSecurity = $accountStmt->fetch(PDO::FETCH_ASSOC);
 
-    if ($isFrozen === false || (bool) $isFrozen) {
+    $currentRole = is_array($accountSecurity)
+        ? strtolower(trim((string) ($accountSecurity['role'] ?? '')))
+        : '';
+    $isActive = is_array($accountSecurity) && (int) ($accountSecurity['is_active'] ?? 0) === 1;
+    $isFrozen = is_array($accountSecurity) && (int) ($accountSecurity['is_frozen'] ?? 0) === 1;
+    $isAllowedRole = in_array($currentRole, ['admin', 'exam_officer', 'teacher', 'management'], true);
+
+    if (!$isActive || $isFrozen || !$isAllowedRole) {
         $_SESSION = [];
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();
         }
 
-        http_response_code($isFrozen === false ? 401 : 403);
+        $status = $isFrozen ? 403 : (!$isAllowedRole ? 403 : 401);
+        http_response_code($status);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode([
             'success' => false,
-            'account_frozen' => $isFrozen !== false,
-            'message' => $isFrozen === false
-                ? 'This account is no longer available.'
-                : 'This account has been blocked.'
+            'account_frozen' => $isFrozen,
+            'message' => $isFrozen
+                ? 'This account has been blocked.'
+                : 'This account is no longer available.'
         ]);
         exit;
     }
+
+    // Use the persisted role, not a stale role captured at login time.
+    $_SESSION['admin_role'] = $currentRole;
 
     // A device block also revokes an already authenticated session from that browser.
     $deviceHash = (string) ($_SESSION['device_token_hash'] ?? '');

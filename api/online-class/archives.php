@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/helpers/online-class.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
 require_once __DIR__ . '/../../app/helpers/online-class-archives.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 require_once __DIR__ . '/../attendance/_common.php';
 
 onlineClassStaffAccess();
@@ -57,7 +58,7 @@ if ($action === 'import_device_backup') {
         $archiveJson(['success'=>false,'message'=>'Choose a valid encrypted backup file (maximum 5 MB).'],422);
     }
     $file = base64_decode($encoded, true);
-    if (!is_string($file) || strlen($file) < 52 || !hash_equals($providedHash,hash('sha256',$file)) || substr($file,0,7)!=='MOCBKP1') {
+    if (!is_string($file) || strlen($file) < 52 || !hash_equals($providedHash,hash('sha256',$file)) || !in_array(substr($file,0,7), ['MOCBKP1', 'MOCBKP2'], true)) {
         $archiveJson(['success'=>false,'message'=>'The backup file is invalid or has been changed.'],422);
     }
     if (!function_exists('openssl_decrypt')) $archiveJson(['success'=>false,'message'=>'Server decryption support is unavailable.'],503);
@@ -94,6 +95,15 @@ if ($action === 'import_device_backup') {
         $insert->execute([$type,$levelId,$session,$term,count($rows),$coverageStart,$coverageEnd,$released,$compressed,$sha,$adminId]);
         $archiveId=(int)$pdo->lastInsertId();
         $pdo->commit();
+        markazRecordActivitySafely(
+            $pdo,
+            $adminId,
+            currentAdminRole(),
+            'online_class_archive_imported',
+            'online_class_archive',
+            $archiveId,
+            ['archive_type' => $type, 'level_id' => $levelId, 'record_count' => count($rows)]
+        );
         $archiveJson(['success'=>true,'message'=>'Encrypted device backup uploaded as a new online archive. The original device file remains unchanged.','archive_id'=>$archiveId,'record_count'=>count($rows)],201);
     } catch (Throwable $error) {
         if($pdo->inTransaction())$pdo->rollBack();
@@ -110,6 +120,15 @@ if ($action === 'download') {
     $saved=$stmt->fetch(PDO::FETCH_ASSOC);
     if (!$saved || (int)$saved['level_id'] !== $levelId || !hash_equals((string)$saved['payload_sha256'],hash('sha256',(string)$saved['payload']))) $archiveJson(['success'=>false,'message'=>'The selected backup is unavailable or failed its integrity check.'],404);
     $encrypted=onlineClassArchiveEncrypt((string)$saved['payload'],$filePassword);
+    markazRecordActivitySafely(
+        $pdo,
+        $adminId,
+        currentAdminRole(),
+        'online_class_archive_downloaded',
+        'online_class_archive',
+        (int) $archiveId,
+        ['archive_type' => (string) $saved['archive_type'], 'level_id' => $levelId]
+    );
     $archiveJson(['success'=>true,'message'=>'Encrypted backup file is ready.','filename'=>'markaz-online-'.$saved['archive_type'].'-archive-'.$archiveId.'.mocbackup','mime'=>'application/vnd.markaz.online-class-backup','payload'=>$encrypted['payload'],'sha256'=>$encrypted['sha256']]);
 }
 if (in_array($action, ['clear_attendance', 'clear_results'], true)) {
@@ -132,6 +151,15 @@ if (in_array($action, ['clear_attendance', 'clear_results'], true)) {
         }
         $affected = $delete->rowCount();
         $pdo->commit();
+        markazRecordActivitySafely(
+            $pdo,
+            $adminId,
+            currentAdminRole(),
+            $typeToClear === 'attendance' ? 'online_class_attendance_cleared' : 'online_class_results_cleared',
+            'online_class_level',
+            $levelId,
+            ['academic_session' => $sessionToClear, 'term' => $termToClear, 'deleted_count' => $affected]
+        );
         $archiveJson(['success'=>true,'message'=>$typeToClear === 'attendance' ? 'Attendance records for the selected level have been cleared. Existing backups remain untouched.' : 'Only the selected level, academic session and term results have been cleared. Existing archives remain available.','deleted_count'=>$affected]);
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -188,13 +216,33 @@ try {
         $insert = $pdo->prepare('INSERT INTO online_class_archives (archive_type,destination,level_id,academic_session,term,record_count,coverage_start,coverage_end,is_released,payload,payload_sha256,created_by) VALUES (?,\'online\',?,?,?,?,?,?,?,?,?,?)');
         $insert->execute([$type,$levelId,$session,$term,count($type === 'attendance' ? $payloadData['records'] : $payloadData['results']),$coverageStart,$coverageEnd,$released,$compressed,$sha,$adminId]);
         $archiveId = (int) $pdo->lastInsertId();
+        $recordCount = count($type === 'attendance' ? $payloadData['records'] : $payloadData['results']);
         $pdo->commit();
-        $archiveJson(['success'=>true,'message'=>'Protected online backup saved. It is now listed in Backup Records.','archive_id'=>$archiveId,'record_count'=>count($type === 'attendance' ? $payloadData['records'] : $payloadData['results'])],201);
+        markazRecordActivitySafely(
+            $pdo,
+            $adminId,
+            currentAdminRole(),
+            'online_class_archive_created',
+            'online_class_archive',
+            $archiveId,
+            ['archive_type' => $type, 'level_id' => $levelId, 'record_count' => $recordCount]
+        );
+        $archiveJson(['success'=>true,'message'=>'Protected online backup saved. It is now listed in Backup Records.','archive_id'=>$archiveId,'record_count'=>$recordCount],201);
     }
     if ($filePassword === '' || strlen($filePassword) > 4096 || hash_equals($password,$filePassword)) throw new RuntimeException('Enter a separate password to encrypt the device backup file.');
     $encrypted=onlineClassArchiveEncrypt($compressed,$filePassword);
+    $recordCount = count($type === 'attendance' ? $payloadData['records'] : $payloadData['results']);
     $pdo->commit();
-    $archiveJson(['success'=>true,'message'=>'Encrypted device backup is ready to download. Keep the password safe; the file is not stored online.','filename'=>'markaz-online-'.$type.'-level-'.$levelId.'-'.date('Ymd-His').'-'.bin2hex(random_bytes(3)).'.mocbackup','mime'=>'application/vnd.markaz.online-class-backup','sha256'=>$encrypted['sha256'],'payload'=>$encrypted['payload'],'record_count'=>count($type === 'attendance' ? $payloadData['records'] : $payloadData['results'])]);
+    markazRecordActivitySafely(
+        $pdo,
+        $adminId,
+        currentAdminRole(),
+        'online_class_archive_exported',
+        'online_class_level',
+        $levelId,
+        ['archive_type' => $type, 'record_count' => $recordCount]
+    );
+    $archiveJson(['success'=>true,'message'=>'Encrypted device backup is ready to download. Keep the password safe; the file is not stored online.','filename'=>'markaz-online-'.$type.'-level-'.$levelId.'-'.date('Ymd-His').'-'.bin2hex(random_bytes(3)).'.mocbackup','mime'=>'application/vnd.markaz.online-class-backup','sha256'=>$encrypted['sha256'],'payload'=>$encrypted['payload'],'record_count'=>$recordCount]);
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('Online Learning archive failed: ' . $error->getMessage());

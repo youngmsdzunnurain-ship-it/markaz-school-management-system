@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -63,6 +64,20 @@ try {
     }
 
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        (int) ($_SESSION['admin_id'] ?? 0),
+        currentAdminRole(),
+        'school_academic_entry_data_cleared',
+        'academic_records',
+        null,
+        [
+            'results_deleted' => (int) $deleted['results'],
+            'behavioural_reports_deleted' => (int) $deleted['behavioural_reports'],
+            'student_assessments_deleted' => (int) $deleted['student_assessments']
+        ]
+    );
 
     academicResetResponse(200, [
         'success' => true,

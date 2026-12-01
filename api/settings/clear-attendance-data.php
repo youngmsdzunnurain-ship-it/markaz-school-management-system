@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -59,6 +60,16 @@ try {
     $deleted = $pdo->exec('DELETE FROM attendance_records');
 
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        (int) ($_SESSION['admin_id'] ?? 0),
+        currentAdminRole(),
+        'school_daily_attendance_cleared',
+        'attendance_records',
+        null,
+        ['deleted_count' => (int) $deleted]
+    );
 
     attendanceResetResponse(200, [
         'success' => true,

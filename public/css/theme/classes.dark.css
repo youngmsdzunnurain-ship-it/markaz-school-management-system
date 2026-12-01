@@ -1885,8 +1885,7 @@ html[data-theme="dark"][lang] body:not(#mkhdr) .attendance-header,
 html[data-theme="dark"][lang] body:not(#mkhdr) .class-subjects-page .page-header,
 html[data-theme="dark"][lang] body:not(#mkhdr) .welcome-card,
 html[data-theme="dark"][lang] body:not(#mkhdr) .online-welcome-card,
-html[data-theme="dark"][lang] body:not(#mkhdr) .fees-placeholder-top,
-html[data-theme="dark"][lang] body:not(#mkhdr) .print-results-header {
+html[data-theme="dark"][lang] body:not(#mkhdr) .fees-placeholder-top {
     box-shadow: inset 0 -3px 0 rgba(230, 194, 106, .9), 0 16px 36px rgba(0,0,0,0.472) !important
 }
 html[data-theme="dark"][lang] body:not(#mkhdr) .students-topbar::before,
@@ -1897,8 +1896,7 @@ html[data-theme="dark"][lang] body:not(#mkhdr) .attendance-header::before,
 html[data-theme="dark"][lang] body:not(#mkhdr) .class-subjects-page .page-header::before,
 html[data-theme="dark"][lang] body:not(#mkhdr) .welcome-card::before,
 html[data-theme="dark"][lang] body:not(#mkhdr) .online-welcome-card::before,
-html[data-theme="dark"][lang] body:not(#mkhdr) .fees-placeholder-top::before,
-html[data-theme="dark"][lang] body:not(#mkhdr) .print-results-header::before {
+html[data-theme="dark"][lang] body:not(#mkhdr) .fees-placeholder-top::before {
     background: radial-gradient(1.4px 1.4px at 8% 24%, #0f1612 99%, transparent),
         radial-gradient(1px 1px at 17% 66%, #0f1612 99%, transparent),
         radial-gradient(1.2px 1.2px at 27% 16%, #0f1612 99%, transparent),
@@ -1910,7 +1908,7 @@ html[data-theme="dark"][lang] body:not(#mkhdr) .print-results-header::before {
         radial-gradient(1.3px 1.3px at 90% 40%, #0f1612 99%, transparent),
         radial-gradient(1px 1px at 95% 12%, #0f1612 99%, transparent) !important
 }
-html[data-theme="dark"][lang] body:not(#mkhdr) :is(.students-topbar, .classes-topbar, .class-topbar, .settings-header, .attendance-header, .class-subjects-page .page-header, .welcome-card, .online-welcome-card, .fees-placeholder-top, .print-results-header) :is(h1, .welcome-content h2) {
+html[data-theme="dark"][lang] body:not(#mkhdr) :is(.students-topbar, .classes-topbar, .class-topbar, .settings-header, .attendance-header, .class-subjects-page .page-header, .welcome-card, .online-welcome-card, .fees-placeholder-top) :is(h1, .welcome-content h2) {
     text-shadow: 0 2px 14px rgba(0,0,0,0.67)
 }
 html[data-theme="dark"][lang] body:not(#mkhdr) .students-back-link,
@@ -1918,8 +1916,7 @@ html[data-theme="dark"][lang] body:not(#mkhdr) .classes-back-link,
 html[data-theme="dark"][lang] body:not(#mkhdr) .class-back-link,
 html[data-theme="dark"][lang] body:not(#mkhdr) .settings-header .back-link,
 html[data-theme="dark"][lang] body:not(#mkhdr) .attendance-back,
-html[data-theme="dark"][lang] body:not(#mkhdr) .class-subjects-page .page-header .back-link,
-html[data-theme="dark"][lang] body:not(#mkhdr) .print-results-back {
+html[data-theme="dark"][lang] body:not(#mkhdr) .class-subjects-page .page-header .back-link {
     background: rgba(15, 22, 18, 0.09) !important
 }
 html[data-theme="dark"][lang] body:not(#mkhdr) :is(.topbar, .markaz-management-shell) {

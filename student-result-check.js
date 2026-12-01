@@ -196,14 +196,15 @@ function renderStudentResult(data) {
     const studentPhotoBox = document.querySelector(".student-photo");
 
     if (studentPhoto && studentPhotoBox) {
-        const profileImage = String(student.profile_image || "").trim();
-
-        if (profileImage) {
+        if (student.has_profile_image === true) {
             studentPhoto.textContent = "";
             studentPhotoBox.classList.add("has-profile-image");
 
             const image = document.createElement("img");
-            image.src = `./${profileImage.replace(/^\/+/, "")}`;
+            const photoQuery = new URLSearchParams({ student_id: String(student.id) });
+            if (classId) photoQuery.set("class_id", classId);
+            photoQuery.set("class_type", "conventional");
+            image.src = `./api/students/photo.php?${photoQuery.toString()}`;
             image.alt = `${student.first_name || ""} ${student.last_name || ""}`.trim() || "Student photo";
             image.loading = "lazy";
             image.decoding = "async";

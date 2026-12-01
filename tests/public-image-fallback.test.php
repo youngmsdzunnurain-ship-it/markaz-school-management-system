@@ -11,6 +11,7 @@ function websiteImageCheck(bool $condition, string $message): void
 
 $api = file_get_contents(__DIR__ . '/../public/api/settings/website-images.php');
 $overrides = file_get_contents(__DIR__ . '/../public/js/website-image-overrides.js');
+$storage = file_get_contents(__DIR__ . '/../app/helpers/website-image-storage.php');
 
 websiteImageCheck(
     str_contains($api, 'realpath($candidate)') &&
@@ -18,15 +19,19 @@ websiteImageCheck(
     str_contains($api, '!is_readable($resolved)'),
     'website image replacements must be checked for real readable files before being sent to public pages'
 );
+$getStart = strpos($api, "if (\$method === 'GET') {");
+$getEnd = $getStart === false ? false : strpos($api, 'requireSeniorAdmin();', $getStart);
+$getBlock = ($getStart === false || $getEnd === false) ? '' : substr($api, $getStart, $getEnd - $getStart);
 websiteImageCheck(
-    str_contains($api, 'array_key_exists(') &&
-    str_contains($api, 'writeWebsiteImageManifest($manifestPath, $mappings)') &&
-    str_contains($api, '$staleMappingFound = true'),
-    'stale managed image mappings must be removed so the original image is restored'
+    str_contains($api, '$replacement = null;') &&
+    str_contains($api, '!is_readable($resolved)') &&
+    $getBlock !== '' &&
+    !str_contains($getBlock, 'writeWebsiteImageManifest('),
+    'missing or unreadable replacements are ignored and the read-only catalogue restores the original image without writing on GET'
 );
 websiteImageCheck(
-    str_contains($api, '@chmod($imageDirectory, 0755)') &&
-    str_contains($api, '@chmod($destination, 0644)'),
+    str_contains($storage, '@chmod($resolved, 0755)') &&
+    str_contains($storage, '@chmod($destination, 0644)'),
     'managed website uploads must have web-readable directory and file permissions'
 );
 websiteImageCheck(

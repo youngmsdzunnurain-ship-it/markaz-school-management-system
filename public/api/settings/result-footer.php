@@ -103,53 +103,7 @@ try {
     }
 
     $pdo = db();
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS markaz_app_settings (
-            setting_key VARCHAR(100) NOT NULL PRIMARY KEY,
-            setting_value TEXT NULL
-        )
-    ");
 
-    if ($method === 'GET') {
-        $stmt = $pdo->prepare(
-            'SELECT setting_key, setting_value
-             FROM markaz_app_settings
-             WHERE setting_key IN (?, ?, ?, ?, ?)'
-        );
-        $stmt->execute(array_values($keys));
-        $rows = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
-
-        echo json_encode([
-            'success' => true,
-            'settings' => [
-                'class_teacher_signature' => $rows[$keys['class_teacher_signature']] ?? '',
-                'director_signature' => $rows[$keys['director_signature']] ?? '',
-                'class_teacher_signature_image' => $rows[$keys['class_teacher_image']] ?? '',
-                'director_signature_image' => $rows[$keys['director_image']] ?? '',
-                'result_signature_date' => $rows[$keys['result_date']] ?? ''
-            ]
-        ]);
-        exit;
-    }
-
-    $input = json_decode(file_get_contents('php://input'), true);
-    if (!is_array($input)) {
-        resultFooterJsonError(400, 'Invalid JSON request.');
-    }
-
-    $date = trim((string) ($input['result_signature_date'] ?? ''));
-    if ($date !== '') {
-        $parsedDate = DateTime::createFromFormat('!Y-m-d', $date);
-        if (!$parsedDate || $parsedDate->format('Y-m-d') !== $date) {
-            resultFooterJsonError(422, 'Please enter a valid result date.');
-        }
-    }
-
-    $currentStmt = $pdo->prepare(
-        'SELECT setting_key, setting_value
-         FROM markaz_app_settings
-         WHERE setting_key IN (?, ?)'
-    );
     $currentStmt->execute([$keys['class_teacher_image'], $keys['director_image']]);
     $currentRows = $currentStmt->fetchAll(PDO::FETCH_KEY_PAIR);
 

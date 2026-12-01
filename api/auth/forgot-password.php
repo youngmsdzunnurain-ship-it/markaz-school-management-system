@@ -31,20 +31,6 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 try {
     $pdo = db();
-    $pdo->exec("CREATE TABLE IF NOT EXISTS admin_password_resets (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        admin_id BIGINT UNSIGNED NOT NULL,
-        token_hash CHAR(64) NOT NULL,
-        expires_at DATETIME NOT NULL,
-        used_at DATETIME NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE KEY uq_admin_password_reset_token (token_hash),
-        KEY idx_admin_password_reset_admin (admin_id, created_at),
-        KEY idx_admin_password_reset_expiry (expires_at),
-        CONSTRAINT fk_admin_password_reset_admin FOREIGN KEY (admin_id)
-            REFERENCES admins(id) ON DELETE CASCADE
-    ) ENGINE=InnoDB");
-
     $stmt = $pdo->prepare("SELECT id, name, email FROM admins WHERE email = ? AND role = 'admin' AND is_active = 1 AND is_frozen = 0 LIMIT 1");
     $stmt->execute([$email]);
     $admin = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -63,14 +49,31 @@ try {
     $insert = $pdo->prepare("INSERT INTO admin_password_resets (admin_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))");
     $insert->execute([(int) $admin['id'], $tokenHash]);
 
-    $baseUrl = rtrim((string) ($_ENV['APP_URL'] ?? ''), '/');
-    if ($baseUrl === '') {
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
-        $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
-        if (!preg_match('/^[a-z0-9.-]+(?::[0-9]{1,5})?$/i', $host)) {
-            throw new RuntimeException('APP_URL must be configured for password reset email.');
-        }
-        $baseUrl = ($https ? 'https://' : 'http://') . $host;
+    // Password-reset links must use an explicitly trusted deployment URL.
+    // Never derive this security-sensitive destination from the request Host
+    // header: an attacker could poison the link sent to a legitimate account.
+    $configuredBaseUrl = trim((string) ($_ENV['APP_URL'] ?? getenv('APP_URL') ?: ''));
+    if ($configuredBaseUrl === '') {
+        throw new RuntimeException('APP_URL must be configured for password reset email.');
+    }
+
+    $baseUrl = rtrim($configuredBaseUrl, '/');
+    $baseParts = parse_url($baseUrl);
+    if (
+        !is_array($baseParts)
+        || !isset($baseParts['scheme'], $baseParts['host'])
+        || !in_array(strtolower((string) $baseParts['scheme']), ['http', 'https'], true)
+        || isset($baseParts['user'])
+        || isset($baseParts['pass'])
+        || isset($baseParts['query'])
+        || isset($baseParts['fragment'])
+    ) {
+        throw new RuntimeException('APP_URL must be a valid absolute HTTP(S) URL without credentials, query or fragment.');
+    }
+
+    if (defined('APP_ENV') && APP_ENV === 'production'
+        && strtolower((string) $baseParts['scheme']) !== 'https') {
+        throw new RuntimeException('APP_URL must use HTTPS in production.');
     }
 
     $resetUrl = $baseUrl . '/reset-password.html#token=' . rawurlencode($token);

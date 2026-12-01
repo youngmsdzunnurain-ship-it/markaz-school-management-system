@@ -17,7 +17,8 @@ function studentPortalResultScope(bool $requireQueryMatch = true): ?array
     }
 
     // Do not start a student session on ordinary staff requests.
-    if (empty($_COOKIE['MARKAZ_STUDENT_SESSION'])) {
+    $cookie = (string) ($_COOKIE['MARKAZ_STUDENT_SESSION'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9,-]{22,128}$/', $cookie)) {
         return null;
     }
 
@@ -36,6 +37,7 @@ function studentPortalResultScope(bool $requireQueryMatch = true): ?array
     }
 
     if (!$requireQueryMatch) {
+        session_write_close();
         return $scope;
     }
 
@@ -54,5 +56,6 @@ function studentPortalResultScope(bool $requireQueryMatch = true): ?array
         return null;
     }
 
+    session_write_close();
     return $scope;
 }
