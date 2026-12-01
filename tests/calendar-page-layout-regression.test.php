@@ -35,4 +35,10 @@ calendarPageCheck(
     'calendar API failures are explained visibly instead of leaving a blank calendar'
 );
 
+calendarPageCheck(
+    str_contains($js, 'const localDateKey=') &&
+    !str_contains($js, 'toISOString().slice(0,10)'),
+    'calendar date keys and API ranges use local dates without UTC day shifts'
+);
+
 echo "PASS: calendar-only navigation and resilient calendar rendering contracts\n";
