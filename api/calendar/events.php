@@ -24,7 +24,7 @@ if($method==='GET') {
  $from=(string)($_GET['from']??date('Y-m-01',strtotime('-1 month')));
  $to=(string)($_GET['to']??date('Y-m-t',strtotime('+2 months')));
  if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$from)||!preg_match('/^\d{4}-\d{2}-\d{2}$/',$to)) calendarJson(['success'=>false,'message'=>'Invalid calendar date range.'],422);
- $q=$pdo->prepare("SELECT e.id,e.title,e.description,e.category,e.starts_at,e.ends_at,e.all_day,e.audience,e.student_response,e.location,e.color,e.is_published,e.academic_session_id,e.term_id,e.recurrence_rule,e.created_by, a.name creator_name FROM school_calendar_events e LEFT JOIN admins a ON a.id=e.created_by WHERE e.starts_at < DATE_ADD(?,INTERVAL 1 DAY) AND e.ends_at >= ? ".(!$canManage?"AND e.is_published=1":"")." ORDER BY e.starts_at,e.title");
+ $q=$pdo->prepare("SELECT e.id,e.title,e.description,e.category,e.starts_at,e.ends_at,e.all_day,e.audience,e.student_response,e.location,e.color,e.is_published,e.academic_session_id,e.term_id,e.recurrence_rule,e.created_by, a.name creator_name FROM school_calendar_events e LEFT JOIN admins a ON a.id=e.created_by WHERE e.starts_at < DATE_ADD(?,INTERVAL 1 DAY) AND e.ends_at >= ? ".(!$canManage?"AND e.is_published=1 AND e.audience IN ('staff','everyone')":"")." ORDER BY e.starts_at,e.title");
  $q->execute([$to,$from]); calendarJson(['success'=>true,'can_manage'=>$canManage,'events'=>$q->fetchAll(PDO::FETCH_ASSOC)]);
 }
 if($method!=='POST'){header('Allow: GET, POST');calendarJson(['success'=>false,'message'=>'Method not allowed.'],405);}
