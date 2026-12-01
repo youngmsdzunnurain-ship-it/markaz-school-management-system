@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id), state={date:new Date(),events:[],canManage:false};
 const colors={term:'#0f9d70',exam:'#e05252',test:'#ef8d32',break:'#8b5cf6',holiday:'#64748b',open_day:'#0891b2',meeting:'#d97706',programme:'#db2777',deadline:'#dc2626',other:'#2563eb'};
-const api='../api/calendar/events.php';
+const api='./api/calendar/events.php';
 const fmt=d=>{const x=new Date(d);return x.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});};
 const iso=d=>{const x=new Date(d);return new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,16);};
 async function request(url,options={}){const r=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});const j=await r.json();if(!r.ok||!j.success)throw new Error(j.message||'Calendar request failed.');return j;}
