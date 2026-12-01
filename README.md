@@ -43,6 +43,15 @@ The Online Learning module is not the same thing as the school's daily attendanc
 
 The exact scoring limits and grading/remark rules should be confirmed in the live Settings and subject configuration; do not assume every school uses identical values merely from this README.
 
+### School calendar and events
+
+- Manage academic terms, examinations, tests, breaks, holidays, open days, meetings and special programmes from the authenticated staff calendar.
+- Admin has full calendar-management access. Management and Exam Officer accounts require the explicit `calendar_manage` account permission; other staff can view the staff calendar.
+- Events carry a controlled audience (staff, students or everyone). Student-facing events are only returned when published and explicitly targeted to students or everyone.
+- Online Learning students can acknowledge an announcement and/or RSVP where the event creator enables those responses. Responses are tied to the authenticated Online Learning student session.
+- Generate a clean A4 landscape calendar from the currently loaded date range using the browser's print-to-PDF workflow.
+- Apply the schema in `database/migrations/20261201_markaz_school_calendar.sql` before enabling the calendar.
+
 ### Daily school attendance
 
 The daily attendance module is available at `public/attendance.html` and uses the `api/attendance/` endpoints.
