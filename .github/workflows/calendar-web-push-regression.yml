@@ -26,6 +26,12 @@ jobs:
           php -l api/calendar/notifications.php
           php -l public/api/calendar/notifications.php
           php -l api/calendar/events.php
+          php -l api/calendar/student-response.php
+          php -l tests/school-calendar-regression.test.php
+          php -l tests/calendar-page-layout-regression.test.php
           php -l tests/calendar-web-push-regression.test.php
+          node --check public/js/school-calendar.js
           node --check public/js/markaz-push.js
+          php tests/school-calendar-regression.test.php
+          php tests/calendar-page-layout-regression.test.php
           php tests/calendar-web-push-regression.test.php
