@@ -6,7 +6,7 @@ $migration=file_get_contents($root.'/database/migrations/20261202_markaz_web_pus
 $api=file_get_contents($root.'/api/calendar/notifications.php');
 $worker=file_get_contents($root.'/public/service-worker.js');
 $client=file_get_contents($root.'/public/js/markaz-push.js');
-$events=file_get_contents($root.'/api/calendar/events.php');
+$events=file_get_contents($root.'/api/calendar/events.php');\n$service=file_get_contents($root.'/app/services/calendar-push.php');
 pushCheck(is_string($migration)&&str_contains($migration,'markaz_push_subscriptions'),'push subscription persistence exists');
 pushCheck(str_contains($api,'startSecureSession')&&str_contains($api,'startOnlineClassStudentSession'),'both authenticated staff and student sessions are supported');
 pushCheck(str_contains($api,'markaz_push_subscriptions')&&str_contains($api,'endpoint_hash'),'subscriptions are uniquely stored by endpoint hash');
