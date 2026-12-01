@@ -546,7 +546,7 @@ function applyDashboardRoleAccess(role, permissions = {}) {
                 || (role === "management" && permissions.management_permissions?.students === true);
         } else if (requiredRole === "management_students") {
             allowed = role === "management" && permissions.management_permissions?.students === true;
-        } else if (requiredRole === "management_school_fees") {
+        } else if (requiredRole === "management_calendar") {\n            allowed = role === "admin" || (role === "management" && permissions.management_permissions?.calendar === true);\n        } else if (requiredRole === "management_school_fees") {
             allowed = role === "admin" || (role === "management" && permissions.management_permissions?.school_fees === true);
         } else if (requiredRole === "exam_officer_settings") {
             allowed = role === "exam_officer";
