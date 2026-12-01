@@ -44,14 +44,14 @@ if (!$admin) {
 $role = (string) $admin['role'];
 $accountId = (int) $admin['id'];
 $canManageAttendance = $role === 'admin';
-$managementPermissions = ['attendance' => false, 'students' => false, 'school_fees' => false];
+$managementPermissions = ['attendance' => false, 'students' => false, 'school_fees' => false, 'calendar' => false];
 if ($role === 'management') {
     $managementPermissionStmt = db()->prepare(
         'SELECT permission_key, is_allowed FROM account_permissions
-         WHERE account_id = ? AND permission_key IN (?, ?, ?)'
+         WHERE account_id = ? AND permission_key IN (?, ?, ?, ?)'
     );
     $managementPermissionStmt->execute([
-        $accountId, 'management_attendance', 'management_students', 'management_school_fees'
+        $accountId, 'management_attendance', 'management_students', 'management_school_fees', 'management_calendar'
     ]);
     foreach ($managementPermissionStmt->fetchAll(PDO::FETCH_ASSOC) as $permissionRow) {
         $key = str_replace('management_', '', (string) $permissionRow['permission_key']);
