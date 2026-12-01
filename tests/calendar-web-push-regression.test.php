@@ -11,7 +11,7 @@ $service=file_get_contents($root.'/app/services/calendar-push.php');
 pushCheck(is_string($migration)&&str_contains($migration,'markaz_push_subscriptions'),'push subscription persistence exists');
 pushCheck(str_contains($service,'startSecureSession')&&str_contains($service,'startOnlineClassStudentSession'),'both authenticated staff and student sessions are supported');
 pushCheck(str_contains($service,'markaz_push_subscriptions')&&str_contains($service,'endpoint_hash'),'subscriptions are uniquely stored by endpoint hash');
-pushCheck(str_contains($api,'Minishlink\\WebPush\\WebPush')&&str_contains($api,'VAPID'),'server sends standards-based Web Push with VAPID');
+pushCheck(str_contains($service,'Minishlink\\WebPush\\WebPush')&&str_contains($service,'VAPID'),'server sends standards-based Web Push with VAPID');
 pushCheck(str_contains($service,'audience')&&str_contains($service,'school_calendar_events'),'notifications are audience-scoped to published calendar events');
 pushCheck(str_contains($worker,'push')&&str_contains($worker,'showNotification'),'service worker displays background notifications');
 pushCheck(str_contains($client,'Notification.requestPermission')&&str_contains($client,'PushManager'),'browser asks permission and creates a push subscription');
