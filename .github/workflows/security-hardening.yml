@@ -102,6 +102,7 @@ jobs:
         run: |
           set -e
           php tests/session-cookie-security.test.php
+          php tests/session-lifetime-security.test.php
           php tests/request-origin-security.test.php
           php tests/database-credential-security.test.php
           php tests/admin-password-reset.test.php
