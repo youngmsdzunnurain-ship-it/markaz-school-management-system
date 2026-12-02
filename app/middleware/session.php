@@ -98,6 +98,52 @@ function markazSessionCookieSecure(): bool
     return false;
 }
 
+/**
+ * Idle and absolute session limits (configurable in .env).
+ *   SESSION_IDLE_MINUTES    default 60  - no request at all for this long ends the login
+ *   SESSION_ABSOLUTE_HOURS  default 12  - a login can never last longer than this
+ * Also makes PHP's garbage collector clean the custom session folder (it is not
+ * cleaned by the operating system), using the same idle limit.
+ */
+function markazSessionLimit(string $name, int $default, int $minimum, int $maximum): int
+{
+    $raw = $_ENV[$name] ?? getenv($name);
+    $value = is_numeric($raw) ? (int) $raw : $default;
+    return max($minimum, min($maximum, $value));
+}
+
+function markazConfigureSessionLifetime(): void
+{
+    $idleSeconds = markazSessionLimit('SESSION_IDLE_MINUTES', 60, 5, 720) * 60;
+    ini_set('session.gc_maxlifetime', (string) ($idleSeconds + 300));
+    ini_set('session.gc_probability', '1');
+    ini_set('session.gc_divisor', '50');
+}
+
+function markazEnforceSessionLimits(): void
+{
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        return;
+    }
+
+    $now = time();
+    $idleSeconds = markazSessionLimit('SESSION_IDLE_MINUTES', 60, 5, 720) * 60;
+    $absoluteSeconds = markazSessionLimit('SESSION_ABSOLUTE_HOURS', 12, 1, 72) * 3600;
+    $started = (int) ($_SESSION['_markaz_started_at'] ?? 0);
+    $lastSeen = (int) ($_SESSION['_markaz_last_seen_at'] ?? 0);
+    $hasLogin = $_SESSION !== [] && ($started > 0 || $lastSeen > 0);
+
+    if ($hasLogin && (($now - $lastSeen) > $idleSeconds || ($now - $started) > $absoluteSeconds)) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+    }
+
+    if (!isset($_SESSION['_markaz_started_at'])) {
+        $_SESSION['_markaz_started_at'] = $now;
+    }
+    $_SESSION['_markaz_last_seen_at'] = $now;
+}
+
 function startSecureSession(): void
 {
     markazRequireSameOriginMutation();
@@ -128,7 +174,9 @@ function startSecureSession(): void
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_strict_mode', '1');
 
+    markazConfigureSessionLifetime();
     session_start();
+    markazEnforceSessionLimits();
 }
 
 
@@ -162,7 +210,9 @@ function startStudentPortalSession(): void
     ini_set('session.use_cookies', '1');
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_strict_mode', '1');
+    markazConfigureSessionLifetime();
     session_start();
+    markazEnforceSessionLimits();
 }
 
 
@@ -196,5 +246,7 @@ function startOnlineClassStudentSession(): void
     ini_set('session.use_cookies', '1');
     ini_set('session.use_only_cookies', '1');
     ini_set('session.use_strict_mode', '1');
+    markazConfigureSessionLifetime();
     session_start();
+    markazEnforceSessionLimits();
 }
