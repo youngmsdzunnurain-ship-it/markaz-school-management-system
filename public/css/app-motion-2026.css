@@ -39,7 +39,7 @@
           (translate only: no fading, so nothing can flash or shake)
        ---------------------------------------------------------------------- */
     body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > :not([hidden]) {
-        animation: mkapp-rise 800ms var(--mkapp-ease) backwards;
+        animation: mkapp-rise 360ms var(--mkapp-ease) backwards;
     }
     body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > :nth-child(1) { animation-delay: 0ms; }
     body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > :nth-child(2) { animation-delay: 70ms; }
@@ -50,7 +50,7 @@
 
     /* The four numbers at the top of the dashboard pop in one after another. */
     body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card {
-        animation: mkapp-pop 800ms var(--mkapp-ease) backwards;
+        animation: mkapp-pop 360ms var(--mkapp-ease) backwards;
     }
     body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(1) { animation-delay: 120ms; }
     body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(2) { animation-delay: 220ms; }
@@ -59,7 +59,7 @@
 
     /* Sidebar links slide in. */
     body:is(:not([data-role-check-pending]), .role-access-ready) .sidebar-nav > :not([hidden]) {
-        animation: mkapp-slide 700ms var(--mkapp-ease) backwards;
+        animation: mkapp-slide 315ms var(--mkapp-ease) backwards;
     }
     body:is(:not([data-role-check-pending]), .role-access-ready) .sidebar-nav > :nth-child(1)  { animation-delay: 40ms; }
     body:is(:not([data-role-check-pending]), .role-access-ready) .sidebar-nav > :nth-child(2)  { animation-delay: 80ms; }
@@ -89,12 +89,12 @@
     }
     body[data-role-check-pending].role-access-ready .page-content,
     body[data-role-check-pending].role-access-ready .sidebar-nav {
-        animation: mkapp-fade 650ms ease both;
+        animation: mkapp-fade 292ms ease both;
     }
 
     /* Teacher class cards arrive after the data loads. */
     .teacher-assignment-card {
-        animation: mkapp-pop 700ms var(--mkapp-ease) backwards;
+        animation: mkapp-pop 315ms var(--mkapp-ease) backwards;
     }
 
     /* Icons in the sidebar glide when you hover a link. */
@@ -133,15 +133,15 @@
     .mk-auth .book.is-open .form-card .form-row,
     .mk-auth .book.is-open .form-card .btn,
     .mk-auth .book.is-open .form-card .card-links {
-        animation: mkapp-field 700ms var(--mkapp-ease) backwards;
+        animation: mkapp-field 315ms var(--mkapp-ease) backwards;
     }
     .mk-auth .book.is-open .form-card .card-head { animation-delay: 380ms; }
     .mk-auth .book.is-open .form-card .field:nth-of-type(1) { animation-delay: 460ms; }
-    .mk-auth .book.is-open .form-card .field:nth-of-type(2) { animation-delay: 540ms; }
-    .mk-auth .book.is-open .form-card .field:nth-of-type(3) { animation-delay: 620ms; }
-    .mk-auth .book.is-open .form-card .form-row   { animation-delay: 640ms; }
-    .mk-auth .book.is-open .form-card .btn        { animation-delay: 720ms; }
-    .mk-auth .book.is-open .form-card .card-links { animation-delay: 800ms; }
+    .mk-auth .book.is-open .form-card .field:nth-of-type(2) { animation-delay: 243ms; }
+    .mk-auth .book.is-open .form-card .field:nth-of-type(3) { animation-delay: 279ms; }
+    .mk-auth .book.is-open .form-card .form-row   { animation-delay: 288ms; }
+    .mk-auth .book.is-open .form-card .btn        { animation-delay: 324ms; }
+    .mk-auth .book.is-open .form-card .card-links { animation-delay: 360ms; }
 
     /* The emblem on the closed book breathes gently. */
     .mk-auth .leaf-front .logo-ring {
@@ -196,34 +196,34 @@
 
     /* Welcome banner: the greeting is wiped in like a signature. */
     body:is(:not([data-role-check-pending]), .role-access-ready) .welcome-content h2 {
-        animation: mkapp-wipe 1100ms var(--mkapp-ease) 250ms backwards;
+        animation: mkapp-wipe 495ms var(--mkapp-ease) 100ms backwards;
     }
     body:is(:not([data-role-check-pending]), .role-access-ready) .welcome-content .eyebrow,
     body:is(:not([data-role-check-pending]), .role-access-ready) .welcome-content > p {
-        animation: mkapp-rise 900ms var(--mkapp-ease) 450ms backwards;
+        animation: mkapp-rise 405ms var(--mkapp-ease) 140ms backwards;
     }
 
     /* Icons spin and bounce into place, then idle very gently. */
     body:is(:not([data-role-check-pending]), .role-access-ready) .stat-icon,
     body:is(:not([data-role-check-pending]), .role-access-ready) .progress-card-icon {
-        animation: mkapp-icon 900ms cubic-bezier(.34, 1.56, .64, 1) 420ms backwards;
+        animation: mkapp-icon 405ms cubic-bezier(.34, 1.56, .64, 1) 140ms backwards;
     }
-    body:is(:not([data-role-check-pending]), .role-access-ready) .stats-grid > .stat-card:nth-child(2) .stat-icon { animation-delay: 520ms; }
-    body:is(:not([data-role-check-pending]), .role-access-ready) .stats-grid > .stat-card:nth-child(3) .stat-icon { animation-delay: 620ms; }
-    body:is(:not([data-role-check-pending]), .role-access-ready) .stats-grid > .stat-card:nth-child(4) .stat-icon { animation-delay: 720ms; }
+    body:is(:not([data-role-check-pending]), .role-access-ready) .stats-grid > .stat-card:nth-child(2) .stat-icon { animation-delay: 240ms; }
+    body:is(:not([data-role-check-pending]), .role-access-ready) .stats-grid > .stat-card:nth-child(3) .stat-icon { animation-delay: 279ms; }
+    body:is(:not([data-role-check-pending]), .role-access-ready) .stats-grid > .stat-card:nth-child(4) .stat-icon { animation-delay: 324ms; }
 
     /* A soft gold ring flashes out of each stat card as it lands. */
     body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card {
-        animation: mkapp-pop 800ms var(--mkapp-ease) backwards, mkapp-glow 1200ms ease-out 700ms backwards;
+        animation: mkapp-pop 360ms var(--mkapp-ease) backwards, mkapp-glow 140ms ease-out 140ms backwards;
     }
-    body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(1) { animation-delay: 120ms, 800ms; }
-    body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(2) { animation-delay: 220ms, 900ms; }
-    body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(3) { animation-delay: 320ms, 1000ms; }
-    body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(4) { animation-delay: 420ms, 1100ms; }
+    body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(1) { animation-delay: 120ms, 140ms; }
+    body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(2) { animation-delay: 220ms, 140ms; }
+    body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(3) { animation-delay: 320ms, 140ms; }
+    body:is(:not([data-role-check-pending]), .role-access-ready) .page-content > .stats-grid > .stat-card:nth-child(4) { animation-delay: 420ms, 140ms; }
 
     /* Sidebar: the logo spins in, the current page softly breathes. */
     body:is(:not([data-role-check-pending]), .role-access-ready) .sidebar .brand-logo {
-        animation: mkapp-spin-in 1000ms cubic-bezier(.34, 1.3, .64, 1) 100ms backwards;
+        animation: mkapp-spin-in 450ms cubic-bezier(.34, 1.3, .64, 1) 40ms backwards;
     }
     .sidebar-nav .nav-link.active {
         animation: mkapp-breathe 3.6s ease-in-out 1.4s infinite;
@@ -231,7 +231,7 @@
 
     /* Lists: the first rows of a student table cascade in. */
     .students-table tbody tr:nth-child(-n+14) {
-        animation: mkapp-row 520ms var(--mkapp-ease) backwards;
+        animation: mkapp-row 240ms var(--mkapp-ease) backwards;
     }
     .students-table tbody tr:nth-child(2)  { animation-delay: 40ms; }
     .students-table tbody tr:nth-child(3)  { animation-delay: 80ms; }
@@ -282,41 +282,41 @@
 @media screen and (prefers-reduced-motion: no-preference) {
 
     /* Titles are wiped in. */
-    main h1 { animation: mkapp-wipe 1000ms var(--mkapp-ease) 120ms backwards; }
+    main h1 { animation: mkapp-wipe 450ms var(--mkapp-ease) 48ms backwards; }
 
     /* Page headers and toolbars glide up first. */
     .classes-toolbar, .students-toolbar, .results-toolbar, .attendance-header, .page-header, .settings-header, .online-toolbar {
-        animation: mkapp-rise 800ms var(--mkapp-ease) 60ms backwards;
+        animation: mkapp-rise 360ms var(--mkapp-ease) 24ms backwards;
     }
 
     /* Summary cards pop in one after another. */
     .classes-stat-card, .class-summary-card, .result-summary-card, .completion-chart-card, .completion-students-card, .attendance-summary-card, .summary-card, .fees-placeholder-card, .online-welcome-card, .management-panel {
-        animation: mkapp-pop 850ms var(--mkapp-ease) backwards;
+        animation: mkapp-pop 382ms var(--mkapp-ease) backwards;
     }
     .classes-stat-card:nth-child(1), .class-summary-card:nth-child(1), .result-summary-card:nth-child(1), .completion-chart-card:nth-child(1), .completion-students-card:nth-child(1), .attendance-summary-card:nth-child(1), .summary-card:nth-child(1), .fees-placeholder-card:nth-child(1), .online-welcome-card:nth-child(1), .management-panel:nth-child(1) { animation-delay: 140ms; }
     .classes-stat-card:nth-child(2), .class-summary-card:nth-child(2), .result-summary-card:nth-child(2), .completion-chart-card:nth-child(2), .completion-students-card:nth-child(2), .attendance-summary-card:nth-child(2), .summary-card:nth-child(2), .fees-placeholder-card:nth-child(2), .online-welcome-card:nth-child(2), .management-panel:nth-child(2) { animation-delay: 230ms; }
     .classes-stat-card:nth-child(3), .class-summary-card:nth-child(3), .result-summary-card:nth-child(3), .completion-chart-card:nth-child(3), .completion-students-card:nth-child(3), .attendance-summary-card:nth-child(3), .summary-card:nth-child(3), .fees-placeholder-card:nth-child(3), .online-welcome-card:nth-child(3), .management-panel:nth-child(3) { animation-delay: 320ms; }
     .classes-stat-card:nth-child(4), .class-summary-card:nth-child(4), .result-summary-card:nth-child(4), .completion-chart-card:nth-child(4), .completion-students-card:nth-child(4), .attendance-summary-card:nth-child(4), .summary-card:nth-child(4), .fees-placeholder-card:nth-child(4), .online-welcome-card:nth-child(4), .management-panel:nth-child(4) { animation-delay: 410ms; }
-    .classes-stat-card:nth-child(5), .class-summary-card:nth-child(5), .result-summary-card:nth-child(5), .completion-chart-card:nth-child(5), .completion-students-card:nth-child(5), .attendance-summary-card:nth-child(5), .summary-card:nth-child(5), .fees-placeholder-card:nth-child(5), .online-welcome-card:nth-child(5), .management-panel:nth-child(5) { animation-delay: 500ms; }
-    .classes-stat-card:nth-child(6), .class-summary-card:nth-child(6), .result-summary-card:nth-child(6), .completion-chart-card:nth-child(6), .completion-students-card:nth-child(6), .attendance-summary-card:nth-child(6), .summary-card:nth-child(6), .fees-placeholder-card:nth-child(6), .online-welcome-card:nth-child(6), .management-panel:nth-child(6) { animation-delay: 590ms; }
+    .classes-stat-card:nth-child(5), .class-summary-card:nth-child(5), .result-summary-card:nth-child(5), .completion-chart-card:nth-child(5), .completion-students-card:nth-child(5), .attendance-summary-card:nth-child(5), .summary-card:nth-child(5), .fees-placeholder-card:nth-child(5), .online-welcome-card:nth-child(5), .management-panel:nth-child(5) { animation-delay: 240ms; }
+    .classes-stat-card:nth-child(6), .class-summary-card:nth-child(6), .result-summary-card:nth-child(6), .completion-chart-card:nth-child(6), .completion-students-card:nth-child(6), .attendance-summary-card:nth-child(6), .summary-card:nth-child(6), .fees-placeholder-card:nth-child(6), .online-welcome-card:nth-child(6), .management-panel:nth-child(6) { animation-delay: 266ms; }
 
     /* Main panels (lists, forms, settings sections) rise in behind the cards. */
     .classes-panel, .students-panel, .class-panel, .attendance-filter-panel, .attendance-chart-panel, .attendance-register-panel, .subjects-panel, .settings-card, .online-panel {
-        animation: mkapp-rise 900ms var(--mkapp-ease) 260ms backwards;
+        animation: mkapp-rise 405ms var(--mkapp-ease) 104ms backwards;
     }
     .classes-panel:nth-child(1), .students-panel:nth-child(1), .class-panel:nth-child(1), .attendance-filter-panel:nth-child(1), .attendance-chart-panel:nth-child(1), .attendance-register-panel:nth-child(1), .subjects-panel:nth-child(1), .settings-card:nth-child(1), .online-panel:nth-child(1) { animation-delay: 260ms; }
     .classes-panel:nth-child(2), .students-panel:nth-child(2), .class-panel:nth-child(2), .attendance-filter-panel:nth-child(2), .attendance-chart-panel:nth-child(2), .attendance-register-panel:nth-child(2), .subjects-panel:nth-child(2), .settings-card:nth-child(2), .online-panel:nth-child(2) { animation-delay: 370ms; }
     .classes-panel:nth-child(3), .students-panel:nth-child(3), .class-panel:nth-child(3), .attendance-filter-panel:nth-child(3), .attendance-chart-panel:nth-child(3), .attendance-register-panel:nth-child(3), .subjects-panel:nth-child(3), .settings-card:nth-child(3), .online-panel:nth-child(3) { animation-delay: 480ms; }
-    .classes-panel:nth-child(4), .students-panel:nth-child(4), .class-panel:nth-child(4), .attendance-filter-panel:nth-child(4), .attendance-chart-panel:nth-child(4), .attendance-register-panel:nth-child(4), .subjects-panel:nth-child(4), .settings-card:nth-child(4), .online-panel:nth-child(4) { animation-delay: 590ms; }
-    .classes-panel:nth-child(5), .students-panel:nth-child(5), .class-panel:nth-child(5), .attendance-filter-panel:nth-child(5), .attendance-chart-panel:nth-child(5), .attendance-register-panel:nth-child(5), .subjects-panel:nth-child(5), .settings-card:nth-child(5), .online-panel:nth-child(5) { animation-delay: 700ms; }
-    .classes-panel:nth-child(6), .students-panel:nth-child(6), .class-panel:nth-child(6), .attendance-filter-panel:nth-child(6), .attendance-chart-panel:nth-child(6), .attendance-register-panel:nth-child(6), .subjects-panel:nth-child(6), .settings-card:nth-child(6), .online-panel:nth-child(6) { animation-delay: 810ms; }
-    .classes-panel:nth-child(7), .students-panel:nth-child(7), .class-panel:nth-child(7), .attendance-filter-panel:nth-child(7), .attendance-chart-panel:nth-child(7), .attendance-register-panel:nth-child(7), .subjects-panel:nth-child(7), .settings-card:nth-child(7), .online-panel:nth-child(7) { animation-delay: 920ms; }
-    .classes-panel:nth-child(8), .students-panel:nth-child(8), .class-panel:nth-child(8), .attendance-filter-panel:nth-child(8), .attendance-chart-panel:nth-child(8), .attendance-register-panel:nth-child(8), .subjects-panel:nth-child(8), .settings-card:nth-child(8), .online-panel:nth-child(8) { animation-delay: 1030ms; }
+    .classes-panel:nth-child(4), .students-panel:nth-child(4), .class-panel:nth-child(4), .attendance-filter-panel:nth-child(4), .attendance-chart-panel:nth-child(4), .attendance-register-panel:nth-child(4), .subjects-panel:nth-child(4), .settings-card:nth-child(4), .online-panel:nth-child(4) { animation-delay: 266ms; }
+    .classes-panel:nth-child(5), .students-panel:nth-child(5), .class-panel:nth-child(5), .attendance-filter-panel:nth-child(5), .attendance-chart-panel:nth-child(5), .attendance-register-panel:nth-child(5), .subjects-panel:nth-child(5), .settings-card:nth-child(5), .online-panel:nth-child(5) { animation-delay: 315ms; }
+    .classes-panel:nth-child(6), .students-panel:nth-child(6), .class-panel:nth-child(6), .attendance-filter-panel:nth-child(6), .attendance-chart-panel:nth-child(6), .attendance-register-panel:nth-child(6), .subjects-panel:nth-child(6), .settings-card:nth-child(6), .online-panel:nth-child(6) { animation-delay: 364ms; }
+    .classes-panel:nth-child(7), .students-panel:nth-child(7), .class-panel:nth-child(7), .attendance-filter-panel:nth-child(7), .attendance-chart-panel:nth-child(7), .attendance-register-panel:nth-child(7), .subjects-panel:nth-child(7), .settings-card:nth-child(7), .online-panel:nth-child(7) { animation-delay: 414ms; }
+    .classes-panel:nth-child(8), .students-panel:nth-child(8), .class-panel:nth-child(8), .attendance-filter-panel:nth-child(8), .attendance-chart-panel:nth-child(8), .attendance-register-panel:nth-child(8), .subjects-panel:nth-child(8), .settings-card:nth-child(8), .online-panel:nth-child(8) { animation-delay: 464ms; }
 
     /* Classes and Subjects lists: rows cascade in. */
     .classes-table tbody tr:nth-child(-n+14),
     .table-wrapper tbody tr:nth-child(-n+14) {
-        animation: mkapp-row 520ms var(--mkapp-ease) backwards;
+        animation: mkapp-row 240ms var(--mkapp-ease) backwards;
     }
     .classes-table tbody tr:nth-child(2), .table-wrapper tbody tr:nth-child(2) { animation-delay: 40ms; }
     .classes-table tbody tr:nth-child(3), .table-wrapper tbody tr:nth-child(3) { animation-delay: 80ms; }
@@ -327,13 +327,13 @@
 
     /* Icons on those cards bounce in, then wiggle on hover. */
     .classes-stat-icon, .summary-icon, .panel-icon {
-        animation: mkapp-icon 900ms cubic-bezier(.34, 1.56, .64, 1) 380ms backwards;
+        animation: mkapp-icon 405ms cubic-bezier(.34, 1.56, .64, 1) 140ms backwards;
         transition: rotate 450ms var(--mkapp-ease), scale 450ms var(--mkapp-ease);
     }
 
     /* The side menu (phones and every page using the shared header): links slide in each time it opens. */
     .markaz-shell-sidebar.open nav a {
-        animation: mkapp-slide 520ms var(--mkapp-ease) backwards;
+        animation: mkapp-slide 240ms var(--mkapp-ease) backwards;
     }
     .markaz-shell-sidebar.open nav a:nth-child(1) { animation-delay: 60ms; }
     .markaz-shell-sidebar.open nav a:nth-child(2) { animation-delay: 100ms; }
@@ -345,7 +345,7 @@
 
     /* Tabs and settings sections that appear when selected glide in. */
     .online-tab-panel:not([hidden]) {
-        animation: mkapp-rise 520ms var(--mkapp-ease) backwards;
+        animation: mkapp-rise 240ms var(--mkapp-ease) backwards;
     }
 }
 

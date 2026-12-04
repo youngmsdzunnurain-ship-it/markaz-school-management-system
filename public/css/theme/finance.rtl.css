@@ -1,0 +1,582 @@
+/* ==========================================================================
+   MARKAZ right-to-left layout for finance.html: GENERATED FILE. Do not edit by hand.
+   Built by tools/i18n/build-rtl.mjs from the stylesheets this page loads.
+   Applies only when <html dir="rtl"> (Arabic). Hand-written details: rtl-extras.css.
+   ========================================================================== */
+/* ---- css/finance.css ---- */
+html[dir="rtl"] .finance-sidebar {
+    inset: 0 0 0 auto;
+    background: linear-gradient(-180deg,#123d2a,var(--deep));
+    left: auto;
+    right: 0
+}
+html[dir="rtl"] .nav {
+    text-align: right
+}
+html[dir="rtl"] .nav.active {
+    box-shadow: inset -3px 0 var(--gold)
+}
+html[dir="rtl"] .main {
+    margin-left: 0;
+    margin-right: 248px
+}
+html[dir="rtl"] th {
+    text-align: right
+}
+@media (max-width:720px) {
+    html[dir="rtl"] .finance-sidebar {
+        left: auto;
+        right: 0
+    }
+    html[dir="rtl"] .main {
+        margin-left: 0;
+        margin-right: 0
+    }
+}
+html[dir="rtl"] .nav.nav-link {
+    text-align: right
+}
+@media (max-width:850px) {
+    html[dir="rtl"] .sidebar {
+        transform: translateX(105%);
+        left: auto;
+        right: 0
+    }
+}
+html[dir="rtl"] .sidebar {
+    left: auto;
+    right: 0
+}
+html[dir="rtl"] .topbar {
+    background: linear-gradient(-90deg,#a9cbb4,#e6d9a4 70%,#efe9d2)
+}
+html[dir="rtl"] .dashboard-footer::before {
+    background: linear-gradient(-90deg,#17643a,#c8a43a)
+}
+@media (max-width:850px) {
+    html[dir="rtl"] .sidebar {
+        transform: translateX(100%);
+        left: auto;
+        right: 0
+    }
+}
+html[dir="rtl"] .chart-legend {
+    margin-left: 0;
+    margin-right: 58px
+}
+@media (max-width:560px) {
+    html[dir="rtl"] .chart-legend {
+        margin-left: 0;
+        margin-right: 8px
+    }
+}
+@media (min-width:851px) {
+    html[dir="rtl"] .sidebar {
+        left: auto;
+        right: 0
+    }
+}
+html[dir="rtl"] body.finance-workspace-page .finance-sidebar-nav {
+    padding-left: 5px;
+    padding-right: 0
+}
+html[dir="rtl"] body.finance-workspace-page .finance-nav-link {
+    text-align: right
+}
+html[dir="rtl"] body.finance-workspace-page .topbar {
+    background: linear-gradient(-90deg,#a9cbb4,#e6d9a4 70%,#efe9d2)
+}
+@media (max-width:850px) {
+    html[dir="rtl"] body.finance-workspace-page .sidebar {
+        inset: 0 0 0 auto;
+        transform: translateX(105%);
+        left: auto;
+        right: 0
+    }
+}
+@media (max-width:850px) {
+    html[dir="rtl"] body.finance-workspace-page .sidebar {
+        transform: translateX(105%)
+    }
+}
+html[dir="rtl"] .student-fees-period {
+    background: linear-gradient(-135deg,var(--white),color-mix(in srgb,var(--green) 5%,var(--white)))
+}
+html[dir="rtl"] .student-fees-search i {
+    left: auto;
+    right: 12px
+}
+html[dir="rtl"] .student-fees-search input {
+    padding-left: 0;
+    padding-right: 34px
+}
+html[dir="rtl"] .student-fees-period {
+    background: linear-gradient(-125deg,#f8fbf6 0%,#fff 62%,#f5f8ef 100%)
+}
+html[dir="rtl"] .student-fees-section-switcher {
+    background: linear-gradient(-120deg,#f5f8f2,#fff)
+}
+html[dir="rtl"] .student-fee-section.active {
+    background: linear-gradient(-135deg,#eaf4eb,#f8f8ed)
+}
+html[dir="rtl"] .currency-field>span {
+    left: auto;
+    right: 11px
+}
+html[dir="rtl"] .student-fees-rates-table .currency-field input {
+    padding-left: 0;
+    padding-right: 27px
+}
+html[dir="rtl"] .student-fees-summary>div {
+    background: linear-gradient(-145deg,#f8faf6,#fff)
+}
+@media (max-width:850px) {
+    html[dir="rtl"] body.finance-workspace-page .topbar .menu-button {
+        background: linear-gradient(-145deg,#17643a,#0d2b1c)
+    }
+}
+@media (max-width:850px) {
+    html[dir="rtl"] body.finance-workspace-page .topbar>.finance-menu-control {
+        background: linear-gradient(-145deg,#17643a,#0d2b1c)
+    }
+}
+html[dir="rtl"] .recent-payments-table .recent-payment-amount {
+    text-align: left
+}
+html[dir="rtl"] .receipt-history-table th,
+html[dir="rtl"] .receipt-history-table td {
+    text-align: right
+}
+html[dir="rtl"] #financeAuditPanel .finance-audit-table th,
+html[dir="rtl"] #financeAuditPanel .finance-audit-table td {
+    text-align: right
+}
+html[dir="rtl"] #tab-payroll .finance-staff-delete {
+    margin-left: 0;
+    margin-right: 7px
+}
+html[dir="rtl"] #tab-payroll #staffRows details small {
+    border-left: 0;
+    border-right: 2px solid #d5e5d8;
+    border-radius: 8px 0 0 8px
+}
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form {
+    direction: ltr;
+    text-align: left
+}
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form label {
+    text-align: left
+}
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form input,
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form select,
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form textarea {
+    text-align: left
+}
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form .panel-heading {
+    direction: ltr
+}
+html[dir="rtl"] body.finance-workspace-page .topbar>div:not(.finance-menu-control) {
+    text-align: right
+}
+html[dir="rtl"] .finance-workspace-page .topbar>.finance-title-group {
+    text-align: right;
+    margin-left: auto;
+    margin-right: 12px
+}
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form {
+    direction: rtl;
+    text-align: right
+}
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form label {
+    text-align: right;
+    direction: rtl
+}
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form input,
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form select,
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form textarea {
+    text-align: right;
+    direction: rtl
+}
+html[dir="rtl"] #tab-payments #paymentForm.payment-record-form .panel-heading {
+    direction: rtl;
+    text-align: right
+}
+html[dir="rtl"] .student-statement-disclosure .disclosure-hint {
+    margin-left: 0;
+    margin-right: auto
+}
+html[dir="rtl"] .finance-workspace-page .topbar>div {
+    text-align: right
+}
+html[dir="rtl"] .finance-workspace-page .topbar h1 {
+    text-align: right
+}
+html[dir="rtl"] .student-fees-register-disclosure>summary,
+html[dir="rtl"] .fee-report-disclosure>summary {
+    background: linear-gradient(-90deg,#f8f4e7,#edf6ef)
+}
+html[dir="rtl"] .finance-workspace-page .topbar>.finance-title-group {
+    text-align: right
+}
+html[dir="rtl"] .finance-workspace-page .topbar>.finance-title-group h1 {
+    text-align: right
+}
+html[dir="rtl"] .finance-workspace-page .topbar>.topbar-actions {
+    margin-left: 0;
+    margin-right: auto
+}
+html[dir="rtl"] .finance-workspace-page .topbar>.topbar-actions .admin-profile-wrap {
+    margin-left: 0;
+    margin-right: auto
+}
+html[dir="rtl"] .finance-workspace-page .topbar>.topbar-actions .profile-dropdown {
+    left: 0;
+    right: auto
+}
+@media (max-width:850px) {
+    html[dir="rtl"] .finance-workspace-page .topbar>.topbar-actions {
+        margin-left: 0;
+        margin-right: auto !important
+    }
+}
+/* ---- css/dashboard-2026.css ---- */
+html[dir="rtl"] .skip-link {
+    left: auto;
+    right: -9999px
+}
+html[dir="rtl"] .skip-link:focus {
+    left: auto;
+    right: 8px
+}
+html[dir="rtl"] .sidebar {
+    background: linear-gradient(-180deg,#145035,#0e3724);
+    left: auto;
+    right: 0
+}
+html[dir="rtl"] .nav-link.active::before {
+    left: auto;
+    right: 0
+}
+html[dir="rtl"] .topbar {
+    background: linear-gradient(-90deg,#a9cbb4,#e6d9a4 70%,#efe9d2)
+}
+html[dir="rtl"] .topbar-actions {
+    margin-left: 0;
+    margin-right: auto
+}
+html[dir="rtl"] .admin-profile-button {
+    padding-left: 14px;
+    padding-right: 6px
+}
+html[dir="rtl"] .admin-profile-button[aria-expanded="true"] .admin-profile-arrow {
+    transform: rotate(-180deg)
+}
+html[dir="rtl"] .profile-dropdown {
+    left: 0;
+    right: auto
+}
+html[dir="rtl"] .profile-dropdown-item {
+    text-align: right
+}
+html[dir="rtl"] .dashboard-footer::before {
+    background: linear-gradient(-90deg,#17643a,#c8a43a)
+}
+html[dir="rtl"] .welcome-card {
+    background: linear-gradient(-90deg,#14472f,#1d6b45)
+}
+html[dir="rtl"] .welcome-card::before {
+    left: auto;
+    right: 0
+}
+html[dir="rtl"] .welcome-card::after {
+    left: -30px;
+    right: auto
+}
+html[dir="rtl"] .dashboard-attendance-empty {
+    border-left: 0;
+    border-right: 4px solid var(--gold)
+}
+html[dir="rtl"] .dashboard-attendance-empty a {
+    margin-left: 0;
+    margin-right: auto
+}
+html[dir="rtl"] .dashboard-attendance-donut-wrap {
+    padding-left: 0;
+    padding-right: 24px
+}
+html[dir="rtl"] .dashboard-attendance-stats {
+    padding-left: 24px;
+    padding-right: 20px
+}
+html[dir="rtl"] .dashboard-attendance-rate-key i::after {
+    margin-left: 0;
+    margin-right: -5px;
+    left: auto;
+    right: 50%
+}
+html[dir="rtl"] .dashboard-attendance-footnote {
+    border-left: 0;
+    border-right: 4px solid var(--gold)
+}
+html[dir="rtl"] .quick-actions button {
+    text-align: right
+}
+@media (max-width:850px) {
+    html[dir="rtl"] .sidebar {
+        transform: translateX(100%);
+        left: auto;
+        right: 0
+    }
+}
+html[dir="rtl"] .sidebar-user .logout-button {
+    margin-left: 0;
+    margin-right: auto
+}
+html[dir="rtl"] .management-dashboard-profile-copy small i {
+    margin-left: 4px;
+    margin-right: 0
+}
+html[dir="rtl"] .management-dashboard-profile {
+    background: linear-gradient(-145deg, #ffffff 0%, #f7fbf6 100%)
+}
+html[dir="rtl"] .management-dashboard-profile::before {
+    background: linear-gradient(-90deg, #1d6039, #c5a45d)
+}
+html[dir="rtl"] .topbar>.topbar-actions {
+    margin-left: 0;
+    margin-right: auto
+}
+html[dir="rtl"] .welcome-cap {
+    left: 58px;
+    right: auto
+}
+@media (max-width:850px) {
+    html[dir="rtl"] .welcome-cap {
+        left: 22px;
+        right: auto
+    }
+    html[dir="rtl"] .welcome-card {
+        padding-left: 90px;
+        padding-right: 20px
+    }
+}
+@media (max-width:480px) {
+    html[dir="rtl"] .welcome-cap {
+        left: 14px;
+        right: auto
+    }
+    html[dir="rtl"] .welcome-card {
+        padding-left: 68px;
+        padding-right: 20px
+    }
+}
+@media (hover:hover) {
+    html[dir="rtl"] .stat-card:hover .stat-icon {
+        transform: rotate(6deg) scale(1.06)
+    }
+}
+html[dir="rtl"] .management-dashboard-profile {
+    background: linear-gradient(-150deg, #ffffff 0%, #f4f8f1 100%)
+}
+html[dir="rtl"] .management-dashboard-profile-body {
+    background: linear-gradient(-120deg, #ffffff 0%, #f8faf5 100%)
+}
+/* ---- css/app-watermark.css ---- */
+html[dir="rtl"] .sidebar {
+    background: linear-gradient(-180deg, #123d2a 0%, #0d2b1c 100%) !important
+}
+html[dir="rtl"] body > .sidebar {
+    background: linear-gradient(-180deg, #123d2a 0%, #0d2b1c 100%) !important
+}
+/* ---- css/website-image-polish.css ---- */
+html[dir="rtl"] .website-image-preview {
+    background: linear-gradient(-145deg, #f5f8f5, #eaf1eb)
+}
+/* ---- css/app-motion-2026.css ---- */
+@media screen and (prefers-reduced-motion: no-preference) {
+    html[dir="rtl"] .mk-auth .btn:hover .icon {
+        translate: -5px 0
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html[dir="rtl"] .sidebar-nav .nav-link:hover > i,
+html[dir="rtl"] .markaz-shell-sidebar nav a:hover > i {
+        translate: -3px 0
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html[dir="rtl"] .stat-card:hover .stat-icon,
+html[dir="rtl"] .progress-card:hover .progress-card-icon {
+        rotate: 9deg
+    }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html[dir="rtl"] .classes-stat-card:hover .classes-stat-icon,
+html[dir="rtl"] .attendance-summary-card:hover .summary-icon,
+html[dir="rtl"] .summary-card:hover .panel-icon {
+        rotate: 9deg
+    }
+}
+/* ---- css/page-header-2026.css ---- */
+html[dir="rtl"][lang] body:not(#mkhdr) .students-topbar,
+html[dir="rtl"][lang] body:not(#mkhdr) .classes-topbar,
+html[dir="rtl"][lang] body:not(#mkhdr) .class-topbar,
+html[dir="rtl"][lang] body:not(#mkhdr) .settings-header,
+html[dir="rtl"][lang] body:not(#mkhdr) .attendance-header,
+html[dir="rtl"][lang] body:not(#mkhdr) .class-subjects-page .page-header,
+html[dir="rtl"][lang] body:not(#mkhdr) .welcome-card,
+html[dir="rtl"][lang] body:not(#mkhdr) .online-welcome-card,
+html[dir="rtl"][lang] body:not(#mkhdr) .fees-placeholder-top,
+html[dir="rtl"][lang] body:not(#mkhdr) .print-results-header,
+html[dir="rtl"][lang] body:not(#mkhdr) .calendar-header {
+    background: radial-gradient(120% 150% at 16% -10%, rgba(230, 194, 106, .22), transparent 48%),
+        linear-gradient(-135deg, #071f15 0%, #0c3a27 46%, #15603f 100%) !important
+}
+html[dir="rtl"][lang] body:not(#mkhdr) .students-topbar::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .classes-topbar::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .class-topbar::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .settings-header::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .attendance-header::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .class-subjects-page .page-header::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .welcome-card::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .online-welcome-card::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .fees-placeholder-top::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .print-results-header::before,
+html[dir="rtl"][lang] body:not(#mkhdr) .calendar-header::before {
+    background: radial-gradient(1.4px 1.4px at 92% 24%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 83% 66%, #fff 99%, transparent),
+        radial-gradient(1.2px 1.2px at 73% 16%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 62% 74%, #fff 99%, transparent),
+        radial-gradient(1.3px 1.3px at 54% 30%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 42% 12%, #fff 99%, transparent),
+        radial-gradient(1.2px 1.2px at 34% 56%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 24% 20%, #fff 99%, transparent),
+        radial-gradient(1.3px 1.3px at 10% 40%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 5% 12%, #fff 99%, transparent) !important
+}
+html[dir="rtl"][lang] body:not(#mkhdr) .students-topbar::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .classes-topbar::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .class-topbar::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .settings-header::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .attendance-header::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .class-subjects-page .page-header::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .welcome-card::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .online-welcome-card::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .fees-placeholder-top::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .print-results-header::after,
+html[dir="rtl"][lang] body:not(#mkhdr) .calendar-header::after {
+    background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 190%22 preserveAspectRatio=%22xMaxYMax meet%22%3E%3Ccircle cx=%22300%22 cy=%22104%22 r=%2292%22 fill=%22%23fff3c8%22 opacity=%22.07%22/%3E%3Ccircle cx=%22300%22 cy=%22104%22 r=%2266%22 fill=%22%23fff3c8%22 opacity=%22.10%22/%3E%3Ccircle cx=%22300%22 cy=%22104%22 r=%2246%22 fill=%22%23fff6d8%22 opacity=%22.10%22/%3E%3Ccircle cx=%2260%22 cy=%2226%22 r=%221.3%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22118%22 cy=%2260%22 r=%221%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22176%22 cy=%2218%22 r=%221.2%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22236%22 cy=%2244%22 r=%221%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22402%22 cy=%2222%22 r=%221.2%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22452%22 cy=%2258%22 r=%221%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22520%22 cy=%2230%22 r=%221.3%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22566%22 cy=%2270%22 r=%221%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Ccircle cx=%22344%22 cy=%2216%22 r=%221%22 fill=%22%23fff%22 opacity=%22.85%22/%3E%3Cpath d=%22M0 190 L0 150 Q40 122 92 142 Q134 114 192 140 Q252 118 300 144 Q352 118 410 140 Q470 112 522 138 Q572 122 600 142 L600 190 Z%22 fill=%22%230f5a3a%22 opacity=%22.55%22/%3E%3Cpath d=%22M128.0 176 C128.0 162.5 136.8 152.0 150 146 C163.2 152.0 172.0 162.5 172.0 176 Z%22 fill=%22%2306241a%22/%3E%3Cpath d=%22M428.0 176 C428.0 162.5 436.8 152.0 450 146 C463.2 152.0 472.0 162.5 472.0 176 Z%22 fill=%22%2306241a%22/%3E%3Cpath d=%22M188.0 164 C188.0 141.5 201.6 124.0 222 114 C242.4 124.0 256.0 141.5 256.0 164 Z%22 fill=%22%2306241a%22/%3E%3Crect x=%22221%22 y=%2298%22 width=%222%22 height=%2217%22 fill=%22%2306241a%22/%3E%3Ccircle cx=%22222%22 cy=%2295%22 r=%224.6%22 fill=%22%23e6c26a%22/%3E%3Ccircle cx=%22223.9%22 cy=%2294%22 r=%223.9%22 fill=%22%2306241a%22/%3E%3Cpath d=%22M344.0 164 C344.0 141.5 357.6 124.0 378 114 C398.4 124.0 412.0 141.5 412.0 164 Z%22 fill=%22%2306241a%22/%3E%3Crect x=%22377%22 y=%2298%22 width=%222%22 height=%2217%22 fill=%22%2306241a%22/%3E%3Ccircle cx=%22378%22 cy=%2295%22 r=%224.6%22 fill=%22%23e6c26a%22/%3E%3Ccircle cx=%22379.9%22 cy=%2294%22 r=%223.9%22 fill=%22%2306241a%22/%3E%3Cpath d=%22M252.0 156 C252.0 118.19999999999999 271.2 88.8 300 72 C328.8 88.8 348.0 118.19999999999999 348.0 156 Z%22 fill=%22%2306241a%22/%3E%3Crect x=%22299%22 y=%2256%22 width=%222%22 height=%2217%22 fill=%22%2306241a%22/%3E%3Ccircle cx=%22300%22 cy=%2253%22 r=%224.6%22 fill=%22%23e6c26a%22/%3E%3Ccircle cx=%22301.9%22 cy=%2252%22 r=%223.9%22 fill=%22%2306241a%22/%3E%3Crect x=%2293.0%22 y=%2296%22 width=%2210%22 height=%2294%22 fill=%22%2306241a%22/%3E%3Crect x=%2289.0%22 y=%22104%22 width=%2218%22 height=%225%22 rx=%221.5%22 fill=%22%2306241a%22/%3E%3Crect x=%2291.0%22 y=%2292%22 width=%2214%22 height=%225%22 rx=%221.5%22 fill=%22%2306241a%22/%3E%3Cpath d=%22M92.0 92 Q98 72 104.0 92 Z%22 fill=%22%2306241a%22/%3E%3Crect x=%2297.2%22 y=%2261%22 width=%221.6%22 height=%2213%22 fill=%22%2306241a%22/%3E%3Ccircle cx=%2298%22 cy=%2259%22 r=%223%22 fill=%22%23e6c26a%22/%3E%3Ccircle cx=%2299.4%22 cy=%2258.4%22 r=%222.5%22 fill=%22%230b3a28%22/%3E%3Crect x=%2296.7%22 y=%22118%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%2296.7%22 y=%22142%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%2296.7%22 y=%22166%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22185.0%22 y=%22118%22 width=%2210%22 height=%2272%22 fill=%22%2306241a%22/%3E%3Crect x=%22181.0%22 y=%22126%22 width=%2218%22 height=%225%22 rx=%221.5%22 fill=%22%2306241a%22/%3E%3Crect x=%22183.0%22 y=%22114%22 width=%2214%22 height=%225%22 rx=%221.5%22 fill=%22%2306241a%22/%3E%3Cpath d=%22M184.0 114 Q190 94 196.0 114 Z%22 fill=%22%2306241a%22/%3E%3Crect x=%22189.2%22 y=%2283%22 width=%221.6%22 height=%2213%22 fill=%22%2306241a%22/%3E%3Ccircle cx=%22190%22 cy=%2281%22 r=%223%22 fill=%22%23e6c26a%22/%3E%3Ccircle cx=%22191.4%22 cy=%2280.4%22 r=%222.5%22 fill=%22%230b3a28%22/%3E%3Crect x=%22188.7%22 y=%22140%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22188.7%22 y=%22164%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22188.7%22 y=%22188%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22405.0%22 y=%22118%22 width=%2210%22 height=%2272%22 fill=%22%2306241a%22/%3E%3Crect x=%22401.0%22 y=%22126%22 width=%2218%22 height=%225%22 rx=%221.5%22 fill=%22%2306241a%22/%3E%3Crect x=%22403.0%22 y=%22114%22 width=%2214%22 height=%225%22 rx=%221.5%22 fill=%22%2306241a%22/%3E%3Cpath d=%22M404.0 114 Q410 94 416.0 114 Z%22 fill=%22%2306241a%22/%3E%3Crect x=%22409.2%22 y=%2283%22 width=%221.6%22 height=%2213%22 fill=%22%2306241a%22/%3E%3Ccircle cx=%22410%22 cy=%2281%22 r=%223%22 fill=%22%23e6c26a%22/%3E%3Ccircle cx=%22411.4%22 cy=%2280.4%22 r=%222.5%22 fill=%22%230b3a28%22/%3E%3Crect x=%22408.7%22 y=%22140%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22408.7%22 y=%22164%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22408.7%22 y=%22188%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22497.0%22 y=%2296%22 width=%2210%22 height=%2294%22 fill=%22%2306241a%22/%3E%3Crect x=%22493.0%22 y=%22104%22 width=%2218%22 height=%225%22 rx=%221.5%22 fill=%22%2306241a%22/%3E%3Crect x=%22495.0%22 y=%2292%22 width=%2214%22 height=%225%22 rx=%221.5%22 fill=%22%2306241a%22/%3E%3Cpath d=%22M496.0 92 Q502 72 508.0 92 Z%22 fill=%22%2306241a%22/%3E%3Crect x=%22501.2%22 y=%2261%22 width=%221.6%22 height=%2213%22 fill=%22%2306241a%22/%3E%3Ccircle cx=%22502%22 cy=%2259%22 r=%223%22 fill=%22%23e6c26a%22/%3E%3Ccircle cx=%22503.4%22 cy=%2258.4%22 r=%222.5%22 fill=%22%230b3a28%22/%3E%3Crect x=%22500.7%22 y=%22118%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22500.7%22 y=%22142%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22500.7%22 y=%22166%22 width=%222.6%22 height=%227%22 rx=%221.3%22 fill=%22%23e6c26a%22 opacity=%22.85%22/%3E%3Crect x=%22246%22 y=%22152%22 width=%22108%22 height=%2238%22 fill=%22%2306241a%22/%3E%3Crect x=%22120%22 y=%22170%22 width=%22360%22 height=%2220%22 fill=%22%2306241a%22/%3E%3Crect x=%220%22 y=%22178%22 width=%22600%22 height=%2212%22 fill=%22%23041a12%22/%3E%3Cpath d=%22M264 190 L264 170 Q271 160 278 170 L278 190 Z%22 fill=%22%23e6c26a%22 opacity=%22.55%22/%3E%3Cpath d=%22M286 190 L286 170 Q293 160 300 170 L300 190 Z%22 fill=%22%23e6c26a%22 opacity=%22.55%22/%3E%3Cpath d=%22M308 190 L308 170 Q315 160 322 170 L322 190 Z%22 fill=%22%23e6c26a%22 opacity=%22.55%22/%3E%3Cpath d=%22M330 190 L330 170 Q337 160 344 170 L344 190 Z%22 fill=%22%23e6c26a%22 opacity=%22.55%22/%3E%3Crect x=%220%22 y=%22177%22 width=%22600%22 height=%221.2%22 fill=%22%23e6c26a%22 opacity=%22.55%22/%3E%3C/svg%3E") no-repeat left bottom / auto 100% !important;
+    left: 0 !important;
+    right: auto !important
+}
+html[dir="rtl"][lang] body:not(#mkhdr) :is(.students-topbar, .classes-topbar, .class-topbar, .settings-header, .attendance-header, .class-subjects-page .page-header, .welcome-card, .online-welcome-card, .fees-placeholder-top, .print-results-header, .calendar-header) :is(.eyebrow, [class*="eyebrow"]):not(:empty)::before {
+    background: linear-gradient(-90deg, #e6c26a, transparent)
+}
+html[dir="rtl"][lang] body:not(#mkhdr) :is(.topbar, .markaz-management-shell) {
+    background: linear-gradient(-90deg, #08261a 0%, #0f3b29 55%, #165a3b 100%) !important
+}
+html[dir="rtl"][lang] body:not(#mkhdr) :is(.admin-profile-button, .markaz-shell-profile) {
+    padding-left: 16px;
+    padding-right: 5px
+}
+html[dir="rtl"][dir="rtl"] body :is(.admin-profile-button, .markaz-shell-profile) {
+    padding-left: 5px;
+    padding-right: 16px
+}
+@media (max-width:850px) {
+    html[dir="rtl"][lang] body.finance-workspace-page:not(#mkhdr) .topbar>.finance-menu-control {
+        background: linear-gradient(-145deg,#17643a,#0d2b1c) !important
+    }
+}
+/* ---- css/dashboard-polish-2026.css ---- */
+html[dir="rtl"][lang] body:not(#mkp) :is(.result-progress-section, .dashboard-class-chart-card, .dashboard-attendance-panel, .dashboard-exam-section > section, #teacherAssignmentsSection) {
+    background: radial-gradient(120% 80% at 0% 0%, rgba(230, 194, 106, .10), transparent 55%),
+        linear-gradient(-180deg, #ffffff 0%, #f7fbf8 100%)
+}
+html[dir="rtl"][lang] body:not(#mkp) .completion-badge {
+    background: linear-gradient(-180deg, #fff8df, #f6e7b4)
+}
+html[dir="rtl"][lang] body:not(#mkp) .teacher-assignment-card {
+    background: linear-gradient(-180deg, #fff, #f7fbf8)
+}
+@media screen {
+    html[dir="rtl"][data-theme="dark"] body:not(#mkp) :is(.result-progress-section, .dashboard-class-chart-card, .dashboard-attendance-panel, .dashboard-exam-section > section, #teacherAssignmentsSection, .teacher-assignment-card) {
+        background: radial-gradient(120% 80% at 0% 0%, rgba(230, 194, 106, .07), transparent 55%), linear-gradient(-180deg, #1f2b25, #1a241f)
+    }
+}
+html[dir="rtl"][lang] body.online-workspace-page:not(#mkp) .online-stat-grid > * {
+    background: linear-gradient(-180deg, #fff, #f7fbf8)
+}
+@media screen {
+    html[dir="rtl"][data-theme="dark"] body.online-workspace-page:not(#mkp) .online-stat-grid > * {
+        background: linear-gradient(-180deg, #1f2b25, #1a241f)
+    }
+}
+/* ---- css/finance-extras.css ---- */
+html[dir="rtl"] body.finance-workspace-page .notice {
+    transform: translateX(50%);
+    left: auto;
+    right: 50%
+}
+html[dir="rtl"] .finance-tool-search i {
+    left: auto;
+    right: 12px
+}
+html[dir="rtl"] .finance-tool-search input {
+    padding-left: 0;
+    padding-right: 33px
+}
+html[dir="rtl"] .finance-tool-buttons {
+    margin-left: 0;
+    margin-right: auto
+}
+html[dir="rtl"] .finance-tool-btn i {
+    margin-left: 6px;
+    margin-right: 0
+}
+html[dir="rtl"] .finance-view-label {
+    margin-left: 4px;
+    margin-right: 0
+}
+html[dir="rtl"] .is-loading {
+    background: linear-gradient(-100deg,#eef3ee 30%,#f8fbf8 50%,#eef3ee 70%)
+}
+@media (max-width:760px) {
+    html[dir="rtl"] .finance-tool-buttons {
+        margin-left: 0;
+        margin-right: 0
+    }
+    html[dir="rtl"] table.finance-stack tbody td {
+        text-align: right !important;
+        padding-left: 0 !important;
+        padding-right: 44% !important
+    }
+    html[dir="rtl"] table.finance-stack tbody td::before {
+        left: auto;
+        right: 0
+    }
+    html[dir="rtl"] table.finance-stack tbody td[data-label=""] {
+        padding-left: 0;
+        padding-right: 0 !important
+    }
+    html[dir="rtl"] table.finance-stack tbody td[colspan] {
+        padding-left: 0;
+        padding-right: 0 !important
+    }
+}
+html[dir="rtl"] body.finance-workspace-page .topbar > .finance-title-group {
+    margin-left: 0;
+    margin-right: 0
+}
+html[dir="rtl"] body.finance-workspace-page .topbar > .topbar-actions {
+    margin-left: 0 !important;
+    margin-right: auto !important
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    html[dir="rtl"] body.finance-workspace-page .metric:hover .metric-icon {
+        rotate: 9deg
+    }
+    html[dir="rtl"] body.finance-workspace-page .finance-nav-link:hover > i {
+        translate: -3px 0
+    }
+}

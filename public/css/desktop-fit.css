@@ -145,3 +145,13 @@
 @media screen {
   html body :is(button, [role=button], input[type=button], input[type=submit]):not(#_) { min-height: 24px; min-width: 24px; }
 }
+
+/* ==========================================================================
+   Instant taps: no double-tap-zoom wait on links and controls (standard
+   "touch-action: manipulation"), plus a clear pressed state so a tap feels immediate.
+   ========================================================================== */
+a, button, [role="button"], summary, label, select, input, textarea { touch-action: manipulation; }
+@media (hover: none) { a, button, [role="button"] { -webkit-tap-highlight-color: rgba(23, 100, 58, .14); } }
+@media screen and (prefers-reduced-motion: no-preference) {
+  :is(a, button, [role="button"]):active { opacity: .88; transition-duration: 60ms; }
+}
