@@ -127,6 +127,7 @@
                             <label class="account-check"><input type="checkbox" id="managementCanAttendance"> Attendance — dashboard charts, school-wide summaries, reports and attendance workspace</label>
                             <label class="account-check"><input type="checkbox" id="managementCanStudents"> Students — view, add, edit and manage student records</label>
                             <label class="account-check"><input type="checkbox" id="managementCanSchoolFees"> School Fees — reserved access for the school-fees module</label>
+                            <label class="account-check"><input type="checkbox" id="managementCanCalendar"> Calendar — create, edit and delete school calendar events</label>
                             <small>Each Management account receives only the sections selected here. You can assign different access to each manager.</small>
                         </fieldset>
                     </div>
@@ -197,6 +198,7 @@
     const managementAttendancePermission = $('#managementCanAttendance');
     const managementStudentsPermission = $('#managementCanStudents');
     const managementSchoolFeesPermission = $('#managementCanSchoolFees');
+    const managementCalendarPermission = $('#managementCanCalendar');
     const attendancePermissionWrap = $('#accountAttendancePermission');
     const attendancePermission = $('#accountCanTakeAttendance');
     const documentPermissionsWrap = $('#accountTeacherDocumentPermissions');
@@ -621,6 +623,7 @@ populateStudents(account.student_id || '');
         managementAttendancePermission.checked = Boolean(account.permissions && account.permissions.management_attendance);
         managementStudentsPermission.checked = Boolean(account.permissions && account.permissions.management_students);
         managementSchoolFeesPermission.checked = Boolean(account.permissions && account.permissions.management_school_fees);
+        managementCalendarPermission.checked = Boolean(account.permissions && account.permissions.management_calendar);
         onlineClassPermission.checked = Boolean(account.permissions && account.permissions.online_class_access);
         const groupedAssignments = new Map();
         (account.assignments || []).forEach(assignment => {
@@ -767,7 +770,8 @@ populateStudents(account.student_id || '');
             management_permissions: role.value === 'management' ? {
                 attendance: managementAttendancePermission.checked,
                 students: managementStudentsPermission.checked,
-                school_fees: managementSchoolFeesPermission.checked
+                school_fees: managementSchoolFeesPermission.checked,
+                calendar: managementCalendarPermission.checked
             } : {},
         };
 

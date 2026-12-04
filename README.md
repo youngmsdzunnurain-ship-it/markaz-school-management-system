@@ -43,6 +43,24 @@ The Online Learning module is not the same thing as the school's daily attendanc
 
 The exact scoring limits and grading/remark rules should be confirmed in the live Settings and subject configuration; do not assume every school uses identical values merely from this README.
 
+### Calendar browser notifications (Web Push)
+
+- Staff and Online Learning students can opt in separately from their own signed-in portal/device. Notifications are delivered by browser push and can appear while the browser is in the background; users must grant browser notification permission and their device must be online.
+- Configure HTTPS on the production domain. Install PHP dependencies with `composer install --no-dev --optimize-autoloader` (the `minishlink/web-push` package is required).
+- Generate VAPID keys once using `php -r "require 'vendor/autoload.php'; print_r(\\Minishlink\\WebPush\\VAPID::createVapidKeys());"`. Store the returned public/private keys as server environment variables `MARKAZ_VAPID_PUBLIC_KEY` and `MARKAZ_VAPID_PRIVATE_KEY`; set `MARKAZ_VAPID_SUBJECT` to a monitored contact URI such as `mailto:markazilquran@gmail.com`. Keep the private key secret and never commit it.
+- Apply `database/migrations/20261202_markaz_web_push.sql` after the school-calendar migration. The calendar push subscription API stores browser endpoints and encryption keys against the authenticated staff or Online Learning student account.
+- Publishing a new event sends notifications only to subscriptions matching its audience. Existing published events are not resent when edited. Browser notification permission is per browser/device and can be revoked in browser settings.
+- This is standards-based Web Push; the browser push service is provided by the browser vendor. MARKAZ does not need a paid notification gateway, but delivery is subject to browser/device support and connectivity.
+
+### School calendar and events
+
+- Manage academic terms, examinations, tests, breaks, holidays, open days, meetings and special programmes from the authenticated staff calendar.
+- Admin has full calendar-management access. Management and Exam Officer accounts require the explicit `calendar_manage` account permission; other staff can view the staff calendar.
+- Events carry a controlled audience (staff, students or everyone). Student-facing events are only returned when published and explicitly targeted to students or everyone.
+- Online Learning students can acknowledge an announcement and/or RSVP where the event creator enables those responses. Responses are tied to the authenticated Online Learning student session.
+- Generate a clean A4 landscape calendar from the currently loaded date range using the browser's print-to-PDF workflow.
+- Apply the schema in `database/migrations/20261201_markaz_school_calendar.sql` before enabling the calendar.
+
 ### Daily school attendance
 
 The daily attendance module is available at `public/attendance.html` and uses the `api/attendance/` endpoints.
