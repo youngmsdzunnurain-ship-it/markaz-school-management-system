@@ -26,7 +26,6 @@ $path = sys_get_temp_dir() . '/markaz-session-test-' . bin2hex(random_bytes(4));
 mkdir($path, 0700, true);
 ini_set('session.save_path', $path);
 ini_set('session.use_cookies', '0');
-ini_set('session.use_only_cookies', '0');
 session_id('markazlifetimetest' . bin2hex(random_bytes(4)));
 session_start();
 
