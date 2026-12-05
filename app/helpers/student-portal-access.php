@@ -18,7 +18,10 @@ function studentPortalResultScope(bool $requireQueryMatch = true): ?array
 
     // Do not start a student session on ordinary staff requests.
     $cookie = (string) ($_COOKIE['MARKAZ_STUDENT_SESSION'] ?? '');
-    if (!preg_match('/^[A-Za-z0-9,-]{22,128}$/', $cookie)) {
+    if (
+        empty($_COOKIE['MARKAZ_STUDENT_SESSION']) ||
+        !preg_match('/^[A-Za-z0-9,-]{22,128}$/', $cookie)
+    ) {
         return null;
     }
 

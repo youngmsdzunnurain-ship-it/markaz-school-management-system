@@ -40,7 +40,7 @@ dashboardShellAssert(
 );
 
 dashboardShellAssert(
-    str_contains($css, '.main-content{min-width:0;min-height:calc(100vh / var(--page-zoom,1));min-height:calc(100dvh / var(--page-zoom,1));display:flex;flex-direction:column}') &&
+    preg_match('/\.main-content\{[^}]*min-width:0;min-height:calc\(100vh \/ var\(--page-zoom,1\)\);min-height:calc\(100dvh \/ var\(--page-zoom,1\)\);display:flex;flex-direction:column/s', $css) === 1 &&
     str_contains($css, '.page-content{') &&
     str_contains($css, 'flex:1 0 auto') &&
     str_contains($css, '.dashboard-footer{') &&

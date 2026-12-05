@@ -154,8 +154,8 @@ portalAssert(
 portalAssert(
     str_contains($resultApi, "'student_document_permissions'") &&
     str_contains($resultApi, "systemAccessEnabled('student_print_results')") &&
-    str_contains($resultApi, "systemAccessEnabled('student_export_results')"),
-    'Student report printing is governed by the Admin print switch'
+    !str_contains($resultApi, "student_export_results"),
+    'Student report printing uses the Admin print switch without a separate export permission'
 );
 portalAssert(
     str_contains($resultScript, 'studentData?.student_document_permissions') &&

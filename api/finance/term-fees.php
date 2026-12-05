@@ -104,13 +104,11 @@ function markazSyncStudentTermFees(PDO $pdo, array $period, int $financeSessionI
         WHERE student_id=? AND session_id=? AND term=? AND status='approved'
           AND effective_from<=CURDATE() AND (effective_until IS NULL OR effective_until>=CURDATE())
         ORDER BY approved_at DESC,id DESC LIMIT 1");
-    $findInvoice=$pdo->prepare("SELECT id,status FROM finance_term_fee_invoices
-        WHERE student_id=? AND session_id=? AND term=? LIMIT 1 FOR UPDATE");
-    $insert=$pdo->prepare("INSERT INTO finance_term_fee_invoices
+    // An invoice is an issued assessment: retries must never rewrite its classification or amounts.
+    // The database unique key (student_id, session_id, term) makes this insert idempotent.
+    $insert=$pdo->prepare("INSERT IGNORE INTO finance_term_fee_invoices
         (invoice_number,student_id,session_id,academic_period_id,term,class_id,section,student_type,intake_type,fee_schedule_id,base_amount,discount_amount,amount_due,due_on,generated_by,status)
         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
-    $update=$pdo->prepare("UPDATE finance_term_fee_invoices SET academic_period_id=?,class_id=?,section=?,student_type=?,intake_type=?,fee_schedule_id=?,
-        base_amount=?,discount_amount=?,amount_due=?,due_on=?,status=? WHERE id=?");
 
     $created=0;$updated=0;$skipped=0;
     foreach($students as $student){
@@ -125,22 +123,10 @@ function markazSyncStudentTermFees(PDO $pdo, array $period, int $financeSessionI
         $adjustmentStmt->execute([(int)$student['id'],$financeSessionId,$term]);
         $adjustment=$adjustmentStmt->fetch(PDO::FETCH_ASSOC);
         if($adjustment)[$base,$discount,$due]=markazFeeDiscountCents($base,(string)$adjustment['adjustment_type'],(string)$adjustment['value']);
-        $findInvoice->execute([(int)$student['id'],$financeSessionId,$term]);
-        $existingInvoice=$findInvoice->fetch(PDO::FETCH_ASSOC);
-        if($existingInvoice && $existingInvoice['status']==='void'){$skipped++;continue;}
-        $invoiceId=(int)($existingInvoice['id']??0);
-        if($invoiceId>0){
-            $paid=markazTermInvoiceNetPaidCents($pdo,$invoiceId);
-            $status=($due===0||$paid>=$due)?'paid':($paid>0?'partial':'unpaid');
-            $update->execute([$periodId,(int)$student['class_id'],$section,$type,$intake,(int)$rate['id'],financeFromCents($base),
-                financeFromCents($discount),financeFromCents($due),(string)$rate['due_on'],$status,$invoiceId]);
-            $updated+=$update->rowCount()>0?1:0;
-        }else{
-            $insert->execute([financeNextNumber('TERM'),(int)$student['id'],$financeSessionId,$periodId,$term,(int)$student['class_id'],
-                $section,$type,$intake,(int)$rate['id'],financeFromCents($base),financeFromCents($discount),financeFromCents($due),
-                (string)$rate['due_on'],$actor,$due===0?'paid':'unpaid']);
-            $created+=$insert->rowCount();
-        }
+        $insert->execute([financeNextNumber('TERM'),(int)$student['id'],$financeSessionId,$periodId,$term,(int)$student['class_id'],
+            $section,$type,$intake,(int)$rate['id'],financeFromCents($base),financeFromCents($discount),financeFromCents($due),
+            (string)$rate['due_on'],$actor,$due===0?'paid':'unpaid']);
+        $created+=$insert->rowCount();
     }
     return ['created'=>$created,'updated'=>$updated,'skipped'=>$skipped];
 }
