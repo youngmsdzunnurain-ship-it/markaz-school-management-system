@@ -78,15 +78,15 @@ try {
 
     $resetUrl = $baseUrl . '/reset-password.html#token=' . rawurlencode($token);
     require_once __DIR__ . '/../../app/services/password-reset-mailer.php';
-    try {
-        sendMarkazPasswordResetEmail(
-            (string) $admin['email'],
-            (string) $admin['name'],
-            $resetUrl
-        );
-    } catch (Throwable $mailError) {
+    $mailResult = sendMarkazPasswordResetEmail(
+        (string) $admin['email'],
+        (string) $admin['name'],
+        $resetUrl
+    );
+
+    if (($mailResult['success'] ?? false) !== true) {
         $pdo->prepare("DELETE FROM admin_password_resets WHERE token_hash = ?")->execute([$tokenHash]);
-        throw $mailError;
+        throw new RuntimeException('Password reset email delivery failed.');
     }
 
     forgotResponse();
