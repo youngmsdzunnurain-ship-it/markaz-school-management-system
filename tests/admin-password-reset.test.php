@@ -52,4 +52,4 @@ resetCheck(str_contains($mailer, "'error' => 'smtp_error'") && str_contains($mai
 resetCheck(str_contains($mailer, 'error_log(') && !str_contains($mailer, "'message' => $e->getMessage()"), 'SMTP exception details must be logged privately, not returned to callers');
 resetCheck(str_contains($forgotApi, "\$mailResult = sendMarkazPasswordResetEmail") && str_contains($forgotApi, "\$mailResult['success']"), 'Forgot-password API must explicitly handle the mailer result');
 
-echo "Admin password reset regression tests passed.\\n";
+echo "Admin password reset regression tests passed.\n";
