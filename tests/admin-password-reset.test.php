@@ -49,7 +49,7 @@ resetCheck(
 resetCheck(str_contains($mailer, '): array'), 'Password-reset mailer must return a consistent result array');
 resetCheck(str_contains($mailer, "'success' => true") && str_contains($mailer, "'success' => false"), 'Mailer must report both successful and failed delivery outcomes');
 resetCheck(str_contains($mailer, "'error' => 'smtp_error'") && str_contains($mailer, 'Email sent successfully.'), 'Mailer results must expose a stable SMTP error code and success message');
-resetCheck(str_contains($mailer, 'error_log(') && !str_contains($mailer, "'message' => $e->getMessage()"), 'SMTP exception details must be logged privately, not returned to callers');
+resetCheck(str_contains($mailer, 'error_log(') && !str_contains($mailer, "'message' => \$e->getMessage()"), 'SMTP exception details must be logged privately, not returned to callers');
 resetCheck(str_contains($forgotApi, "\$mailResult = sendMarkazPasswordResetEmail") && str_contains($forgotApi, "\$mailResult['success']"), 'Forgot-password API must explicitly handle the mailer result');
 
 echo "Admin password reset regression tests passed.\n";
