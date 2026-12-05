@@ -11,7 +11,8 @@ function sendMarkazPasswordResetEmail(
     string $recipientEmail,
     string $recipientName,
     string $resetUrl
-): void {
+): array {
+    try {
     $autoload = dirname(__DIR__, 2) . '/vendor/autoload.php';
     if (!is_file($autoload)) {
         throw new RuntimeException('Composer dependencies are missing. Run composer install.');
@@ -73,4 +74,19 @@ function sendMarkazPasswordResetEmail(
         . "Open this link within 30 minutes: {$resetUrl}\n\nIf you did not request this, ignore this email.";
 
     $mail->send();
+
+    return [
+        'success' => true,
+        'error' => null,
+        'message' => 'Email sent successfully.'
+    ];
+    } catch (Throwable $e) {
+        error_log('MARKAZ password-reset email delivery failed: ' . $e->getMessage());
+
+        return [
+            'success' => false,
+            'error' => 'smtp_error',
+            'message' => 'Password reset email could not be sent. Please try again later.'
+        ];
+    }
 }
