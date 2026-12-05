@@ -85,7 +85,7 @@
    Type floor — set by js/ui-floor.js on any text that would render below 11px.
    Screen only: printed reports keep their own print sizes.
    ========================================================================== */
-@media screen { html body .ui-floor.ui-floor.ui-floor:not(#_) { font-size: 11px !important; } }
+@media screen { html body .ui-floor.ui-floor.ui-floor:not(#_) { font-size: max(11px, calc(11px / var(--page-zoom, 1))) !important; } }
 
 /* ==========================================================================
    Phones (≤ 767px): comfortable touch sizes and no zoom-on-focus on iPhone.
