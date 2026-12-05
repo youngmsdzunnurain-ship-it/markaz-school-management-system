@@ -53,9 +53,11 @@ deviceActivityAssert(
 );
 deviceActivityAssert(
     str_contains($schemaHelper, 'information_schema.tables') &&
-    str_contains($schemaHelper, 'ON DELETE SET NULL') &&
+    str_contains($schemaHelper, 'online_student_id') &&
+    !str_contains($schemaHelper, 'CREATE TABLE') &&
+    str_contains($migration, 'ON DELETE SET NULL') &&
     str_contains($activityApi, 'ensureDeviceActivitySchema($pdo)'),
-    'device activity schema is initialized once when missing and retained when accounts are deleted'
+    'device activity schema is checked read-only at runtime and provisioned by migration with account-deletion retention'
 );
 deviceActivityAssert(
     str_contains($activityApi, "'clear_history'") &&
@@ -106,6 +108,11 @@ deviceActivityAssert(
     str_contains($resultScript, 'printStudentResultButton?.remove()') &&
     !str_contains($resultScript, 'downloadStudentPdfButton'),
     'student result portal removes the unavailable browser Print action from the DOM'
+);
+
+deviceActivityAssert(
+    str_contains($activityApi, "'secure' => markazSessionCookieSecure()"),
+    'device activity token cookie uses the same trusted HTTPS detection as authentication cookies'
 );
 
 echo "Account device activity, security messaging and result action regression checks passed." . PHP_EOL;

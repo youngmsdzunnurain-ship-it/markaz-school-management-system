@@ -1,0 +1,24 @@
+# Apply baseline browser security controls at the public document root.
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+    Header always set Content-Security-Policy "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'"
+    Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+</IfModule>
+
+# Never serve hidden files, environment files, source manifests, backups,
+# database exports, logs, or development artifacts from the public directory.
+<FilesMatch "(?i)(^\.|\.env|\.sql$|\.log$|\.(bak|backup|old|orig|save|swp|tmp)[^/]*$|\.(php|js|css|html)\.[^/]+$|\.zip$|\.patch$|\.md$|composer\.(?:json|lock)$)">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:app|database|docs|tests|storage|backups|vendor|scripts|tools)(?:/|$) - [F,L,NC]
+</IfModule>

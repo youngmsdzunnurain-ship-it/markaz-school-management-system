@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -157,7 +158,7 @@ if ($method === 'GET') {
     $permissionStmt = $pdo->query(
         'SELECT account_id, permission_key, is_allowed
          FROM account_permissions
-         WHERE permission_key IN ("print_results", "attendance_records", "management_attendance", "management_students", "management_school_fees", "online_class_access")'
+         WHERE permission_key IN ("print_results", "attendance_records", "management_attendance", "management_students", "management_school_fees", "management_calendar", "online_class_access")'
     );
 
     $permissions = [];
@@ -255,6 +256,7 @@ if ($method === 'GET') {
         $effectivePermissions['management_attendance'] = (string) $account['role'] === 'management' && ($permissions[$id]['management_attendance'] ?? false);
         $effectivePermissions['management_students'] = (string) $account['role'] === 'management' && ($permissions[$id]['management_students'] ?? false);
         $effectivePermissions['management_school_fees'] = (string) $account['role'] === 'management' && ($permissions[$id]['management_school_fees'] ?? false);
+        $effectivePermissions['management_calendar'] = (string) $account['role'] === 'management' && ($permissions[$id]['management_calendar'] ?? false);
         $effectivePermissions['online_class_access'] = in_array((string) $account['role'], ['exam_officer', 'teacher', 'management'], true) && ($permissions[$id]['online_class_access'] ?? false);
         $account['permissions'] = $effectivePermissions;
         $account['assignments'] = $assignments[$id] ?? [];
@@ -620,7 +622,7 @@ try {
         && filter_var($data['online_class_access'] ?? false, FILTER_VALIDATE_BOOLEAN)
     );
 
-    foreach (['attendance', 'students', 'school_fees'] as $managementPermission) {
+    foreach (['attendance', 'students', 'school_fees', 'calendar'] as $managementPermission) {
         $allowed = $role === 'management'
             && is_array($data['management_permissions'] ?? null)
             && filter_var($data['management_permissions'][$managementPermission] ?? false, FILTER_VALIDATE_BOOLEAN);
@@ -628,6 +630,16 @@ try {
     }
 
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        (int) ($_SESSION['admin_id'] ?? 0),
+        currentAdminRole(),
+        $action === 'create' ? 'staff_account_created' : 'staff_account_updated',
+        'admin',
+        $targetId,
+        ['target_role' => $role, 'is_active' => (bool) $isActive]
+    );
 
     accountResponse([
         'success' => true,

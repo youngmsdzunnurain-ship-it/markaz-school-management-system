@@ -2,8 +2,23 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    http_response_code(405);
+    header('Allow: POST');
+    echo json_encode(['success' => false, 'message' => 'Forbidden request method.']);
+    exit;
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+    header('Allow: POST');
+    http_response_code(405);
+    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    exit;
+}
 
 $role = currentAdminRole();
 if ($role === 'admin') {
@@ -69,4 +84,13 @@ if ($role === 'teacher') {
 }
 $updateStmt = $pdo->prepare('UPDATE students SET memorization_portion_override = ? WHERE id = ?');
 $updateStmt->execute([$portion !== '' ? $portion : null, $studentId]);
+markazRecordActivitySafely(
+    $pdo,
+    (int) ($_SESSION['admin_id'] ?? 0),
+    $role,
+    'student_memorization_portion_updated',
+    'student',
+    (int) $studentId,
+    ['actor_scope' => $role]
+);
 echo json_encode(['success' => true, 'message' => 'Memorization portion saved successfully.']);

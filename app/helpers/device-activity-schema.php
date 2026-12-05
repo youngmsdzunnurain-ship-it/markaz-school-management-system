@@ -21,29 +21,18 @@ function ensureDeviceActivitySchema(PDO $pdo): void
          LIMIT 1"
     )->fetchColumn();
 
-    if ($exists) {
-        return;
-    }
+    $onlineStudentColumn = $pdo->query(
+        "SELECT 1
+         FROM information_schema.columns
+         WHERE table_schema = DATABASE()
+           AND table_name = 'device_activity_sessions'
+           AND column_name = 'online_student_id'
+         LIMIT 1"
+    )->fetchColumn();
 
-    $pdo->exec("CREATE TABLE IF NOT EXISTS device_activity_sessions (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        client_session_id CHAR(36) NOT NULL,
-        identity_type ENUM('staff','student') NOT NULL,
-        identity_key VARCHAR(190) NOT NULL,
-        account_id BIGINT UNSIGNED NULL,
-        student_id BIGINT UNSIGNED NULL,
-        display_name VARCHAR(190) NOT NULL,
-        role VARCHAR(40) NOT NULL,
-        device_hash CHAR(64) NOT NULL,
-        user_agent VARCHAR(500) NOT NULL DEFAULT '',
-        started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        last_activity_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        ended_at DATETIME NULL,
-        duration_seconds BIGINT UNSIGNED NOT NULL DEFAULT 0,
-        UNIQUE KEY uq_device_activity_client_identity (client_session_id, identity_key),
-        KEY idx_device_activity_identity (identity_type, identity_key, device_hash),
-        KEY idx_device_activity_last_seen (last_activity_at),
-        CONSTRAINT fk_device_activity_account FOREIGN KEY (account_id) REFERENCES admins(id) ON DELETE SET NULL,
-        CONSTRAINT fk_device_activity_student FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE SET NULL
-    ) ENGINE=InnoDB");
+    if (!$exists || !$onlineStudentColumn) {
+        throw new RuntimeException(
+            'Device activity schema is incomplete. Apply database/migrations/20261109_account_device_activity.sql and database/migrations/20261112_online_class_archives_device_activity.sql.'
+        );
+    }
 }

@@ -1427,3 +1427,7 @@ html[dir="rtl"][dir="rtl"] body :is(.admin-profile-button, .markaz-shell-profile
         background: linear-gradient(-145deg,#17643a,#0d2b1c) !important
     }
 }
+
+/* Keep attendance summary accents consistent in RTL layouts. */
+.attendance-overview-layout .attendance-summary-card::after{background:#c8a43a;}
+.attendance-overview-layout .attendance-summary-card:nth-child(even)::after{background:#17643a;}

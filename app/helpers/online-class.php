@@ -10,7 +10,17 @@ function onlineClassStaffAccess(): void
 }
 function onlineClassInput(): array
 {
-    $data = json_decode((string)file_get_contents('php://input'), true);
+    $contentType = strtolower(trim(explode(';', (string) ($_SERVER['CONTENT_TYPE'] ?? ''))[0]));
+    if ($contentType !== 'application/json') {
+        onlineClassJsonError(415, 'Send JSON.');
+    }
+
+    $raw = file_get_contents('php://input', false, null, 0, 1048577);
+    if (!is_string($raw) || strlen($raw) > 1048576) {
+        onlineClassJsonError(413, 'Request too large.');
+    }
+
+    $data = json_decode($raw, true);
     if (!is_array($data)) onlineClassJsonError(400, 'Send a valid JSON request.');
     return $data;
 }
@@ -31,7 +41,7 @@ function onlineClassJson(array $data, int $status=200): never
 }
 function onlineClassStudentSession(): int
 {
-    startSecureSession();
+    startOnlineClassStudentSession();
     $id = (int)($_SESSION['online_student_id'] ?? 0);
     if ($id < 1) onlineClassJsonError(401, 'Please sign in to your Online Class account.');
     $portalEnabled = db()->query("SELECT setting_value FROM settings WHERE setting_key = 'online_class_student_access' LIMIT 1")->fetchColumn();

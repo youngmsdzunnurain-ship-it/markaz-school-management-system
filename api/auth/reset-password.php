@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/config/app.php';
+require_once __DIR__ . '/../../app/helpers/activity-log.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, max-age=0');
@@ -37,19 +38,6 @@ $pdo = null;
 try {
     $pdo = db();
 
-    // Password reset can be used before a successful login has initialized
-    // login_lockouts. Ensure the table exists before clearing a lockout.
-    $pdo->exec("CREATE TABLE IF NOT EXISTS login_lockouts (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-        role VARCHAR(40) NOT NULL,
-        identifier VARCHAR(190) NOT NULL,
-        failed_attempts INT UNSIGNED NOT NULL DEFAULT 0,
-        locked_until DATETIME NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        UNIQUE KEY uq_login_lockout_role_identifier (role, identifier),
-        KEY idx_login_lockout_expiry (locked_until)
-    ) ENGINE=InnoDB");
 
     $pdo->beginTransaction();
     $stmt = $pdo->prepare("SELECT id, admin_id FROM admin_password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW() LIMIT 1 FOR UPDATE");
@@ -79,6 +67,16 @@ try {
     $pdo->prepare("UPDATE admin_password_resets SET used_at = NOW() WHERE admin_id = ? AND used_at IS NULL")->execute([(int) $reset['admin_id']]);
     $pdo->prepare("DELETE FROM login_lockouts WHERE role = 'admin' AND identifier = ?")->execute([$email]);
     $pdo->commit();
+
+    markazRecordActivitySafely(
+        $pdo,
+        0,
+        'system',
+        'admin_password_reset_completed',
+        'admin',
+        (int) $reset['admin_id'],
+        ['initiated_by' => 'email_reset']
+    );
 
     echo json_encode(['success' => true, 'message' => 'Your administrator password has been reset. You can now sign in.']);
 } catch (Throwable $error) {

@@ -1,0 +1,37 @@
+name: MARKAZ Calendar Web Push Regression
+on:
+  push:
+    branches:
+      - feature/markaz-school-calendar
+  pull_request:
+    branches:
+      - main
+jobs:
+  calendar-web-push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_mysql
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate calendar notification endpoints and clients
+        run: |
+          set -e
+          php -l app/services/calendar-push.php
+          php -l api/calendar/notifications.php
+          php -l public/api/calendar/notifications.php
+          php -l api/calendar/events.php
+          php -l api/calendar/student-response.php
+          php -l tests/school-calendar-regression.test.php
+          php -l tests/calendar-page-layout-regression.test.php
+          php -l tests/calendar-web-push-regression.test.php
+          node --check public/js/school-calendar.js
+          node --check public/js/markaz-push.js
+          php tests/school-calendar-regression.test.php
+          php tests/calendar-page-layout-regression.test.php
+          php tests/calendar-web-push-regression.test.php

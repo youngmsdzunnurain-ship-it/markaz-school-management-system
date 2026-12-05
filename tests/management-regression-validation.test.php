@@ -23,7 +23,7 @@ checkFix(
 );
 checkFix(
     str_contains($studentHtml, 'id="saveAndLeaveResultButton"') &&
-    strpos($studentHtml, 'id="unsavedChangesModal"') < strpos($studentHtml, 'student-result.js?v=20261102-edit-fix1'),
+    strpos($studentHtml, 'id="unsavedChangesModal"') < strpos($studentHtml, 'student-result.js?v=20261126-result-back1'),
     'Unsaved changes dialog must offer a working Save and Leave action.'
 );
 checkFix(

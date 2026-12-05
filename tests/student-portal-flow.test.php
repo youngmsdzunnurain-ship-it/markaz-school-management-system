@@ -75,6 +75,8 @@ portalAssert(str_contains($portalApi, 'student_portal_result_access'), 'lookup s
 portalAssert(str_contains($sessionMiddleware, 'MARKAZ_STUDENT_SESSION'), 'public student access uses a session cookie separate from staff authentication');
 portalAssert(str_contains($portalAccessHelper, 'empty($_COOKIE[\'MARKAZ_STUDENT_SESSION\'])'), 'ordinary staff requests do not start a public student session');
 portalAssert(str_contains($portalAccessHelper, 'session_write_close()'), 'invalid student scopes release the session before staff authentication continues');
+portalAssert(str_contains($portalAccessHelper, "preg_match('/^[A-Za-z0-9,-]{22,128}$/', \$cookie)"), 'student session cookie format is validated before opening a session');
+portalAssert(substr_count($portalAccessHelper, 'session_write_close();') >= 4, 'valid and invalid student scope reads release the PHP session lock');
 portalAssert(str_contains($portalApi, 'results_released'), 'public lookup still checks school result-release status');
 portalAssert(str_contains($portalApi, "AND r.class_type = 'conventional'"), 'public lookup preserves conventional result isolation');
 portalAssert(str_contains($portalApi, 'markazGetActiveLoginLockout(') && str_contains($portalApi, 'markazRecordLoginFailure(') && str_contains($portalApi, "'student_result'") && str_contains($portalApi, 'locked for 3 days'), 'conventional student lookup locks after three invalid admission attempts for three days');
@@ -152,8 +154,8 @@ portalAssert(
 portalAssert(
     str_contains($resultApi, "'student_document_permissions'") &&
     str_contains($resultApi, "systemAccessEnabled('student_print_results')") &&
-    str_contains($resultApi, "systemAccessEnabled('student_export_results')"),
-    'Student report printing is governed by the Admin print switch'
+    !str_contains($resultApi, "student_export_results"),
+    'Student report printing uses the Admin print switch without a separate export permission'
 );
 portalAssert(
     str_contains($resultScript, 'studentData?.student_document_permissions') &&

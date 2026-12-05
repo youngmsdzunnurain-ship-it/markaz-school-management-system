@@ -71,7 +71,7 @@ ssSubjectsCheck(
     'Subject Management filters and table actions align consistently'
 );
 ssSubjectsCheck(
-    str_contains($page, 'subjects.css?v=20261102-aligned2')
+    str_contains($page, 'subjects.css?v=20261102-groups2')
         && str_contains($css, '.subjects-page > .page-content')
         && str_contains($css, 'width: 100%;')
         && str_contains($css, 'max-width: none;'),

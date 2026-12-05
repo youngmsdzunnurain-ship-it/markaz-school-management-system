@@ -415,7 +415,7 @@ function renderStudents() {
 
 function isSafeStudentPhotoPath(path) {
     const value = String(path || "");
-    return /^(?:images|uploads\/students)\/[A-Za-z0-9._/-]+$/.test(value) && !value.includes("..");
+    return /^api\/students\/photo\.php\?student_id=\d+$/.test(value);
 }
 
 function applyStudentPhotoPaths() {
@@ -426,7 +426,7 @@ function applyStudentPhotoPaths() {
 
         const student = students.find(item => String(item.id) === studentId);
         const image = document.createElement("img");
-        image.src = "./" + path.split("/").map(encodeURIComponent).join("/");
+        image.src = path;
         image.alt = student
             ? `${student.first_name || ""} ${student.last_name || ""}`.trim()
             : "Student photo";
@@ -470,11 +470,7 @@ async function loadStudentPhotos() {
         applyStudentPhotoPaths();
     } catch (error) {
         console.warn("Student photo lookup unavailable; using existing student data:", error);
-        students.forEach(student => {
-            if (student.profile_image) {
-                studentPhotoPaths.set(String(student.id), student.profile_image);
-            }
-        });
+        studentPhotoPaths = new Map();
         applyStudentPhotoPaths();
     }
 }
@@ -1198,9 +1194,10 @@ function openViewStudent(studentId) {
             ? "Boarding Student"
             : "Day Student";
 
-    const photoMarkup = student.profile_image
+    const photoUrl = studentPhotoPaths.get(String(student.id));
+    const photoMarkup = photoUrl && isSafeStudentPhotoPath(photoUrl)
         ? `<div class="view-student-photo">
-                <img src="./${escapeHtml(String(student.profile_image).replace(/^\/+/, ""))}"
+                <img src="${escapeHtml(photoUrl)}"
                      alt="${escapeHtml(fullName)}" loading="lazy">
             </div>`
         : `<div class="view-student-photo view-student-photo-placeholder">
@@ -1496,12 +1493,12 @@ function openEditStudent(studentId) {
         removeStudentPhotoButton.dataset.remove = "0";
     }
 
-    const editPhotoPath = studentPhotoPaths.get(String(student.id)) || student.profile_image;
+    const editPhotoPath = studentPhotoPaths.get(String(student.id));
     if (editPhotoPath && isSafeStudentPhotoPath(editPhotoPath)) {
         editStudentPhotoPreview.style.backgroundImage = "";
         editStudentPhotoPreview.innerHTML =
             `<img
-                src="./${editPhotoPath.split("/").map(encodeURIComponent).join("/")}"
+                src="${escapeHtml(editPhotoPath)}"
                 alt="${escapeHtml(
                     `${student.first_name || ""} ${student.last_name || ""}`.trim()
                 )}"

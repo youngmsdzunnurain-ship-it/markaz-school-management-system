@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>School Calendar | MARKAZ</title>
+<script src="js/lang-init.js"></script>
+<script src="js/theme-init.js"></script>
+<meta name="theme-color" content="#166534">
+<link rel="icon" href="./assets/images/markaz-logo.jpg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<link rel="stylesheet" href="./css/global.css?v=20261130-fit1">
+<link rel="stylesheet" href="./css/dashboard.css?v=20261102-single-shell1">
+<link rel="stylesheet" href="./css/app-watermark.css">
+<link rel="stylesheet" href="./css/standard-page-heading.css?v=20261102-single-shell1">
+<link rel="stylesheet" href="./css/school-calendar.css?v=20261201-shared3">
+<link rel="stylesheet" href="/css/management-shell.css?v=20261109-avatar-device-activity">
+<link rel="stylesheet" href="./css/app-motion-2026.css?v=20261130-fast1">
+<link rel="stylesheet" href="./css/page-header-2026.css?v=20261201-cal1">
+<link rel="stylesheet" href="css/i18n-extras.css?v=20261116-lang1">
+<link rel="stylesheet" href="css/dark-mode-extras.css?v=20261116-lang1">
+<link rel="stylesheet" href="./css/desktop-fit.css?v=20261130-fit3">
+<script src="js/theme-toggle.js?v=20261116-lang1" defer></script>
+<script src="js/i18n.js?v=20261116-lang1" defer></script>
+<script src="js/ui-floor.js?v=20261129-fit2" defer></script>
+<script src="js/instant-nav.js?v=20261130-instant1" defer></script>
+<script src="js/app-motion-2026.js?v=20261115-appmotion" defer></script>
+</head>
+<body class="calendar-page">
+<div class="calendar-shell">
+<header class="calendar-header">
+<a class="calendar-back" href="./dashboard.html">← Dashboard</a>
+<div class="calendar-heading-content">
+<span class="eyebrow">MARKAZ · ACADEMIC PLANNER</span>
+<h1>School Calendar</h1>
+<p>Terms, examinations, breaks and school events — all in one place.</p>
+</div>
+<div class="calendar-header-actions">
+<div class="calendar-notice"><button id="enableCalendarNotifications" class="calendar-btn secondary" type="button"><i class="fa-solid fa-bell"></i> Enable notifications</button><small id="calendarNotificationStatus" role="status"></small></div>
+<button id="printCalendar" class="calendar-btn secondary" type="button"><i class="fa-solid fa-print"></i> Print</button>
+<button id="generateCalendar" class="calendar-btn primary" type="button"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate A4</button>
+</div>
+</header>
+<main class="calendar-main">
+<section class="calendar-stats" aria-label="Calendar summary">
+<article class="cal-stat s-all"><span class="cal-stat-icon"><i class="fa-solid fa-calendar-check"></i></span><div><b id="eventCount">0</b><small>Scheduled events</small></div></article>
+<article class="cal-stat s-term"><span class="cal-stat-icon"><i class="fa-solid fa-graduation-cap"></i></span><div><b id="statTerms">0</b><small>Term dates</small></div></article>
+<article class="cal-stat s-exam"><span class="cal-stat-icon"><i class="fa-solid fa-pen-to-square"></i></span><div><b id="statExams">0</b><small>Exams &amp; tests</small></div></article>
+<article class="cal-stat s-break"><span class="cal-stat-icon"><i class="fa-solid fa-umbrella-beach"></i></span><div><b id="statBreaks">0</b><small>Breaks &amp; holidays</small></div></article>
+</section>
+<div class="calendar-layout">
+<section class="calendar-panel">
+<div class="calendar-toolbar">
+<button id="prevMonth" type="button" aria-label="Previous month">&#8249;</button>
+<h2 id="monthLabel">Month Year</h2>
+<button id="nextMonth" type="button" aria-label="Next month">&#8250;</button>
+<button id="todayButton" type="button">Today</button>
+<select id="categoryFilter" aria-label="Filter events" hidden>
+<option value="">All categories</option><option value="term">Terms</option><option value="exam">Examinations</option><option value="test">Tests</option><option value="break">Breaks</option><option value="holiday">Holidays</option><option value="open_day">Open days</option><option value="meeting">Meetings</option><option value="programme">Programmes</option>
+</select>
+</div>
+<div class="legend-row" id="legendRow" role="group" aria-label="Filter by category"><button type="button" class="legend-chip" data-cat="" style="--c:#15603f" aria-pressed="true"><i></i>All</button><button type="button" class="legend-chip" data-cat="term" style="--c:#0f9d70" aria-pressed="false"><i></i>Terms</button><button type="button" class="legend-chip" data-cat="exam" style="--c:#e05252" aria-pressed="false"><i></i>Exams</button><button type="button" class="legend-chip" data-cat="test" style="--c:#ef8d32" aria-pressed="false"><i></i>Tests</button><button type="button" class="legend-chip" data-cat="break" style="--c:#8b5cf6" aria-pressed="false"><i></i>Breaks</button><button type="button" class="legend-chip" data-cat="holiday" style="--c:#64748b" aria-pressed="false"><i></i>Holidays</button><button type="button" class="legend-chip" data-cat="open_day" style="--c:#0891b2" aria-pressed="false"><i></i>Open days</button><button type="button" class="legend-chip" data-cat="meeting" style="--c:#d97706" aria-pressed="false"><i></i>Meetings</button><button type="button" class="legend-chip" data-cat="programme" style="--c:#db2777" aria-pressed="false"><i></i>Programmes</button></div>
+<p id="calendarLoadStatus" class="calendar-load-status" role="status" aria-live="polite" hidden></p>
+<div class="calendar-grid" id="calendarGrid">
+<div class="weekday">Sun</div><div class="weekday">Mon</div><div class="weekday">Tue</div><div class="weekday">Wed</div><div class="weekday">Thu</div><div class="weekday">Fri</div><div class="weekday">Sat</div>
+</div>
+</section>
+<aside class="calendar-side">
+<div class="side-head"><div><span>YOUR SCHEDULE</span><h3>Upcoming events</h3></div><i class="fa-solid fa-star"></i></div>
+<div id="upcomingEvents" class="upcoming-list"></div>
+</aside>
+</div>
+<section class="calendar-admin" id="eventEditor" hidden><div class="editor-heading"><div><span>EVENT STUDIO</span><h2 id="editorTitle">Create a school event</h2></div><button id="closeEditor" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><form id="eventForm"><input type="hidden" id="eventId"><div class="form-grid"><label>Event title<input id="eventName" maxlength="190" required placeholder="e.g. First Term Begins"></label><label>Category<select id="eventCategory"><option value="term">Academic term</option><option value="exam">Examination</option><option value="test">Test</option><option value="break">Mid-term break</option><option value="holiday">Public holiday</option><option value="open_day">Open day</option><option value="meeting">Staff meeting</option><option value="programme">Special programme</option><option value="deadline">Deadline</option><option value="other">Other</option></select></label><label>Start date & time<input id="eventStart" type="datetime-local" required></label><label>End date & time<input id="eventEnd" type="datetime-local" required></label><label>Audience<select id="eventAudience"><option value="staff">Staff only</option><option value="students">Students</option><option value="everyone">Staff & students</option></select></label><label>Student response<select id="studentResponse"><option value="none">No response</option><option value="acknowledge">Acknowledge seen</option><option value="rsvp">RSVP attendance</option><option value="both">Acknowledge + RSVP</option></select></label><label>Location (optional)<input id="eventLocation" maxlength="190" placeholder="School hall"></label><label>Event colour<input id="eventColor" type="color" value="#2563eb"></label><label class="wide">Description<textarea id="eventDescription" rows="3" placeholder="Add helpful event details…"></textarea></label><label class="check-label"><input id="eventAllDay" type="checkbox" checked> All-day event</label><label class="check-label"><input id="eventPublished" type="checkbox" checked> Publish event</label></div><div class="editor-actions"><button type="button" id="deleteEvent" class="calendar-btn danger" hidden>Delete</button><button type="submit" class="calendar-btn primary"><i class="fa-solid fa-floppy-disk"></i> Save event</button></div></form></section>
+</main>
+<footer class="markaz-global-footer">
+<span class="footer-brand">MARKAZ</span>
+<span class="footer-school">Centre for Learning and Memorization of the Glorious Qur’an</span>
+<span class="footer-copyright">© 2026 MARKAZ. All Rights Reserved.</span>
+</footer>
+</div>
+<dialog id="dayDialog" class="day-dialog"><header><h3 id="dayDialogTitle">Events</h3><button type="button" id="closeDayDialog">Close</button></header><div id="dayList" class="day-list"></div></dialog>
+<dialog id="generatedPreview" class="generated-preview"><div class="preview-toolbar"><strong>Generated academic calendar · A4 landscape</strong><button id="closePreview">Close</button><button id="downloadCalendar" class="calendar-btn primary"><i class="fa-solid fa-download"></i> Download PDF</button><button id="printGenerated" class="calendar-btn secondary"><i class="fa-solid fa-print"></i> Print A4</button></div><div id="printableCalendar" class="printable-calendar"></div></dialog>
+<script src="js/markaz-push.js?v=20261202-v1" defer></script>
+<script src="js/school-calendar.js?v=20261201-v3" defer></script>
+<script src="/js/management-shell.js?v=20261130-teacher-attendance1"></script>
+</body>
+</html>

@@ -35,7 +35,7 @@ const loginPathForRole = role => ({
   management: "/management-login.html",
   student: "/student-login.html"
 })[String(role || "").toLowerCase()] || "/login.html";
-if (!/\/(students\.html|classes\.html|class\.html|class-subjects\/(index\.html)?|subjects\/(index\.html)?|attendance\.html|teacher-attendance\.html|school-fees\.html|settings\.html|student-result\.html|print-results\.html)$/.test(path)) return;
+if (!/\/(students\.html|classes\.html|class\.html|class-subjects\/(index\.html)?|subjects\/(index\.html)?|attendance\.html|teacher-attendance\.html|school-calendar\.html|school-fees\.html|settings\.html|student-result\.html|print-results\.html)$/.test(path)) return;
 if (document.querySelector(".markaz-management-shell")) return;
 
 const header = document.createElement("header");
@@ -48,7 +48,7 @@ overlay.className = "markaz-shell-overlay";
 overlay.hidden = true;
 const sidebar = document.createElement("aside");
 sidebar.className = "markaz-shell-sidebar";
-sidebar.innerHTML = '<div class="markaz-shell-sidebar-head"><img src="/assets/images/markaz-logo.jpg" alt=""><strong>MARKAZ</strong><button type="button" aria-label="Close menu">×</button></div><nav><a href="/dashboard.html">⌂　Dashboard</a><a href="/students.html" data-shell-permission="students" hidden>♙　Students</a><a href="/classes.html" data-shell-non-management>▤　Classes</a><a href="/subjects/" data-shell-non-management>▣　Subjects</a><a href="/classes.html" data-shell-non-management>▥　Results</a><a href="/attendance.html" data-shell-permission="attendance" hidden>▦　Attendance</a><a href="/school-fees.html" data-shell-permission="school_fees" hidden>▤　School Fees</a><a href="/print-results.html" data-shell-non-management>▧　Print Results</a><a href="/settings.html" data-shell-settings-link>⚙　Settings</a></nav>';
+sidebar.innerHTML = '<div class="markaz-shell-sidebar-head"><img src="/assets/images/markaz-logo.jpg" alt=""><strong>MARKAZ</strong><button type="button" aria-label="Close menu">×</button></div><nav><a href="/dashboard.html">⌂　Dashboard</a><a href="/students.html" data-shell-permission="students" hidden>♙　Students</a><a href="/classes.html" data-shell-non-management>▤　Classes</a><a href="/subjects/" data-shell-non-management>▣　Subjects</a><a href="/classes.html" data-shell-non-management>▥　Results</a><a href="/attendance.html" data-shell-permission="attendance" hidden>▦　Attendance</a><a href="/school-fees.html" data-shell-permission="school_fees" hidden>▤　School Fees</a><a href="/print-results.html" data-shell-non-management>▧　Print Results</a><a href="/school-calendar.html">▨　Calendar</a><a href="/settings.html" data-shell-settings-link>⚙　Settings</a></nav>';
 document.body.prepend(overlay, sidebar);
 
 const menu = header.querySelector(".markaz-shell-menu");
@@ -123,6 +123,7 @@ shellAccountPromise
         "/attendance.html": permissions.attendance === true,
         "/teacher-attendance.html": permissions.attendance === true,
         "/school-fees.html": permissions.school_fees === true,
+        "/school-calendar.html": true,
         "/settings.html": true
       };
       const allowed = required[path] ?? false;

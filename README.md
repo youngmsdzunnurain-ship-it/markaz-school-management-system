@@ -43,6 +43,24 @@ The Online Learning module is not the same thing as the school's daily attendanc
 
 The exact scoring limits and grading/remark rules should be confirmed in the live Settings and subject configuration; do not assume every school uses identical values merely from this README.
 
+### Calendar browser notifications (Web Push)
+
+- Staff and Online Learning students can opt in separately from their own signed-in portal/device. Notifications are delivered by browser push and can appear while the browser is in the background; users must grant browser notification permission and their device must be online.
+- Configure HTTPS on the production domain. Install PHP dependencies with `composer install --no-dev --optimize-autoloader` (the `minishlink/web-push` package is required).
+- Generate VAPID keys once using `php -r "require 'vendor/autoload.php'; print_r(\\Minishlink\\WebPush\\VAPID::createVapidKeys());"`. Store the returned public/private keys as server environment variables `MARKAZ_VAPID_PUBLIC_KEY` and `MARKAZ_VAPID_PRIVATE_KEY`; set `MARKAZ_VAPID_SUBJECT` to a monitored contact URI such as `mailto:markazilquran@gmail.com`. Keep the private key secret and never commit it.
+- Apply `database/migrations/20261202_markaz_web_push.sql` after the school-calendar migration. The calendar push subscription API stores browser endpoints and encryption keys against the authenticated staff or Online Learning student account.
+- Publishing a new event sends notifications only to subscriptions matching its audience. Existing published events are not resent when edited. Browser notification permission is per browser/device and can be revoked in browser settings.
+- This is standards-based Web Push; the browser push service is provided by the browser vendor. MARKAZ does not need a paid notification gateway, but delivery is subject to browser/device support and connectivity.
+
+### School calendar and events
+
+- Manage academic terms, examinations, tests, breaks, holidays, open days, meetings and special programmes from the authenticated staff calendar.
+- Admin has full calendar-management access. Management accounts require the explicit `management_calendar` account permission; other staff, including Exam Officers, have view-only staff calendar access.
+- Events carry a controlled audience (staff, students or everyone). Student-facing events are only returned when published and explicitly targeted to students or everyone.
+- Online Learning students can acknowledge an announcement and/or RSVP where the event creator enables those responses. Responses are tied to the authenticated Online Learning student session.
+- Generate a clean A4 landscape calendar from the currently loaded date range using the browser's print-to-PDF workflow.
+- Apply the schema in `database/migrations/20261201_markaz_school_calendar.sql` before enabling the calendar.
+
 ### Daily school attendance
 
 The daily attendance module is available at `public/attendance.html` and uses the `api/attendance/` endpoints.
@@ -122,7 +140,7 @@ The dashboard and settings UI are separate from the public website and from the 
 
 | Area | Technology |
 |---|---|
-| Server-side application | PHP 8.1 or newer |
+| Server-side application | PHP 8.1 or newer with GD and Fileinfo extensions |
 | Database | MariaDB / MySQL with InnoDB and PDO |
 | Browser interface | HTML5, CSS and vanilla JavaScript |
 | Database access | PHP PDO with prepared statements |
@@ -131,7 +149,7 @@ The dashboard and settings UI are separate from the public website and from the 
 | Automated checks | PHP CLI tests, PHP syntax checks, Node.js syntax checks and GitHub Actions |
 | Version control | Git and GitHub |
 
-The repository's Composer manifest declares PHP `^8.1` and `phpmailer/phpmailer` `^7.0`. Use a MariaDB/MySQL version compatible with the SQL features and InnoDB constraints used by the schema and migrations.
+The repository's Composer manifest declares PHP `^8.1` and `phpmailer/phpmailer` `^7.0`. Student photo uploads require the PHP GD extension (`ext-gd`) for safe image decoding and JPEG re-encoding, and the Fileinfo extension (`ext-fileinfo`) for MIME verification. Use a MariaDB/MySQL version compatible with the SQL features and InnoDB constraints used by the schema and migrations.
 
 ## Architecture and repository layout
 
@@ -251,9 +269,17 @@ PHPMailer is used by the password-reset email workflow. The generated `vendor/` 
 
 ### Configure application URL and SMTP
 
-Copy `.env.example` to `.env` and set the public application URL and SMTP sender details. The example file documents the expected keys:
+Copy `.env.example` to `.env` and set the application environment, database connection, public application URL and SMTP sender details. For local Termux/Windows development using PHP's built-in server, change APP_ENV to development and use the local database account (root with an empty password only if that is how the local MariaDB instance is configured). Production must keep APP_ENV=production and use a dedicated non-root database account with a strong password.
+
+The relevant keys are:
 
 ```dotenv
+APP_ENV=production
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=markaz_result_system
+DB_USER=markaz_app
+DB_PASSWORD=your-long-unique-database-secret
 APP_URL=https://your-markaz-domain.example
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
@@ -275,13 +301,13 @@ See [docs/password-reset-email-setup.md](docs/password-reset-email-setup.md) for
 Run from the repository root:
 
 ```sh
-php -S 127.0.0.1:8083 -t public
+php -S 127.0.0.1:1883 -t public
 ```
 
 Then open:
 
 ```text
-http://127.0.0.1:8083
+http://127.0.0.1:1883
 ```
 
 Use the same port consistently when testing the local MARKAZ instance. Ensure MariaDB is running before opening database-backed pages or APIs.
@@ -381,7 +407,7 @@ GitHub Actions workflows under `.github/workflows/` run selected PHP and JavaScr
 
 ## Deployment checklist
 
-1. Provision PHP 8.1+ with PDO MySQL and the required PHP extensions.
+1. Provision PHP 8.1+ with PDO MySQL, GD and Fileinfo extensions, plus the other extensions used by the application.
 2. Provision MariaDB/MySQL and create or restore the `markaz_result_system` database.
 3. Back up the database and apply only the unapplied migrations.
 4. Configure `app/config/database.php` for the production database.
@@ -398,30 +424,44 @@ Do not expose `.env`, database backups, logs, `vendor/`, or private storage thro
 
 ## Security and data-handling notes
 
-The codebase includes server-side role/permission checks, password-hash verification, persistent failed-login lockouts, account-freeze checks, device-block checks, prepared database statements in the documented attendance paths, and protected staff session cookies. These controls are useful safeguards, but they do not replace production hardening and a full security review.
+The application includes server-side role/permission checks, password-hash verification, persistent failed-login lockouts, account-freeze checks, device-block checks, prepared database statements, and protected staff/student session cookies.
 
-Before production:
+The production-hardening branch adds these controls:
 
-- Move database credentials out of `app/config/database.php`; use a dedicated database user with only the privileges the application needs.
-- Serve the application over HTTPS and configure the staff and student session cookies with `Secure`, `HttpOnly` and an appropriate `SameSite` policy. The current session helper sets `HttpOnly` and `SameSite=Lax`, but hard-codes `secure=false`; correct this before HTTPS deployment.
-- Review CSRF protection for every state-changing authenticated API, not only the attendance write flow. Validate same-origin requests or use per-session CSRF tokens where appropriate.
+- Staff, Student Portal and Online Learning student sessions use separate cookie names; each cookie sets Secure when HTTPS is detected, while plain HTTP remains available for the local PHP development server.
+- Every authenticated staff request refreshes the account's active status, frozen status and role from the database, so demotion or deactivation takes effect without waiting for an old session to expire.
+- Session-backed POST, PUT, PATCH and DELETE requests for staff and student sessions require a same-origin Origin or Referer value; missing or cross-origin provenance is rejected.
+- Outside development, database connections reject missing credentials, an empty password, and the MariaDB/MySQL root account.
+- Password-reset links require a validated APP_URL and are never derived from the request Host header; production reset links must use HTTPS.
+- New student photos are stored outside the public document root and served only through an authenticated, class-scoped endpoint. Existing public photos require the documented CLI migration before they become private.
+- Student photo uploads verify MIME type and image dimensions, decode and re-encode accepted images to JPEG, and strip metadata and appended payloads.
+- Downloadable Online Learning device backups now use versioned AES-256-GCM encryption with PBKDF2-HMAC-SHA256 at 600,000 iterations; legacy V1 backups remain decryptable, and archive decompression is capped at 64 MiB.
+- The Apache public web-root rules disable directory listings, set baseline browser security headers, enable HSTS only over HTTPS, and deny common secret, export and backup files.
+
+These code changes do not configure the hosting environment automatically. Before production:
+
+- Set APP_ENV=production, APP_URL=https://your-domain, and private DB_HOST, DB_NAME, DB_USER and DB_PASSWORD values. Use a dedicated database account, never root. Review the application's runtime schema creation paths before finalising the exact database grants.
+- Serve the application over HTTPS. If TLS terminates at a reverse proxy, only enable MARKAZ_TRUST_PROXY_HTTPS=1 when the proxy strips and overwrites X-Forwarded-Proto.
+- If using Nginx, apply the equivalent deny rules and headers; Nginx does not read Apache .htaccess files.
 - Audit every API endpoint for server-side authentication, role, record ownership and class/subject assignment checks. Hiding a link or page in JavaScript is not authorization.
-- Confirm password-reset flows, SMTP credentials, account recovery and administrator access are configured securely; use strong unique passwords and multi-factor authentication for the hosting, database, email and source-control accounts where available.
-- Configure web-server rules to deny access to `.env`, source/configuration files, logs, session storage, backups, SQL dumps and other non-public directories.
-- Validate uploaded file size, actual MIME type, extension, generated filename and storage location; prevent executable uploads and direct public access to private student files.
-- Add and verify suitable security headers (for example, content-type sniffing protection, clickjacking protection and a carefully tested Content Security Policy).
+- Review every non-session endpoint and integration for appropriate request-origin protection, authentication and rate limiting.
+- Keep .env, logs, session storage, backups, SQL dumps and private uploads outside the public document root.
+- Run the documented student-photo migration on the deployed host after taking verified database and file backups. Until it succeeds, pre-existing public photo files remain accessible at their old URLs.
+- Apply `database/migrations/20261130_security_runtime_tables.sql`, `database/migrations/20261130_security_audit_events.sql`, and the existing account-device/device-activity migrations with a database administrator before restricting the PHP database account. Adapt `database/production-runtime-grants.sql.example` to the production database name and DB_HOST; the runtime account should receive DML-only privileges.
+- Add a carefully tested Content Security Policy after inventorying existing inline scripts and external assets; a restrictive policy has not yet been enabled.
 - Keep PHP, MariaDB/MySQL, Composer dependencies and the hosting operating system patched; review dependency advisories and remove unused packages.
 - Enable reliable off-server database and file backups, restrict backup access, and test restoration periodically.
 - Keep audit trails for sensitive administrative actions and monitor authentication failures, unexpected server errors and privileged account changes.
 - Back up the database before migrations, period finalization or bulk academic-data clearing; test migrations and recovery before production changes.
-- Never commit `.env`, database dumps, credentials, student data, generated backup files or private uploads.
+- Never commit .env, database dumps, credentials, student data, generated backup files or private uploads.
 
-The current staff session helper uses `HttpOnly` and `SameSite=Lax`, but sets the session cookie `secure` flag to `false`. The production deployment must correct this rather than assuming HTTPS alone changes the cookie setting. The general CSRF coverage, security headers, web-server deny rules, upload hardening and production secret handling still require explicit verification; do not treat them as complete based only on this README.
+A passing regression test verifies the behavior covered by that test; it does not prove that the production host, database grants, reverse proxy, web-server rules, backups or restoration process are configured correctly.
 
 ## Operational documentation
 
 - [Daily Attendance](docs/DAILY_ATTENDANCE.md) — attendance behavior, migration and focused checks.
 - [Password-reset email setup](docs/password-reset-email-setup.md) — PHPMailer/Gmail SMTP configuration and reset-link requirements.
+- [Production security deployment](docs/security-deployment.md) — environment, HTTPS, CSRF, Apache/Nginx and deployment verification requirements.
 - [Finance installation](docs/finance-installation.md) — safe, ordered installation of the Finance/payroll, fee-category and academic term-fee database migrations.
 
 ## Contributing and maintenance
