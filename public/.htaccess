@@ -34,16 +34,16 @@ Options -Indexes
     Options -MultiViews
 
     # Canonicalize legacy page URLs without changing query strings or methods.
-    RewriteCond %{THE_REQUEST} \\s/+(.+?)\\.html(?:[?\\s]|$) [NC]
-    RewriteRule ^(.+?)\\.html$ /$1 [R=308,END,NE]
+    RewriteCond %{THE_REQUEST} \s/+(.+?)\.html(?:[?\s]|$) [NC]
+    RewriteRule ^(.+?)\.html$ /$1 [R=308,END,NE]
 
     # Canonicalize legacy API URLs. 308 preserves POST bodies and methods.
-    RewriteCond %{THE_REQUEST} \\s/+api/(.+?)\\.php(?:[?\\s]|$) [NC]
-    RewriteRule ^api/(.+?)\\.php$ /api/$1 [R=308,END,NE]
+    RewriteCond %{THE_REQUEST} \s/+api/(.+?)\.php(?:[?\s]|$) [NC]
+    RewriteRule ^api/(.+?)\.php$ /api/$1 [R=308,END,NE]
 
     # Block direct PHP script URLs after the API compatibility redirect.
     # Internal rewrites to index.php do not appear in THE_REQUEST.
-    RewriteCond %{THE_REQUEST} \\s/+[^\\s?]+\\.php(?:[?\\s]|$) [NC]
+    RewriteCond %{THE_REQUEST} \s/+[^\s?]+\.php(?:[?\s]|$) [NC]
     RewriteRule ^ - [F,END]
 
     # Root landing page.
