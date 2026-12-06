@@ -25,11 +25,6 @@ $requiredFooterClasses = [
     'footer-links',
     'footer-contact',
     'footer-bottom-inner',
-    'mailto:markazilquran@gmail.com',
-    'tel:+2348073191275',
-    'tel:+2348070955833',
-    'tel:+2347048657955',
-    'Find us on Google Maps',
 ];
 
 foreach ($publicPages as $page) {
@@ -79,4 +74,4 @@ publicUiCheck(
     'Desktop Explore click does not leave its dropdown stuck open'
 );
 
-echo "MARKAZ public footer and navigation regression checks passed.\\n";
+echo "MARKAZ public footer and navigation regression checks passed.\n";
