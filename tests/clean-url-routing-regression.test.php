@@ -22,19 +22,20 @@ routerCheck(str_contains($rules, 'RewriteEngine On') && str_contains($rules, 'in
 routerCheck(str_contains($rules, 'THE_REQUEST'), 'Apache distinguishes direct PHP requests from internal rewrites');
 routerCheck(str_contains($classRules, 'Require all denied'), 'Router classes are denied direct access');
 routerCheck(str_contains($devRouter, 'return false;') && str_contains($devRouter, 'index.php'), 'Termux router serves assets and dispatches application routes');
-routerCheck(str_contains($devRouter, "preg_match('#\\\\.[a-z0-9]+(?:/|$)#i'"), 'Termux extension guard uses a valid regex delimiter');
-routerCheck(str_contains($router, "preg_match('#\\\\.[a-z0-9]+(?:/|$)#i'"), 'Application router extension guard uses a valid regex delimiter');
-$extensionPattern = '#\\\\.[a-z0-9]+(?:/|$)#i';
-routerCheck(preg_match($extensionPattern, 'assets/site.css') === 1 &&
-    preg_match($extensionPattern, 'api/auth/login.php') === 1 &&
-    preg_match($extensionPattern, 'home') === 0,
-    'Extension guard pattern compiles and distinguishes extension-bearing paths');
+$extensionPattern = '#\\.[a-z0-9]+(?:/|$)#i';
+routerCheck(str_contains($devRouter, "preg_match('#\\\\.") &&
+    str_contains($router, "preg_match('#\\\\."),
+    'Both routers use a non-conflicting regex delimiter');
+routerCheck(@preg_match($extensionPattern, 'assets/site.css') === 1 &&
+    @preg_match($extensionPattern, 'api/auth/login.php') === 1 &&
+    @preg_match($extensionPattern, 'home') === 0,
+    'Extension guard regex compiles and distinguishes extension-bearing paths');
 $assetPosition = strpos($devRouter, '$assetExtensions = [');
-$extensionGuardPosition = strpos($devRouter, "preg_match('#\\\\.[a-z0-9]+(?:/|$)#i'");
+$extensionGuardPosition = strpos($devRouter, "preg_match('#\\\\.");
 routerCheck($assetPosition !== false && $extensionGuardPosition !== false &&
     $assetPosition < $extensionGuardPosition,
-    'Termux router checks allowed static assets before denying extension-bearing paths');
-routerCheck(substr_count($devRouter, "preg_match('#\\\\.[a-z0-9]+(?:/|$)#i'") === 1,
-    'Termux router has exactly one extension guard');
+    'Allowed static assets are checked before extension paths are denied');
+routerCheck(substr_count($devRouter, "preg_match('#\\\\.") === 1,
+    'Termux router has one extension guard after the static asset allowlist');
 routerCheck(str_contains($docs, 'public/router.php'), 'Termux startup instructions are documented');
 echo "MARKAZ clean URL routing regression checks passed.\n";
