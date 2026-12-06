@@ -52,7 +52,7 @@ final class Router
         if (preg_match('/\\.html$/i', $route)) {
             $this->redirect('/' . substr($route, 0, -5));
         }
-        if (preg_match('/\\.[a-z0-9]+(?:/|$)/i', $route)) {
+        if (preg_match('#\\.[a-z0-9]+(?:/|$)#i', $route)) {
             $this->forbidden();
         }
         if ($method !== 'GET' && $method !== 'HEAD') {
