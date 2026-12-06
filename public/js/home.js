@@ -48,8 +48,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Explore: opening it closes Portal.
+    // Desktop dropdowns are hover/focus driven; mobile keeps tap-to-expand.
     exploreMenus.forEach(menu => {
+        const exploreSummary = menu.querySelector(':scope > summary');
+        if (exploreSummary) {
+            exploreSummary.addEventListener('click', event => {
+                if (window.matchMedia('(min-width: 821px)').matches) {
+                    event.preventDefault();
+                    menu.removeAttribute('open');
+                    closePortal();
+                }
+            });
+        }
+
         menu.addEventListener('toggle', () => {
             if (menu.open) closePortal();
         });
@@ -59,6 +70,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (portalMenu && portalToggle) {
         portalToggle.addEventListener('click', event => {
             event.stopPropagation();
+
+            if (!window.matchMedia('(max-width: 820px)').matches) {
+                closeDropdowns();
+                return;
+            }
 
             const shouldOpen = !portalMenu.classList.contains('open');
 
