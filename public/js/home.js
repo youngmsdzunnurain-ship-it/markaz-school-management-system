@@ -48,19 +48,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Desktop dropdowns are hover/focus driven; mobile keeps tap-to-expand.
+    // Native <details> keeps Explore clickable on desktop and mobile.
+    // Desktop hover/focus visibility is handled by CSS; click still toggles
+    // the menu and links inside it remain normal navigable destinations.
     exploreMenus.forEach(menu => {
-        const exploreSummary = menu.querySelector(':scope > summary');
-        if (exploreSummary) {
-            exploreSummary.addEventListener('click', event => {
-                if (window.matchMedia('(min-width: 821px)').matches) {
-                    event.preventDefault();
-                    menu.removeAttribute('open');
-                    closePortal();
-                }
-            });
-        }
-
         menu.addEventListener('toggle', () => {
             if (menu.open) closePortal();
         });
