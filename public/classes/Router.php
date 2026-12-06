@@ -60,6 +60,14 @@ final class Router
 
         $candidate = $this->root . DIRECTORY_SEPARATOR . $route . '.html';
         $real = realpath($candidate);
+
+        // Support directory-style page routes such as /subjects and
+        // /class-subjects, whose existing documents are index.html.
+        if ($real === false || !is_file($real)) {
+            $candidate = $this->root . DIRECTORY_SEPARATOR . $route . DIRECTORY_SEPARATOR . 'index.html';
+            $real = realpath($candidate);
+        }
+
         if ($real === false || !str_starts_with($real, $this->root . DIRECTORY_SEPARATOR) || !is_file($real)) {
             $this->notFound();
         }
