@@ -91,4 +91,9 @@ publicUiCheck(
     'Facilities, Gallery and FAQ keep Explore highlighted as the current section'
 );
 
+publicUiCheck(
+    str_contains($homeJs, "segment.toLowerCase().endsWith('.html')"),
+    'Active navigation matches both clean URLs and .html page URLs'
+);
+
 echo "MARKAZ public footer and navigation regression checks passed.\n";
