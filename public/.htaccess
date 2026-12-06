@@ -41,6 +41,11 @@ Options -Indexes
     RewriteCond %{THE_REQUEST} \\s/+api/(.+?)\\.php(?:[?\\s]|$) [NC]
     RewriteRule ^api/(.+?)\\.php$ /api/$1 [R=308,END,NE]
 
+    # Block direct PHP script URLs after the API compatibility redirect.
+    # Internal rewrites to index.php do not appear in THE_REQUEST.
+    RewriteCond %{THE_REQUEST} \\s/+[^\\s?]+\\.php(?:[?\\s]|$) [NC]
+    RewriteRule ^ - [F,END]
+
     # Root landing page.
     RewriteRule ^$ /home [R=308,END]
 
