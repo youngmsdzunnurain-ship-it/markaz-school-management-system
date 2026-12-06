@@ -19,13 +19,18 @@ if (!is_string($path) || $path === '' || str_contains($path, "\0")) {
 }
 
 $decoded = rawurldecode($path);
-if (str_contains($decoded, "\0") || str_contains($decoded, '\\') ||
+if (str_contains($decoded, "\0") || str_contains($decoded, '\\')) {
+    http_response_code(400);
+    exit('Bad Request');
+}
+
+$route = trim($decoded, '/');
+
+// Never expose PHP source or unknown extension-bearing files directly.
 if (preg_match('#\\.[a-z0-9]+(?:/|$)#i', $route)) {
     http_response_code(403);
     exit('Forbidden');
 }
-
-$route = trim($decoded, '/');
 
 // Keep old URLs working while exposing clean canonical addresses.
 if (preg_match('/^(.+?)\\.html$/i', $route, $page)) {
