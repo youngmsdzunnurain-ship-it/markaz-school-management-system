@@ -1,0 +1,2 @@
+# MARKAZ internal router classes must never be served directly.
+Require all denied

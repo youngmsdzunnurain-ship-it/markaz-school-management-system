@@ -26,3 +26,31 @@ Options -Indexes
     RewriteEngine On
     RewriteRule ^(?:app|database|docs|tests|storage|backups|vendor|scripts|tools)(?:/|$) - [F,L,NC]
 </IfModule>
+
+
+# MARKAZ clean URL routing. Preserve existing security directives above.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    Options -MultiViews
+
+    # Canonicalize legacy page URLs without changing query strings or methods.
+    RewriteCond %{THE_REQUEST} \\s/+(.+?)\\.html(?:[?\\s]|$) [NC]
+    RewriteRule ^(.+?)\\.html$ /$1 [R=308,END,NE]
+
+    # Canonicalize legacy API URLs. 308 preserves POST bodies and methods.
+    RewriteCond %{THE_REQUEST} \\s/+api/(.+?)\\.php(?:[?\\s]|$) [NC]
+    RewriteRule ^api/(.+?)\\.php$ /api/$1 [R=308,END,NE]
+
+    # Root landing page.
+    RewriteRule ^$ /home [R=308,END]
+
+    # Existing static files (assets, images, manifests, service workers).
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [END]
+
+    # API routes resolve only through the public API forwarding directory.
+    RewriteRule ^api/(.+?)/?$ index.php?__markaz_route=api/$1 [END,QSA]
+
+    # Remaining extensionless paths are public HTML page routes.
+    RewriteRule ^ index.php [END,QSA]
+</IfModule>
