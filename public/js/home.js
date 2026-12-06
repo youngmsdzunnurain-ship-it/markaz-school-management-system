@@ -48,19 +48,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Desktop dropdowns are hover/focus driven; mobile keeps tap-to-expand.
+    // Native <details> keeps Explore clickable on desktop and mobile.
+    // Desktop hover/focus visibility is handled by CSS; click still toggles
+    // the menu and links inside it remain normal navigable destinations.
     exploreMenus.forEach(menu => {
-        const exploreSummary = menu.querySelector(':scope > summary');
-        if (exploreSummary) {
-            exploreSummary.addEventListener('click', event => {
-                if (window.matchMedia('(min-width: 821px)').matches) {
-                    event.preventDefault();
-                    menu.removeAttribute('open');
-                    closePortal();
-                }
-            });
-        }
-
         menu.addEventListener('toggle', () => {
             if (menu.open) closePortal();
         });
@@ -110,12 +101,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // next document to finish loading (including links inside Explore).
     function setActiveDestination(targetUrl) {
         if (!mainNav || targetUrl.origin !== location.origin) return;
-        const destination = targetUrl.pathname.split('/').filter(Boolean).pop() || 'home.html';
+        const pageKey = url => {
+            const segment = url.pathname.split('/').filter(Boolean).pop() || 'home';
+            return (segment.toLowerCase().endsWith('.html') ? segment.slice(0, -5) : segment).toLowerCase();
+        };
+        const destination = pageKey(targetUrl);
         const links = Array.from(mainNav.querySelectorAll('a[href]'));
         links.forEach(link => {
             const linkUrl = new URL(link.href, location.href);
             const active = linkUrl.origin === location.origin &&
-                (linkUrl.pathname.split('/').filter(Boolean).pop() || 'home.html') === destination;
+                pageKey(linkUrl) === destination;
             link.classList.toggle('active', active);
             if (active) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
@@ -127,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
             Array.from(explore.querySelectorAll('a[href]')).some(link => {
                 const linkUrl = new URL(link.href, location.href);
                 return linkUrl.origin === location.origin &&
-                    (linkUrl.pathname.split('/').filter(Boolean).pop() || 'home.html') === destination;
+                    pageKey(linkUrl) === destination;
             }));
         exploreSummary?.classList.toggle('active', isExploreDestination);
         if (isExploreDestination) exploreSummary?.setAttribute('aria-current', 'page');
