@@ -19,12 +19,12 @@ $publicPages = [
     'contact.html',
 ];
 
-$requiredFooterParts = [
-    'class="footer-main"',
-    'class="footer-brand-link"',
-    'class="footer-links"',
-    'class="footer-contact"',
-    'class="footer-bottom-inner"',
+$requiredFooterClasses = [
+    'footer-main',
+    'footer-brand-link',
+    'footer-links',
+    'footer-contact',
+    'footer-bottom-inner',
     'mailto:markazilquran@gmail.com',
     'tel:+2348073191275',
     'tel:+2348070955833',
@@ -39,8 +39,21 @@ foreach ($publicPages as $page) {
     publicUiCheck(substr_count(strtolower($html), '<footer') === 1 &&
         substr_count(strtolower($html), '</footer>') === 1,
         "{$page} has exactly one complete footer");
-    foreach ($requiredFooterParts as $part) {
-        publicUiCheck(str_contains($html, $part),
+    $footer = preg_match('/<footer\\b[\\s\\S]*?<\\/footer>/i', $html, $matches) === 1
+        ? $matches[0]
+        : '';
+    foreach ($requiredFooterClasses as $class) {
+        publicUiCheck(preg_match('/class="[^"]*\\b' . preg_quote($class, '/') . '\\b[^"]*"/', $footer) === 1,
+            "{$page} footer includes {$class}");
+    }
+    foreach ([
+        'mailto:markazilquran@gmail.com',
+        'tel:+2348073191275',
+        'tel:+2348070955833',
+        'tel:+2347048657955',
+        'Find us on Google Maps',
+    ] as $part) {
+        publicUiCheck(str_contains($footer, $part),
             "{$page} footer includes {$part}");
     }
 }
