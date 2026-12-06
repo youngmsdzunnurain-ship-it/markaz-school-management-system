@@ -38,6 +38,9 @@ final class Router
             $this->redirect('/home');
         }
 
+        if (preg_match('/^api\/(.+?)\.php$/i', $route, $legacyApi)) {
+            $this->redirect('/api/' . $legacyApi[1]);
+        }
         if (str_starts_with($route, 'api/')) {
             $this->dispatchApi(substr($route, 4));
             return;
