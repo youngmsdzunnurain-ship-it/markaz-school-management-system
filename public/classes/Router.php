@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 /**
  * MARKAZ front controller router.
- * Clean page URLs resolve to HTML; clean API URLs resolve only to public/api
- * forwarding endpoints. Arbitrary PHP files are never executed by route guess.
+ * Public pages resolve to HTML; public API routes resolve only to forwarding
+ * scripts under public/api. No arbitrary PHP file is executed by route guess.
  */
 final class Router
 {
@@ -22,7 +22,8 @@ final class Router
     public function handle(): void
     {
         $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
-        $path = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+        $uri = (string)($_SERVER['REQUEST_URI'] ?? '/');
+        $path = parse_url($uri, PHP_URL_PATH);
         if (!is_string($path) || $path === '' || str_contains($path, "\0")) {
             $this->notFound();
         }
@@ -38,7 +39,8 @@ final class Router
             $this->redirect('/home');
         }
 
-        if (preg_match('/^api\/(.+?)\.php$/i', $route, $legacyApi)) {
+        // Preserve compatibility with old API URLs and canonicalize them.
+        if (preg_match('/^api\\/(.+?)\\.php$/i', $route, $legacyApi)) {
             $this->redirect('/api/' . $legacyApi[1]);
         }
         if (str_starts_with($route, 'api/')) {
@@ -46,6 +48,7 @@ final class Router
             return;
         }
 
+        // Old HTML URLs redirect to their clean canonical page URL.
         if (preg_match('/\\.html$/i', $route)) {
             $this->redirect('/' . substr($route, 0, -5));
         }
@@ -58,19 +61,14 @@ final class Router
             exit;
         }
 
-        $candidate = $this->root . DIRECTORY_SEPARATOR . $route . '.html';
-        $real = realpath($candidate);
-
-        // Support directory-style page routes such as /subjects and
-        // /class-subjects, whose existing documents are index.html.
+        $real = realpath($this->root . DIRECTORY_SEPARATOR . $route . '.html');
         if ($real === false || !is_file($real)) {
-            $candidate = $this->root . DIRECTORY_SEPARATOR . $route . DIRECTORY_SEPARATOR . 'index.html';
-            $real = realpath($candidate);
+            $real = realpath($this->root . DIRECTORY_SEPARATOR . $route . DIRECTORY_SEPARATOR . 'index.html');
         }
-
         if ($real === false || !str_starts_with($real, $this->root . DIRECTORY_SEPARATOR) || !is_file($real)) {
             $this->notFound();
         }
+
         header('Content-Type: text/html; charset=UTF-8');
         header('X-Content-Type-Options: nosniff');
         if ($method === 'HEAD') exit;
@@ -84,14 +82,14 @@ final class Router
             str_contains($relative, '..') || str_contains($relative, '\\')) {
             $this->forbidden();
         }
-        $candidate = $this->root . DIRECTORY_SEPARATOR . 'api' . DIRECTORY_SEPARATOR . $relative . '.php';
-        $real = realpath($candidate);
+
         $apiRoot = realpath($this->root . DIRECTORY_SEPARATOR . 'api');
+        $real = realpath($this->root . DIRECTORY_SEPARATOR . 'api' . DIRECTORY_SEPARATOR . $relative . '.php');
         if ($real === false || $apiRoot === false ||
             !str_starts_with($real, $apiRoot . DIRECTORY_SEPARATOR) || !is_file($real)) {
             $this->notFound();
         }
-        unset($_GET['__markaz_route']);
+
         require $real;
         exit;
     }
