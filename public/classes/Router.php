@@ -38,11 +38,6 @@ final class Router
             $this->redirect('/home');
         }
 
-        $internal = $_GET['__markaz_route'] ?? null;
-        if (is_string($internal) && $internal !== '') {
-            $route = ltrim($internal, '/');
-        }
-
         if (str_starts_with($route, 'api/')) {
             $this->dispatchApi(substr($route, 4));
             return;
