@@ -20,7 +20,7 @@ if (!is_string($path) || $path === '' || str_contains($path, "\0")) {
 
 $decoded = rawurldecode($path);
 if (str_contains($decoded, "\0") || str_contains($decoded, '\\') ||
-    preg_match('#(?:^|/)\\.{1,2}(?:/|$)#', $decoded)) {
+if (preg_match('#\\.[a-z0-9]+(?:/|$)#i', $route)) {
     http_response_code(403);
     exit('Forbidden');
 }
