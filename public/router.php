@@ -26,12 +26,6 @@ if (str_contains($decoded, "\0") || str_contains($decoded, '\\')) {
 
 $route = trim($decoded, '/');
 
-// Never expose PHP source or unknown extension-bearing files directly.
-if (preg_match('#\\.[a-z0-9]+(?:/|$)#i', $route)) {
-    http_response_code(403);
-    exit('Forbidden');
-}
-
 // Keep old URLs working while exposing clean canonical addresses.
 if (preg_match('/^(.+?)\\.html$/i', $route, $page)) {
     $query = parse_url($uri, PHP_URL_QUERY);
@@ -62,7 +56,7 @@ if ($real !== false && str_starts_with($real, $root . DIRECTORY_SEPARATOR) &&
 }
 
 // Never expose PHP source or unknown extension-bearing files directly.
-if (preg_match('/\\.[a-z0-9]+(?:/|$)/i', $route)) {
+if (preg_match('#\\.[a-z0-9]+(?:/|$)#i', $route)) {
     http_response_code(403);
     exit('Forbidden');
 }
