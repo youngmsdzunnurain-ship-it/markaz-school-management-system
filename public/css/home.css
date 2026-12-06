@@ -3480,12 +3480,22 @@ p {
 
 
 
-/* Desktop public navigation: keep dropdowns hidden until hover or keyboard focus. */
+/* Desktop public navigation: hover/focus opens menus without losing the active-page state. */
 @media (min-width: 821px) {
     .main-nav > .nav-group:hover > .nav-dropdown,
     .main-nav > .nav-group:focus-within > .nav-dropdown {
         display: grid;
         gap: 3px;
+    }
+
+    /* Fill the visual gap so the pointer can travel into Explore without closing it. */
+    .main-nav > .nav-group > .nav-dropdown::before {
+        position: absolute;
+        top: -8px;
+        right: 0;
+        left: 0;
+        height: 8px;
+        content: "";
     }
 
     .main-nav > .portal-menu:hover .portal-dropdown,
