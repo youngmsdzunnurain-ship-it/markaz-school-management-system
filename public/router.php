@@ -39,11 +39,20 @@ if (preg_match('/^api\\/(.+?)\\.php$/i', $route, $api)) {
     exit;
 }
 
-// PHP's built-in server serves existing non-PHP assets itself.
+// Serve only an explicit allowlist of public static asset types. This keeps
+// dotfiles, .htaccess files, source files and unknown extensions private.
+$assetExtensions = [
+    'css', 'js', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'ico',
+    'woff', 'woff2', 'ttf', 'otf', 'eot', 'mp4', 'webm', 'mp3', 'wav',
+    'pdf', 'json', 'webmanifest', 'xml', 'txt', 'shtml'
+];
 $requested = $root . DIRECTORY_SEPARATOR . $route;
 $real = $route !== '' ? realpath($requested) : false;
+$extension = strtolower(pathinfo($route, PATHINFO_EXTENSION));
+$basename = basename($route);
 if ($real !== false && str_starts_with($real, $root . DIRECTORY_SEPARATOR) &&
-    is_file($real) && !preg_match('/\\.php$/i', $real)) {
+    is_file($real) && !str_starts_with($basename, '.') &&
+    in_array($extension, $assetExtensions, true)) {
     return false;
 }
 
