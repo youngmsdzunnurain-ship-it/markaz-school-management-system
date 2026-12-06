@@ -22,5 +22,6 @@ routerCheck(str_contains($rules, 'RewriteEngine On') && str_contains($rules, 'in
 routerCheck(str_contains($rules, 'THE_REQUEST'), 'Apache distinguishes direct PHP requests from internal rewrites');
 routerCheck(str_contains($classRules, 'Require all denied'), 'Router classes are denied direct access');
 routerCheck(str_contains($devRouter, 'return false;') && str_contains($devRouter, 'index.php'), 'Termux router serves assets and dispatches application routes');
+routerCheck(str_contains($devRouter, "preg_match('#\\\\.[a-z0-9]+(?:/|$)#i'"), 'Termux extension guard uses a valid regex delimiter');
 routerCheck(str_contains($docs, 'public/router.php'), 'Termux startup instructions are documented');
 echo "MARKAZ clean URL routing regression checks passed.\n";
