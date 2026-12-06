@@ -2,11 +2,8 @@
 declare(strict_types=1);
 
 /**
- * Development-server router for Termux/PHP's built-in server.
- * Start with: php -S 127.0.0.1:1883 -t public public/router.php
- *
- * Existing static assets are served by the PHP server itself. All application
- * routes pass through the same production front controller.
+ * Termux/PHP built-in-server router.
+ * Start: php -S 127.0.0.1:1883 -t public public/router.php
  */
 $root = realpath(__DIR__);
 if ($root === false) {
@@ -30,29 +27,27 @@ if (str_contains($decoded, "\0") || str_contains($decoded, '\\') ||
 
 $route = trim($decoded, '/');
 
-// Redirect legacy page and API URLs to extensionless canonical URLs.
-// 308 preserves POST/PUT/PATCH/DELETE methods and request bodies.
-if (preg_match('/^(.+?)\\.html$/i', $route, $legacyPage)) {
+// Keep old URLs working while exposing clean canonical addresses.
+if (preg_match('/^(.+?)\\.html$/i', $route, $page)) {
     $query = parse_url($uri, PHP_URL_QUERY);
-    header('Location: /' . $legacyPage[1] . (is_string($query) && $query !== '' ? '?' . $query : ''), true, 308);
+    header('Location: /' . $page[1] . (is_string($query) && $query !== '' ? '?' . $query : ''), true, 308);
     exit;
 }
-if (preg_match('/^api\\/(.+?)\\.php$/i', $route, $legacyApi)) {
+if (preg_match('/^api\\/(.+?)\\.php$/i', $route, $api)) {
     $query = parse_url($uri, PHP_URL_QUERY);
-    header('Location: /api/' . $legacyApi[1] . (is_string($query) && $query !== '' ? '?' . $query : ''), true, 308);
+    header('Location: /api/' . $api[1] . (is_string($query) && $query !== '' ? '?' . $query : ''), true, 308);
     exit;
 }
 
-// Serve only real static files directly. PHP source is never served as a file.
+// PHP's built-in server serves existing non-PHP assets itself.
 $requested = $root . DIRECTORY_SEPARATOR . $route;
-$real = realpath($requested);
-if ($route !== '' && $real !== false &&
-    str_starts_with($real, $root . DIRECTORY_SEPARATOR) &&
+$real = $route !== '' ? realpath($requested) : false;
+if ($real !== false && str_starts_with($real, $root . DIRECTORY_SEPARATOR) &&
     is_file($real) && !preg_match('/\\.php$/i', $real)) {
     return false;
 }
 
-// Block direct PHP scripts and all other extension-bearing application paths.
+// Never expose PHP source or unknown extension-bearing files directly.
 if (preg_match('/\\.[a-z0-9]+(?:/|$)/i', $route)) {
     http_response_code(403);
     exit('Forbidden');
