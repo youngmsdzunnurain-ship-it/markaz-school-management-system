@@ -69,9 +69,26 @@ publicUiCheck(
     'Dropdown click toggles remain available for mobile navigation'
 );
 publicUiCheck(
-    str_contains($homeJs, "exploreSummary.addEventListener('click'") &&
-    str_contains($homeJs, 'event.preventDefault()'),
-    'Desktop Explore click does not leave its dropdown stuck open'
+    !str_contains($homeJs, "exploreSummary.addEventListener('click'"),
+    'Explore retains native click-to-toggle behavior on desktop and mobile'
+);
+publicUiCheck(
+    str_contains($homeCss, '.main-nav > .nav-group:hover > .nav-dropdown'),
+    'Explore dropdown opens on desktop hover'
+);
+publicUiCheck(
+    str_contains($homeCss, '.nav-dropdown::before'),
+    'Explore dropdown has a hover bridge so it does not disappear between trigger and menu'
+);
+publicUiCheck(
+    str_contains($homeCss, '.main-nav .nav-link.active') &&
+    str_contains($homeCss, '.main-nav .nav-link[aria-current="page"]'),
+    'The current page navigation item retains its green active highlight'
+);
+publicUiCheck(
+    str_contains($homeJs, 'exploreSummary?.classList.toggle(\'active\', isExploreDestination)') &&
+    str_contains($homeJs, 'exploreSummary?.setAttribute(\'aria-current\', \'page\')'),
+    'Facilities, Gallery and FAQ keep Explore highlighted as the current section'
 );
 
 echo "MARKAZ public footer and navigation regression checks passed.\n";
