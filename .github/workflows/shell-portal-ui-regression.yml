@@ -25,6 +25,11 @@ jobs:
           node --check public/js/online-class-login.js
           node --check public/js/online-class-portal.js
           node --check public/js/dashboard.js
+          node --check public/js/home.js
+          node --check public/js/markaz-global.js
+          node --check public/js/public-resilience.js
+          node --check public/js/login.js
+          node --check public/js/login-roles.js
       - name: Run shell and portal UI regression checks
         run: |
           set -e
