@@ -30,6 +30,44 @@ jobs:
           node --check public/js/public-resilience.js
           node --check public/js/login.js
           node --check public/js/login-roles.js
+      - name: Verify clean public and portal routes over HTTP
+        run: |
+          set -euo pipefail
+          php -S 127.0.0.1:18763 -t public public/router.php >/tmp/markaz-clean-routes.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18763/home >/dev/null; then break; fi
+            sleep 0.25
+          done
+          check_route() {
+            route="$1"
+            expected="$2"
+            body="$(curl -fsS "http://127.0.0.1:18763$route")"
+            printf '%s' "$body" | grep -Fq "$expected" || {
+              echo "FAIL: $route did not serve its expected page marker: $expected"
+              exit 1
+            }
+          }
+          check_route /home 'MARKAZ Gwagwalada'
+          check_route /about '<title>About MARKAZ'
+          check_route /academics '<title>Academics'
+          check_route /admissions '<title>Admissions'
+          check_route /facilities '<title>Facilities'
+          check_route /gallery '<title>Gallery'
+          check_route /faq '<title>Frequently Asked Questions'
+          check_route /contact '<title>Contact MARKAZ'
+          check_route /login '<title>Admin Login'
+          check_route /exam-officer-login '<title>Exam Officer Login'
+          check_route /teacher-login '<title>Teacher Login'
+          check_route /management-login '<title>Management Login'
+          check_route /student-login '<title>Student Results'
+          check_route /online-class-login '<title>Online'
+          check_route /dashboard '<title>Dashboard'
+          curl -fsSI http://127.0.0.1:18763/about.html | grep -Eqi '^Location: /about'
+          api_status="$(curl -sS -o /tmp/markaz-api-route.json -w '%{http_code}' http://127.0.0.1:18763/api/auth/login)"
+          test "$api_status" = "405"
+          echo "MARKAZ clean public, portal, dashboard and API routes passed HTTP checks."
       - name: Run shell and portal UI regression checks
         run: |
           set -e
