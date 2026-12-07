@@ -36,7 +36,7 @@ document.querySelectorAll('.preview-form[data-role="exam-officer"]').forEach((fo
     submitButton.textContent = "Signing in...";
 
     try {
-      const response = await fetch("api/auth/login.php", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -57,7 +57,7 @@ document.querySelectorAll('.preview-form[data-role="exam-officer"]').forEach((fo
 
       if (data.admin?.role !== "exam_officer") {
         try {
-          await fetch("api/auth/logout.php", {
+          await fetch("/api/auth/logout", {
             method: "POST",
             credentials: "same-origin"
           });
@@ -68,7 +68,7 @@ document.querySelectorAll('.preview-form[data-role="exam-officer"]').forEach((fo
         );
       }
 
-      window.location.href = "dashboard.html";
+      window.location.href = "/dashboard";
     } catch (error) {
       const lockout = error.loginData;
       submitButton.innerHTML = originalButtonHtml;
@@ -146,7 +146,7 @@ document.querySelectorAll('.preview-form[data-role="teacher"]').forEach((form) =
     submitButton.textContent = "Signing in...";
 
     try {
-      const response = await fetch("api/auth/login.php", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -167,7 +167,7 @@ document.querySelectorAll('.preview-form[data-role="teacher"]').forEach((form) =
 
       if (data.admin?.role !== "teacher") {
         try {
-          await fetch("api/auth/logout.php", {
+          await fetch("/api/auth/logout", {
             method: "POST",
             credentials: "same-origin"
           });
@@ -176,7 +176,7 @@ document.querySelectorAll('.preview-form[data-role="teacher"]').forEach((form) =
         throw new Error("This account is not authorized for the Teacher portal.");
       }
 
-      window.location.href = "dashboard.html";
+      window.location.href = "/dashboard";
     } catch (error) {
       submitButton.innerHTML = originalButtonHtml;
       const lockout = error.loginData;
@@ -241,7 +241,7 @@ document.querySelectorAll('.preview-form[data-role="management"]').forEach((form
     submitButton.textContent = "Signing in...";
 
     try {
-      const response = await fetch("api/auth/login.php", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
@@ -262,7 +262,7 @@ document.querySelectorAll('.preview-form[data-role="management"]').forEach((form
 
       if (data.admin?.role !== "management") {
         try {
-          await fetch("api/auth/logout.php", {
+          await fetch("/api/auth/logout", {
             method: "POST",
             credentials: "same-origin"
           });
@@ -273,7 +273,7 @@ document.querySelectorAll('.preview-form[data-role="management"]').forEach((form
         );
       }
 
-      window.location.href = "dashboard.html";
+      window.location.href = "/dashboard";
     } catch (error) {
       submitButton.innerHTML = originalButtonHtml;
       const lockout = error.loginData;
