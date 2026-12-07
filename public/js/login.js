@@ -40,7 +40,7 @@ loginForm.addEventListener('submit', async (event) => {
         '<span>Signing in...</span><svg class="icon" aria-hidden="true"><use href="#i-arrow"></use></svg>';
 
     try {
-        const response = await fetch('api/auth/login.php', {
+        const response = await fetch('/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -63,7 +63,7 @@ loginForm.addEventListener('submit', async (event) => {
         if (window.MarkazAuthUI) window.MarkazAuthUI.showMessage('Login successful. Welcome to MARKAZ.', 'success', loginForm);
         else { loginMessage.className = 'form-message is-visible is-success login-message'; loginMessage.textContent = 'Login successful. Welcome to MARKAZ.'; }
 
-        window.location.href = 'dashboard.html';
+        window.location.href = '/dashboard';
 
     } catch (error) {
         const loginPage = document.querySelector('.login-page, .mk-auth');
