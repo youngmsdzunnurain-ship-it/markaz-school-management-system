@@ -44,7 +44,7 @@ sharedPublicFooterCheck(
 );
 
 sharedPublicFooterCheck(
-    str_contains($globalScript, 'fetch("home.html"') &&
+    str_contains($globalScript, 'fetch("/home"') &&
     str_contains($globalScript, 'parsed.querySelector("footer.footer")') &&
     str_contains($globalScript, 'existing.replaceWith(footer)'),
     'every listed public page must replace its local footer with the canonical footer'

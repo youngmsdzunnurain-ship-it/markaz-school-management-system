@@ -35,6 +35,8 @@ foreach ($pages as $page) {
 $worker = file_get_contents(__DIR__ . '/../public/sw.js');
 publicNetworkCheck(
     str_contains($worker, 'const PUBLIC_PAGES') &&
+    str_contains($worker, '"./home"') &&
+    str_contains($worker, '"./about"') &&
     str_contains($worker, 'request.mode === "navigate"') &&
     str_contains($worker, 'request.method !== "GET"') &&
     str_contains($worker, 'request.headers.has("authorization")') &&

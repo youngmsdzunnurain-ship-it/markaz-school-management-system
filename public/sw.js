@@ -6,6 +6,8 @@ const ASSET_CACHE = CACHE_VERSION + "-assets";
 const MAX_CACHED_ASSETS = 160;
 
 const PUBLIC_PAGES = new Set([
+    "./home", "./about", "./academics", "./admissions",
+    "./facilities", "./gallery", "./faq", "./contact",
     "./home.html", "./about.html", "./academics.html", "./admissions.html",
     "./facilities.html", "./gallery.html", "./faq.html", "./contact.html",
     "./offline.html"

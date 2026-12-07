@@ -1,10 +1,11 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    const page = location.pathname.split("/").pop() || "home.html";
+    const route = location.pathname.split("/").filter(Boolean).pop() || "home";
+    const page = route.toLowerCase().endsWith(".html") ? route : `${route}.html`;
     const publicPages = ["home.html", "about.html", "academics.html", "admissions.html", "facilities.html", "gallery.html", "faq.html", "contact.html"];
 
     if (publicPages.includes(page)) {
         try {
-            const response = await fetch("home.html", { cache: "no-store" });
+            const response = await fetch("/home", { cache: "no-store" });
             if (!response.ok) throw new Error("Homepage footer source unavailable.");
 
             const html = await response.text();
@@ -32,7 +33,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             if (year) year.textContent = new Date().getFullYear();
 
             // Load the same saved social-link values used by the Settings form.
-            const socialResponse = await fetch("api/settings/social-links.php", {
+            const socialResponse = await fetch("/api/settings/social-links", {
                 credentials: "same-origin",
                 cache: "no-store"
             });

@@ -6,7 +6,8 @@
         "facilities.html", "gallery.html", "faq.html", "contact.html"
     ]);
 
-    const pageName = location.pathname.split("/").filter(Boolean).pop() || "home.html";
+    const route = location.pathname.split("/").filter(Boolean).pop() || "home";
+    const pageName = route.toLowerCase().endsWith(".html") ? route : `${route}.html`;
     if (!PUBLIC_PAGES.has(pageName)) return;
 
     const root = document.documentElement;

@@ -21,21 +21,21 @@ portalNavigationCheck(is_string($home), 'public home page is available');
 portalNavigationCheck(is_string($navigation), 'public navigation script is available');
 
 $destinations = [
-    'Admin' => 'login.html',
-    'Exam Officer' => 'exam-officer-login.html',
-    'Teacher' => 'teacher-login.html',
-    'Management' => 'management-login.html',
-    'Student Check Results' => 'student-login.html',
-    'Online Learning' => 'online-class-login.html',
+    'Admin' => ['/login', 'login.html'],
+    'Exam Officer' => ['/exam-officer-login', 'exam-officer-login.html'],
+    'Teacher' => ['/teacher-login', 'teacher-login.html'],
+    'Management' => ['/management-login', 'management-login.html'],
+    'Student Check Results' => ['/student-login', 'student-login.html'],
+    'Online Learning' => ['/online-class-login', 'online-class-login.html'],
 ];
 
-foreach ($destinations as $label => $destination) {
+foreach ($destinations as $label => [$href, $file]) {
     portalNavigationCheck(
-        str_contains($home, 'href="' . $destination . '">' . $label . '</a>'),
-        "{$label} portal points to its own login page"
+        str_contains($home, 'href="' . $href . '">' . $label . '</a>'),
+        "{$label} portal points to its own canonical login route"
     );
     portalNavigationCheck(
-        is_file($root . '/public/' . $destination),
+        is_file($root . '/public/' . $file),
         "{$label} destination exists in the public document root"
     );
 }
@@ -55,10 +55,10 @@ portalNavigationCheck(
 foreach ($publicPortalPages as $page) {
     $content = file_get_contents($root . '/public/' . $page);
     portalNavigationCheck(is_string($content), "{$page} is available");
-    foreach ($destinations as $label => $destination) {
+    foreach ($destinations as $label => [$href, $file]) {
         portalNavigationCheck(
-            str_contains($content, 'href="' . $destination . '">' . $label . '</a>'),
-            "{$page}: {$label} portal is an active link to its login page"
+            str_contains($content, 'href="' . $href . '">' . $label . '</a>'),
+            "{$page}: {$label} portal is an active link to its canonical login route"
         );
     }
     portalNavigationCheck(

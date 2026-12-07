@@ -20,13 +20,68 @@ jobs:
           php -l tests/dashboard-shell-overflow-regression.test.php
           php -l tests/online-class-portal-ui-regression.test.php
           php -l tests/public-footer-navigation-regression.test.php
+          php -l tests/public-clean-navigation-regression.test.php
           node --check public/js/online-class.js
           node --check public/js/online-class-login.js
           node --check public/js/online-class-portal.js
           node --check public/js/dashboard.js
+          node --check public/js/home.js
+          node --check public/js/markaz-global.js
+          node --check public/js/public-resilience.js
+          node --check public/js/login.js
+          node --check public/js/login-roles.js
+      - name: Verify clean public and portal routes over HTTP
+        run: |
+          set -euo pipefail
+          php -S 127.0.0.1:18763 -t public public/router.php >/tmp/markaz-clean-routes.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl -sS http://127.0.0.1:18763/home >/dev/null 2>&1; then ready=1; break; fi
+            sleep 0.25
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/markaz-clean-routes.log
+            echo "FAIL: PHP router did not start"
+            exit 1
+          fi
+          check_route() {
+            route="$1"
+            expected="$2"
+            body_file="$(mktemp)"
+            status="$(curl -sS -o "$body_file" -w '%{http_code}' "http://127.0.0.1:18763$route")"
+            if [ "$status" != "200" ] || ! grep -Fq "$expected" "$body_file"; then
+              echo "FAIL: $route returned HTTP $status; expected page marker: $expected"
+              cat "$body_file"
+              cat /tmp/markaz-clean-routes.log
+              rm -f "$body_file"
+              exit 1
+            fi
+            rm -f "$body_file"
+          }
+          check_route /home 'MARKAZ Gwagwalada'
+          check_route /about '<title>About MARKAZ'
+          check_route /academics '<title>Academics'
+          check_route /admissions '<title>Admissions'
+          check_route /facilities '<title>School Facilities'
+          check_route /gallery '<title>School Gallery'
+          check_route /faq '<title>FAQs'
+          check_route /contact '<title>Contact MARKAZ'
+          check_route /login '<title>Admin Login'
+          check_route /exam-officer-login '<title>Exam Officer Login'
+          check_route /teacher-login '<title>Teacher Login'
+          check_route /management-login '<title>Management Login'
+          check_route /student-login '<title>Student Results'
+          check_route /online-class-login '<title>Online'
+          check_route /dashboard '<title>Dashboard'
+          curl -sS -D /tmp/markaz-clean-route-headers.txt -o /dev/null http://127.0.0.1:18763/about.html
+          grep -Eqi '^Location: /about' /tmp/markaz-clean-route-headers.txt
+          echo "MARKAZ clean public, portal and dashboard HTTP route checks passed."
       - name: Run shell and portal UI regression checks
         run: |
           set -e
           php tests/dashboard-shell-overflow-regression.test.php
           php tests/online-class-portal-ui-regression.test.php
           php tests/public-footer-navigation-regression.test.php
+          php tests/public-clean-navigation-regression.test.php
