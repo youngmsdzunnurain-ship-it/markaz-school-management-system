@@ -36,7 +36,7 @@ $assert(str_contains($lockoutApi, 'requireSeniorAdmin();'), 'locked-accounts bac
 
 $assert(str_contains($socialSettings, 'api/settings/social-links.php'), 'social settings form must use the public social-links endpoint');
 $assert(str_contains($socialApi, 'website_social_'), 'public social-links endpoint must persist the keys consumed by the public footer');
-$assert(str_contains($globalJs, 'social-links.php'), 'shared public footer loader must apply saved social links after injecting the footer');
+$assert(str_contains($globalJs, '/api/settings/social-links'), 'shared public footer loader must apply saved social links after injecting the footer');
 $assert(str_contains($home, 'class="footer-socials"'), 'homepage shared footer must expose social link anchors');
 
 $assert(str_contains($settingsCss, '.social-settings-card'), 'social links settings must have dedicated styling');
