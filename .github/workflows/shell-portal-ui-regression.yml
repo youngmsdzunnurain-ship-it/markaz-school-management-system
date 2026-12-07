@@ -20,6 +20,7 @@ jobs:
           php -l tests/dashboard-shell-overflow-regression.test.php
           php -l tests/online-class-portal-ui-regression.test.php
           php -l tests/public-footer-navigation-regression.test.php
+          php -l tests/public-clean-navigation-regression.test.php
           node --check public/js/online-class.js
           node --check public/js/online-class-login.js
           node --check public/js/online-class-portal.js
@@ -30,3 +31,4 @@ jobs:
           php tests/dashboard-shell-overflow-regression.test.php
           php tests/online-class-portal-ui-regression.test.php
           php tests/public-footer-navigation-regression.test.php
+          php tests/public-clean-navigation-regression.test.php
