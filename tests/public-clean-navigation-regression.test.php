@@ -35,10 +35,14 @@ foreach ($publicPages as $page) {
     $html = (string) file_get_contents($root . '/public/' . $page);
     navigationRegressionCheck($html !== '', "{$page} is readable");
     foreach ($navigationTargets as $legacy => $canonical) {
-        if (str_contains($html, 'href="' . $legacy . '"')) {
+        navigationRegressionCheck(
+            !str_contains($html, 'href="' . $legacy . '"'),
+            "{$page} has no legacy relative navigation target {$legacy}"
+        );
+        if (str_contains($html, 'href="' . $canonical . '"')) {
             navigationRegressionCheck(
-                str_contains($html, 'href="' . $canonical . '"'),
-                "{$page} uses root-relative clean navigation for {$legacy}"
+                str_starts_with($canonical, '/'),
+                "{$page} uses a root-relative clean navigation target for {$legacy}"
             );
         }
     }
