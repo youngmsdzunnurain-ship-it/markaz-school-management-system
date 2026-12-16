@@ -12,14 +12,13 @@
 .stat-card .stat-main small{font-size:12px;line-height:1.35;white-space:normal;min-width:0}
 
 /* Attendance header: title on the left, action on the right, wrapping cleanly */
+.dashboard-attendance-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 16px}
+.dashboard-attendance-heading > div{min-width:0}
 .attendance-title-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
-.dashboard-attendance-link{white-space:nowrap}
-:is(div):has(> .attendance-title-line){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 16px}
-:is(div):has(> .attendance-title-line) > .eyebrow{grid-column:1 / -1;grid-row:1}
-:is(div):has(> .attendance-title-line) > .attendance-title-line{grid-column:1;grid-row:2;min-width:0}
-:is(div):has(> .attendance-title-line) > .dashboard-attendance-link{grid-column:2;grid-row:2;justify-self:end}
+.dashboard-attendance-link{white-space:nowrap;flex:0 0 auto}
 @media (max-width:700px){
-  :is(div):has(> .attendance-title-line) > .dashboard-attendance-link{grid-column:1 / -1;grid-row:3;justify-self:start}
+  .dashboard-attendance-heading{flex-wrap:wrap}
+  .dashboard-attendance-link{white-space:normal}
 }
 
 /* Tablet and desktop-site widths: give the three stat cards room */
