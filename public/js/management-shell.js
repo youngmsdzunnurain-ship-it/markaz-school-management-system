@@ -1,6 +1,12 @@
 (() => {
 "use strict";
-const path = location.pathname;
+const path = (() => {
+  let p = location.pathname.replace(/\/+$/, "");
+  if (p === "" || p === "/") return "/dashboard.html";
+  if (p.endsWith("/")) return p + "index.html";
+  if (!/\.[a-z0-9]+$/i.test(p)) p += ".html";
+  return p;
+})();
 const isStudentPortal = new URLSearchParams(location.search).get("student_portal") === "1";
 let currentRole = "";
 const staffInitials = name => {
