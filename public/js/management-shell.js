@@ -4,7 +4,7 @@ const path = (() => {
   let p = location.pathname;
   if (p === "" || p === "/") return "/dashboard.html";
   if (p.endsWith("/")) return p + "index.html";
-  p = p.replace(/\\/+$/, "");
+  p = p.replace(/\/+$/, "");
   if (!/\.[a-z0-9]+$/i.test(p)) p += ".html";
   return p;
 })();
