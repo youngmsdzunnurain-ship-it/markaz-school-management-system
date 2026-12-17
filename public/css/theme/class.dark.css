@@ -2133,4 +2133,25 @@ html[data-theme="dark"][lang] body:not(#mkhdr) .admin-profile-avatar {
         color: #a6b6ac !important
     }
 }
+/* ---- css/staff-polish-2026.css ---- */
+html[data-theme="dark"] .chat-layout .thread-welcome .welcome-icon {
+    background: linear-gradient(145deg,#111a14,#1e1807);
+    color: #97d4aa
+}
+html[data-theme="dark"] .chat-layout .thread-welcome h2 {
+    color: #bce3ce
+}
+html[data-theme="dark"] .chat-layout .thread-welcome p {
+    color: #a9b8af
+}
+html[data-theme="dark"] .settings-page .settings-card,
+html[data-theme="dark"] .settings-page .settings-panel-card {
+    border: 1px solid #39423c !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.166)
+}
+html[data-theme="dark"] .settings-page .settings-category-button i,
+html[data-theme="dark"] .settings-page .settings-category-button .settings-icon {
+    background: #111a14;
+    color: #97d4aa
+}
 }
