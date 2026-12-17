@@ -624,7 +624,3 @@ html[dir="rtl"][dir="rtl"] body :is(.admin-profile-button, .markaz-shell-profile
         background: linear-gradient(-145deg,#17643a,#0d2b1c) !important
     }
 }
-/* ---- css/staff-polish-2026.css ---- */
-html[dir="rtl"] .chat-layout .thread-welcome .welcome-icon {
-    background: linear-gradient(-145deg,#e9f4ec,#fff6dc)
-}

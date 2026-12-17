@@ -735,7 +735,3 @@ html[dir="rtl"] .teacher-attendance-message.error {
 html[dir="rtl"] .teacher-attendance-table th {
     text-align: right
 }
-/* ---- css/staff-polish-2026.css ---- */
-html[dir="rtl"] .chat-layout .thread-welcome .welcome-icon {
-    background: linear-gradient(-145deg,#e9f4ec,#fff6dc)
-}

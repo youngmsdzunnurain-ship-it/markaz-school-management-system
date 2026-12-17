@@ -580,7 +580,3 @@ html[dir="rtl"] body.finance-workspace-page .topbar > .topbar-actions {
         translate: -3px 0
     }
 }
-/* ---- css/staff-polish-2026.css ---- */
-html[dir="rtl"] .chat-layout .thread-welcome .welcome-icon {
-    background: linear-gradient(-145deg,#e9f4ec,#fff6dc)
-}
