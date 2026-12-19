@@ -43,47 +43,65 @@
  const importButton=document.getElementById('importRoster');
  const status=document.getElementById('rosterStatus');
  const summary=document.getElementById('rosterSummary');
- let previewReady=false;
+ let reviewRows=[];
+ let reviewSelections={};
+ let previewHasNoErrors=false;
  const setStatus=(message,type='')=>{status.textContent=message;status.className='roster-status '+type;};
+ const reviewsComplete=()=>reviewRows.every(row=>Object.prototype.hasOwnProperty.call(reviewSelections,String(row.line)));
+ const refreshImportButton=()=>{importButton.disabled=!(previewHasNoErrors&&reviewsComplete());};
  const send=async mode=>{
   const file=fileInput.files&&fileInput.files[0];
   if(!file){setStatus('Please choose the official CSV file first.','error');return null;}
-  const data=new FormData();data.append('roster_csv',file);data.append('mode',mode);
+  const data=new FormData();data.append('roster_csv',file);data.append('mode',mode);data.append('match_overrides',JSON.stringify(reviewSelections));
   const response=await fetch('./api/students/import-roster.php',{method:'POST',body:data,credentials:'same-origin'});
   const result=await response.json();
   if(!response.ok||!result.success)throw new Error(result.message||'Roster operation failed.');
   return result;
  };
- fileInput.addEventListener('change',()=>{previewReady=false;importButton.disabled=true;summary.hidden=true;setStatus('File selected. Preview it before importing.');});
+ const renderReviews=rows=>{
+  reviewRows=rows||[];reviewSelections={};
+  if(!reviewRows.length)return;
+  const heading=document.createElement('h3');heading.textContent='Review possible existing matches';
+  const intro=document.createElement('p');intro.textContent='These names are similar to existing student records. Check the current class and name, then choose the matching record or explicitly choose to create a new student.';
+  summary.appendChild(heading);summary.appendChild(intro);
+  reviewRows.forEach(row=>{
+   const wrap=document.createElement('div');wrap.style.cssText='border:1px solid #dce2ea;border-radius:10px;padding:12px;margin:10px 0;';
+   const label=document.createElement('label');label.textContent='CSV line '+row.line+' — '+row.name;label.style.cssText='display:block;font-weight:700;margin-bottom:8px;';
+   const select=document.createElement('select');select.style.cssText='width:100%;min-height:42px;padding:8px;border:1px solid #9aa7b5;border-radius:8px;background:white;color:#172033;';
+   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Select what to do…';placeholder.disabled=true;placeholder.selected=true;select.appendChild(placeholder);
+   row.candidates.forEach(candidate=>{const option=document.createElement('option');option.value=String(candidate.id);option.textContent='Update existing #'+candidate.id+' — '+candidate.name+(candidate.class_name?' ['+candidate.class_name+']':'')+' ('+candidate.score+'% match)';select.appendChild(option);});
+   const create=document.createElement('option');create.value='0';create.textContent='Create a new student record instead';select.appendChild(create);
+   select.addEventListener('change',()=>{reviewSelections[String(row.line)]=Number(select.value);refreshImportButton();setStatus(reviewsComplete()?'All possible matches reviewed. You can now confirm the import.':'Please review every possible match before importing.',reviewsComplete()?'success':'');});
+   wrap.appendChild(label);wrap.appendChild(select);summary.appendChild(wrap);
+  });
+ };
+ fileInput.addEventListener('change',()=>{reviewRows=[];reviewSelections={};previewHasNoErrors=false;importButton.disabled=true;summary.hidden=true;setStatus('File selected. Preview it before importing.');});
  previewButton.addEventListener('click',async()=>{
-  previewReady=false;importButton.disabled=true;previewButton.disabled=true;setStatus('Checking names and class mappings…');
+  previewHasNoErrors=false;reviewRows=[];reviewSelections={};importButton.disabled=true;previewButton.disabled=true;summary.hidden=true;summary.replaceChildren();setStatus('Checking names and class mappings…');
   try{
-   const result=await send('preview');
-   const c=result.counts;
+   const result=await send('preview');const c=result.counts;
    summary.hidden=false;
-   summary.innerHTML='<div class="roster-counts"><span><strong>'+result.total+'</strong> roster entries</span><span><strong>'+c.new+'</strong> new</span><span><strong>'+c.matched+'</strong> existing matches</span><span><strong>'+c.errors+'</strong> issues</span></div>';
-   if(result.issues&&result.issues.length){
-    const list=document.createElement('ul');list.className='roster-issues';
-    result.issues.forEach(item=>{const li=document.createElement('li');li.textContent='CSV line '+item.line+' — '+item.name+': '+item.issues.join(' ');list.appendChild(li);});
-    summary.appendChild(list);
-   }
-   previewReady=Boolean(result.ready);importButton.disabled=!previewReady;
-   setStatus(result.message,previewReady?'success':'error');
+   const counts=document.createElement('div');counts.className='roster-counts';
+   [[''+result.total,'roster entries'],[''+c.new,'new'],[''+c.matched,'exact matches'],[''+(c.review||0),'possible matches to review'],[''+c.errors,'issues']].forEach(([number,label])=>{const span=document.createElement('span');const strong=document.createElement('strong');strong.textContent=number;span.append(strong,document.createTextNode(' '+label));counts.appendChild(span);});
+   summary.appendChild(counts);
+   if(result.issues&&result.issues.length){const list=document.createElement('ul');list.className='roster-issues';result.issues.forEach(item=>{const li=document.createElement('li');li.textContent='CSV line '+item.line+' — '+item.name+': '+item.issues.join(' ');list.appendChild(li);});summary.appendChild(list);}
+   renderReviews(result.review_matches||[]);
+   previewHasNoErrors=Number(c.errors)===0;
+   refreshImportButton();
+   setStatus(result.message,previewHasNoErrors?'success':'error');
   }catch(error){summary.hidden=true;setStatus(error.message,'error');}
   finally{previewButton.disabled=false;}
  });
  importButton.addEventListener('click',async()=>{
-  if(!previewReady)return;
-  if(!confirm('Import the reviewed roster now? Existing matching student records will be updated without changing admission numbers or linked results/fees. No students will be deleted.'))return;
+  if(importButton.disabled)return;
+  if(!confirm('Import the reviewed roster now? Existing admission numbers and linked results/fees will be preserved. No students will be deleted.'))return;
   importButton.disabled=true;previewButton.disabled=true;setStatus('Importing student records…');
   try{
    const result=await send('import');
    setStatus(result.message+'\nNew students: '+result.inserted+'\nExisting records updated: '+result.updated,'success');
-   previewReady=false;
-   summary.hidden=true;
-   fileInput.value='';
+   reviewRows=[];reviewSelections={};summary.hidden=true;fileInput.value='';
    setTimeout(()=>{window.location.href='students.html';},1800);
-  }catch(error){setStatus(error.message,'error');importButton.disabled=false;}
+  }catch(error){setStatus(error.message,'error');refreshImportButton();}
   finally{previewButton.disabled=false;}
  });
 })();
