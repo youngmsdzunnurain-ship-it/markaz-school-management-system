@@ -124,3 +124,13 @@ function markazParseStudentRosterCsv(string $path): array
     }
     return $rows;
 }
+
+/** Similarity percentage used only to suggest possible duplicate records for review. */
+function markazRosterNameSimilarity(string $left, string $right): float
+{
+    $left = markazRosterNameKey($left);
+    $right = markazRosterNameKey($right);
+    if ($left === '' || $right === '') return 0.0;
+    similar_text($left, $right, $percentage);
+    return (float) $percentage;
+}
