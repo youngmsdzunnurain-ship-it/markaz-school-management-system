@@ -48,7 +48,7 @@ try {
     }
 
     $existing = $pdo->query(
-        "SELECT id, first_name, middle_name, last_name, gender
+        "SELECT id, first_name, middle_name, last_name, gender, class_id
          FROM students"
     )->fetchAll(PDO::FETCH_ASSOC);
     $studentsByName = [];
@@ -61,9 +61,16 @@ try {
         $studentsByName[$key][] = $student;
     }
 
+    $overrides = json_decode((string) ($_POST['match_overrides'] ?? '{}'), true);
+    if (!is_array($overrides)) throw new InvalidArgumentException('Invalid existing-student match selections.');
+    $studentsById = [];
+    foreach ($existing as $student) $studentsById[(int) $student['id']] = $student;
+
     $plan = [];
     $issues = [];
-    $counts = ['new' => 0, 'matched' => 0, 'errors' => 0];
+    $reviewMatches = [];
+    $counts = ['new' => 0, 'matched' => 0, 'review' => 0, 'errors' => 0];
+    $usedStudentIds = [];
     foreach ($rows as $row) {
         $classKey = markazRosterConventionalClassKey($row['class']);
         $class = $classMap[$classKey] ?? null;
@@ -71,16 +78,63 @@ try {
         $arabicClass = $arabicKey === '' ? null : ($arabicMap[$arabicKey] ?? null);
         $matches = $studentsByName[$row['name_key']] ?? [];
         $errors = [];
+        $match = null;
+        $candidates = [];
+        $overrideKey = (string) $row['line'];
         if (!$class) $errors[] = array_key_exists($classKey, $classMap) ? 'Conventional class is ambiguous.' : 'Conventional class not found: ' . $row['class'];
         if ($arabicKey !== '' && !$arabicClass) $errors[] = array_key_exists($arabicKey, $arabicMap) ? 'Arabic group is ambiguous.' : 'Arabic group not found: ' . $row['arabic_group'];
-        if (count($matches) > 1) $errors[] = 'More than one existing student has this name; manual review required.';
-        $match = count($matches) === 1 ? $matches[0] : null;
+
+        if (isset($overrides[$overrideKey])) {
+            $selectedId = (int) $overrides[$overrideKey];
+            if ($selectedId === 0) {
+                $match = null;
+            } elseif (isset($studentsById[$selectedId])) {
+                $allowed = [];
+                foreach ($existing as $candidate) {
+                    if ((int) $candidate['class_id'] !== (int) ($class['id'] ?? 0)) continue;
+                    $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
+                    $score = markazRosterNameSimilarity($row['name_key'], $candidateName);
+                    if ($score >= 75) $allowed[(int) $candidate['id']] = true;
+                }
+                if (!isset($allowed[$selectedId])) $errors[] = 'Selected existing record is not a valid suggested match.';
+                else $match = $studentsById[$selectedId];
+            } else {
+                $errors[] = 'Selected existing student record was not found.';
+            }
+        } elseif (count($matches) === 1) {
+            $match = $matches[0];
+        } elseif (count($matches) > 1) {
+            $errors[] = 'More than one existing student has this exact name; manual review required.';
+        } elseif ($class) {
+            foreach ($existing as $candidate) {
+                if ((int) $candidate['class_id'] !== (int) $class['id']) continue;
+                $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
+                $score = markazRosterNameSimilarity($row['name_key'], $candidateName);
+                if ($score >= 75) $candidates[] = ['id' => (int) $candidate['id'], 'name' => trim($candidateName), 'score' => round($score, 1)];
+            }
+            usort($candidates, static fn (array $a, array $b): int => $b['score'] <=> $a['score']);
+            $candidates = array_slice($candidates, 0, 4);
+        }
+
+        if ($match) {
+            $matchId = (int) $match['id'];
+            if (isset($usedStudentIds[$matchId])) $errors[] = 'This existing student was already matched to another roster row.';
+            else $usedStudentIds[$matchId] = true;
+        }
+        if ($candidates && !isset($overrides[$overrideKey])) {
+            $counts['review']++;
+            $reviewMatches[] = [
+                'line' => $row['line'],
+                'name' => trim($row['first_name'] . ' ' . $row['middle_name'] . ' ' . $row['last_name']),
+                'candidates' => $candidates,
+            ];
+        }
         if ($errors) {
             $counts['errors']++;
             $issues[] = ['line' => $row['line'], 'name' => trim($row['first_name'] . ' ' . $row['middle_name'] . ' ' . $row['last_name']), 'issues' => $errors];
         } elseif ($match) {
             $counts['matched']++;
-        } else {
+        } elseif (!$candidates) {
             $counts['new']++;
         }
         $plan[] = ['row' => $row, 'class' => $class, 'arabic_class' => $arabicClass, 'match' => $match, 'errors' => $errors];
@@ -93,15 +147,16 @@ try {
             'total' => count($rows),
             'counts' => $counts,
             'issues' => $issues,
-            'ready' => $counts['errors'] === 0,
+            'review_matches' => $reviewMatches,
+            'ready' => $counts['errors'] === 0 && $counts['review'] === 0,
             'message' => $counts['errors'] === 0
                 ? 'Preview complete. No ambiguous names or missing class mappings were found.'
-                : 'Resolve the listed issues before importing. No database records were changed.',
+                : ($counts['errors'] > 0 ? 'Resolve the listed issues before importing. No database records were changed.' : 'Review the possible existing matches and choose whether to update them or add new records.'),
         ]);
         exit;
     }
 
-    if ($counts['errors'] > 0) {
+    if ($counts['errors'] > 0 || $counts['review'] > 0) {
         http_response_code(422);
         echo json_encode(['success' => false, 'message' => 'Import stopped. Resolve all preview issues first.', 'counts' => $counts, 'issues' => $issues]);
         exit;
