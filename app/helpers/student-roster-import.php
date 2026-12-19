@@ -134,3 +134,42 @@ function markazRosterNameSimilarity(string $left, string $right): float
     similar_text($left, $right, $percentage);
     return (float) $percentage;
 }
+
+/**
+ * Select a safe automatic match so staff do not have to review names one by one.
+ * Exact matches win; spelling variants require >=88% similarity and an 8-point
+ * lead over the next candidate. A student can only be selected once per import.
+ */
+function markazRosterAutomaticMatch(string $nameKey, int $targetClassId, array $existing, array $usedStudentIds = []): ?array
+{
+    $scored = [];
+    foreach ($existing as $student) {
+        $id = (int) ($student['id'] ?? 0);
+        if ($id < 1 || isset($usedStudentIds[$id])) continue;
+        $fullName = implode(' ', array_filter([
+            $student['first_name'] ?? '',
+            $student['middle_name'] ?? '',
+            $student['last_name'] ?? '',
+        ]));
+        $score = markazRosterNameSimilarity($nameKey, $fullName);
+        if ($score > 0) {
+            $student['_roster_match_score'] = $score;
+            $scored[] = $student;
+        }
+    }
+
+    $exact = array_values(array_filter($scored, static fn (array $student): bool => $student['_roster_match_score'] >= 99.99));
+    if ($exact) {
+        $sameClass = array_values(array_filter($exact, static fn (array $student): bool => (int) ($student['class_id'] ?? 0) === $targetClassId));
+        $pool = $sameClass ?: $exact;
+        return count($pool) === 1 ? $pool[0] : null;
+    }
+
+    $likely = array_values(array_filter($scored, static fn (array $student): bool => $student['_roster_match_score'] >= 88.0));
+    usort($likely, static fn (array $a, array $b): int => $b['_roster_match_score'] <=> $a['_roster_match_score']);
+    if (!$likely) return null;
+    $best = $likely[0];
+    $runnerUp = (float) ($likely[1]['_roster_match_score'] ?? 0);
+    if ($runnerUp > 0 && ((float) $best['_roster_match_score'] - $runnerUp) < 8.0) return null;
+    return $best;
+}
