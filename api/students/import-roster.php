@@ -36,14 +36,14 @@ try {
     $classMap = [];
     foreach ($classes as $class) {
         $key = markazRosterConventionalClassKey((string) $class['name']);
-        if (isset($classMap[$key])) $classMap[$key] = null;
+        if (array_key_exists($key, $classMap)) $classMap[$key] = null;
         else $classMap[$key] = $class;
     }
     $arabicMap = [];
     foreach ($arabicClasses as $class) {
         $key = markazExistingArabicClassKey((string) $class['name']);
         if ($key === '') continue;
-        if (isset($arabicMap[$key])) $arabicMap[$key] = null;
+        if (array_key_exists($key, $arabicMap)) $arabicMap[$key] = null;
         else $arabicMap[$key] = $class;
     }
 
@@ -71,8 +71,8 @@ try {
         $arabicClass = $arabicKey === '' ? null : ($arabicMap[$arabicKey] ?? null);
         $matches = $studentsByName[$row['name_key']] ?? [];
         $errors = [];
-        if (!$class) $errors[] = isset($classMap[$classKey]) ? 'Conventional class is ambiguous.' : 'Conventional class not found: ' . $row['class'];
-        if ($arabicKey !== '' && !$arabicClass) $errors[] = isset($arabicMap[$arabicKey]) ? 'Arabic group is ambiguous.' : 'Arabic group not found: ' . $row['arabic_group'];
+        if (!$class) $errors[] = array_key_exists($classKey, $classMap) ? 'Conventional class is ambiguous.' : 'Conventional class not found: ' . $row['class'];
+        if ($arabicKey !== '' && !$arabicClass) $errors[] = array_key_exists($arabicKey, $arabicMap) ? 'Arabic group is ambiguous.' : 'Arabic group not found: ' . $row['arabic_group'];
         if (count($matches) > 1) $errors[] = 'More than one existing student has this name; manual review required.';
         $match = count($matches) === 1 ? $matches[0] : null;
         if ($errors) {
