@@ -48,8 +48,9 @@ try {
     }
 
     $existing = $pdo->query(
-        "SELECT id, first_name, middle_name, last_name, gender, class_id
-         FROM students"
+        "SELECT s.id, s.first_name, s.middle_name, s.last_name, s.gender, s.class_id, c.name AS class_name
+         FROM students s
+         LEFT JOIN classes c ON c.id = s.class_id"
     )->fetchAll(PDO::FETCH_ASSOC);
     $studentsByName = [];
     foreach ($existing as $student) {
@@ -91,7 +92,6 @@ try {
             } elseif (isset($studentsById[$selectedId])) {
                 $allowed = [];
                 foreach ($existing as $candidate) {
-                    if ((int) $candidate['class_id'] !== (int) ($class['id'] ?? 0)) continue;
                     $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
                     $score = markazRosterNameSimilarity($row['name_key'], $candidateName);
                     if ($score >= 75) $allowed[(int) $candidate['id']] = true;
@@ -107,10 +107,9 @@ try {
             $errors[] = 'More than one existing student has this exact name; manual review required.';
         } elseif ($class) {
             foreach ($existing as $candidate) {
-                if ((int) $candidate['class_id'] !== (int) $class['id']) continue;
                 $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
                 $score = markazRosterNameSimilarity($row['name_key'], $candidateName);
-                if ($score >= 75) $candidates[] = ['id' => (int) $candidate['id'], 'name' => trim($candidateName), 'score' => round($score, 1)];
+                if ($score >= 75) $candidates[] = ['id' => (int) $candidate['id'], 'name' => trim($candidateName), 'class_name' => (string) ($candidate['class_name'] ?? ''), 'score' => round($score, 1)];
             }
             usort($candidates, static fn (array $a, array $b): int => $b['score'] <=> $a['score']);
             $candidates = array_slice($candidates, 0, 4);
@@ -149,9 +148,9 @@ try {
             'issues' => $issues,
             'review_matches' => $reviewMatches,
             'ready' => $counts['errors'] === 0 && $counts['review'] === 0,
-            'message' => $counts['errors'] === 0
-                ? 'Preview complete. No ambiguous names or missing class mappings were found.'
-                : ($counts['errors'] > 0 ? 'Resolve the listed issues before importing. No database records were changed.' : 'Review the possible existing matches and choose whether to update them or add new records.'),
+            'message' => $counts['errors'] > 0
+                ? 'Resolve the listed class or duplicate-name issues before importing. No database records were changed.'
+                : ($counts['review'] > 0 ? 'Review the possible existing matches and choose whether to update them or add new records.' : 'Preview complete. No ambiguous names or missing class mappings were found.'),
         ]);
         exit;
     }
