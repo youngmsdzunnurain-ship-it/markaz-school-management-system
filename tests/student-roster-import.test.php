@@ -1,0 +1,35 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../app/helpers/student-roster-import.php';
+
+function expectSame($expected, $actual, string $message): void {
+    if ($expected !== $actual) throw new RuntimeException($message . ': expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
+}
+expectSame('ameerahsulaiman', markazRosterNameKey('Ameerah Sulaiman'), 'Normalised full name');
+expectSame('ameerahsulaiman', markazRosterNameKey("AMEERAH  Sulaiman"), 'Whitespace/case normalisation');
+expectSame('jss3', markazRosterConventionalClassKey('J.S.S 3'), 'JSS alias');
+expectSame('basic3', markazRosterConventionalClassKey('Basic Three'), 'Basic Three alias');
+expectSame('basic3', markazRosterConventionalClassKey('Basic Three (3)'), 'Basic Three numbered alias');
+expectSame('raudoh2', markazRosterArabicClassKey('R2'), 'Raudoh group');
+expectSame('faslu6', markazRosterArabicClassKey('F6'), 'Faslu group');
+expectSame('', markazRosterArabicClassKey('-'), 'Unassigned group');
+expectSame('faslu4', markazExistingArabicClassKey('Faslu Rabia'), 'Arabic class lookup');
+
+$csv = tempnam(sys_get_temp_dir(), 'markaz-roster-');
+file_put_contents($csv, "class,first_name,middle_name,last_name,gender,arabic_group\nJ.S.S 3,Ameerah,,Sulaiman,Female,F4\n");
+$parsed = markazParseStudentRosterCsv($csv);
+expectSame(1, count($parsed), 'CSV row count');
+expectSame('faslu4', markazRosterArabicClassKey($parsed[0]['arabic_group']), 'Parsed Arabic group');
+unlink($csv);
+
+$duplicateCsv = tempnam(sys_get_temp_dir(), 'markaz-roster-');
+file_put_contents($duplicateCsv, "class,first_name,last_name\nBasic 1,Ali,Yusuf\nBasic 2,Ali,Yusuf\n");
+try {
+    markazParseStudentRosterCsv($duplicateCsv);
+    throw new RuntimeException('Duplicate CSV names should be rejected.');
+} catch (InvalidArgumentException $expected) {
+    if (!str_contains($expected->getMessage(), 'Duplicate student name')) throw $expected;
+}
+unlink($duplicateCsv);
+
+echo "Student roster helper tests passed.\n";
