@@ -35,4 +35,25 @@ try {
 }
 unlink($duplicateCsv);
 
+$exact = markazRosterAutomaticMatch('ameerahsulaiman', 3, [
+    ['id' => 10, 'first_name' => 'Ameerah', 'last_name' => 'Sulaiman', 'class_id' => 3],
+    ['id' => 11, 'first_name' => 'Ameerah', 'last_name' => 'Sulaiman', 'class_id' => 4],
+]);
+expectSame(10, (int) $exact['id'], 'Exact match prefers the same class');
+
+$fuzzy = markazRosterAutomaticMatch('ameerahsulayman', 3, [
+    ['id' => 12, 'first_name' => 'Ameerah', 'last_name' => 'Sulaiman', 'class_id' => 3],
+]);
+expectSame(12, (int) $fuzzy['id'], 'High-confidence spelling variation auto-matches');
+
+$uncertain = markazRosterAutomaticMatch('johnsmith', 3, [
+    ['id' => 13, 'first_name' => 'Ali', 'last_name' => 'Abdullahi', 'class_id' => 3],
+]);
+expectSame(null, $uncertain, 'Uncertain spelling variation is not auto-matched');
+
+$alreadyUsed = markazRosterAutomaticMatch('ameerahsulaiman', 3, [
+    ['id' => 10, 'first_name' => 'Ameerah', 'last_name' => 'Sulaiman', 'class_id' => 3],
+], [10 => true]);
+expectSame(null, $alreadyUsed, 'A student cannot be matched twice');
+
 echo "Student roster helper tests passed.\n";
