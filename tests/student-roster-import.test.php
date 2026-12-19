@@ -10,6 +10,8 @@ expectSame('ameerahsulaiman', markazRosterNameKey("AMEERAH  Sulaiman"), 'Whitesp
 expectSame('jss3', markazRosterConventionalClassKey('J.S.S 3'), 'JSS alias');
 expectSame('basic3', markazRosterConventionalClassKey('Basic Three'), 'Basic Three alias');
 expectSame('basic3', markazRosterConventionalClassKey('Basic Three (3)'), 'Basic Three numbered alias');
+expectSame('nur2', markazRosterConventionalClassKey('Nursery 2'), 'Nursery 2 alias');
+expectSame('rrenur', markazRosterConventionalClassKey('RRE Nursery'), 'RRE Nursery alias');
 expectSame('raudoh2', markazRosterArabicClassKey('R2'), 'Raudoh group');
 expectSame('faslu6', markazRosterArabicClassKey('F6'), 'Faslu group');
 expectSame('', markazRosterArabicClassKey('-'), 'Unassigned group');
