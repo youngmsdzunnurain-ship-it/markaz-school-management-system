@@ -88,6 +88,19 @@ try {
         if (isset($overrides[$overrideKey])) {
             $selectedId = (int) $overrides[$overrideKey];
             if ($selectedId === 0) {
+                if (count($matches) > 0) {
+                    $errors[] = 'An exact existing student match is present; it cannot be forced into a new record.';
+                } else {
+                    $hasSuggestedMatch = false;
+                    foreach ($existing as $candidate) {
+                        $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
+                        if (markazRosterNameSimilarity($row['name_key'], $candidateName) >= 75) {
+                            $hasSuggestedMatch = true;
+                            break;
+                        }
+                    }
+                    if (!$hasSuggestedMatch) $errors[] = 'A new-record override is only valid for a row flagged for duplicate review.';
+                }
                 $match = null;
             } elseif (isset($studentsById[$selectedId])) {
                 $allowed = [];
