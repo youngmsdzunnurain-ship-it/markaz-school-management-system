@@ -33,6 +33,13 @@ body {
     gap: 24px;
 }
 
+.students-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .students-topbar h1 {
     margin: 4px 0 6px;
     font-size: 32px;
@@ -166,6 +173,8 @@ main {
         align-items: flex-start;
         flex-direction: column;
     }
+
+    .students-heading-actions { width: 100%; }
 
     .students-topbar h1 {
         font-size: 27px;
