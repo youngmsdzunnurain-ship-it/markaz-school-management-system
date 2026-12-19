@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import Student Roster | MARKAZ</title>
+<link rel="stylesheet" href="css/global.css">
+<style>
+.roster-import{max-width:900px;margin:28px auto;padding:24px;color:var(--text-color,#172033)}
+.roster-card{background:var(--card-bg,#fff);border:1px solid var(--border-color,#dce2ea);border-radius:16px;padding:24px;box-shadow:0 8px 28px rgba(20,35,60,.06)}
+.roster-import h1{margin:8px 0}.roster-import p{line-height:1.6}.roster-file{display:block;width:100%;padding:16px;border:1px dashed #8b98aa;border-radius:12px;margin:18px 0}
+.roster-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.roster-button{border:0;border-radius:9px;padding:12px 18px;font-weight:700;cursor:pointer;background:#176b45;color:white}.roster-button.secondary{background:#e8edf3;color:#1d2939}.roster-button:disabled{opacity:.45;cursor:not-allowed}
+.roster-status{margin-top:18px;padding:14px;border-radius:10px;background:#f2f5f8;white-space:pre-wrap}.roster-status.error{background:#fff0f0;color:#9b1c1c}.roster-status.success{background:#eaf7ef;color:#176b45}
+.roster-counts{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.roster-counts span{padding:10px 14px;border:1px solid #dce2ea;border-radius:9px}.roster-issues{margin-top:12px;color:#9b1c1c}.roster-issues li{margin:7px 0}
+@media(max-width:600px){.roster-import{padding:14px}.roster-card{padding:18px}}
+</style>
+</head>
+<body>
+<main class="roster-import">
+<a href="students.html">← Back to Students</a>
+<section class="roster-card">
+<span class="eyebrow">STUDENT MANAGEMENT</span>
+<h1>Import Official Student Roster</h1>
+<p>Upload a CSV file to compare the official roster with existing student records. The preview checks names and class mappings first. Nothing changes in the database until you confirm the import.</p>
+<p><strong>Required columns:</strong> class, first_name, last_name. Optional columns: middle_name, gender, arabic_group. Arabic group values: R1, R2, F1–F6, or -.</p>
+<input class="roster-file" type="file" id="rosterCsv" accept=".csv,text/csv">
+<div class="roster-actions">
+<button class="roster-button secondary" type="button" id="previewRoster">Preview Roster</button>
+<button class="roster-button" type="button" id="importRoster" disabled>Confirm and Import</button>
+</div>
+<div id="rosterStatus" class="roster-status" role="status" aria-live="polite">Choose the CSV file, then preview it. Existing admission numbers and linked records will be preserved.</div>
+<div id="rosterSummary" hidden></div>
+</section>
+</main>
+<script>
+(() => {
+ const fileInput=document.getElementById('rosterCsv');
+ const previewButton=document.getElementById('previewRoster');
+ const importButton=document.getElementById('importRoster');
+ const status=document.getElementById('rosterStatus');
+ const summary=document.getElementById('rosterSummary');
+ let previewReady=false;
+ const setStatus=(message,type='')=>{status.textContent=message;status.className='roster-status '+type;};
+ const send=async mode=>{
+  const file=fileInput.files&&fileInput.files[0];
+  if(!file){setStatus('Please choose the official CSV file first.','error');return null;}
+  const data=new FormData();data.append('roster_csv',file);data.append('mode',mode);
+  const response=await fetch('./api/students/import-roster.php',{method:'POST',body:data,credentials:'same-origin'});
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.message||'Roster operation failed.');
+  return result;
+ };
+ fileInput.addEventListener('change',()=>{previewReady=false;importButton.disabled=true;summary.hidden=true;setStatus('File selected. Preview it before importing.');});
+ previewButton.addEventListener('click',async()=>{
+  previewReady=false;importButton.disabled=true;previewButton.disabled=true;setStatus('Checking names and class mappings…');
+  try{
+   const result=await send('preview');
+   const c=result.counts;
+   summary.hidden=false;
+   summary.innerHTML='<div class="roster-counts"><span><strong>'+result.total+'</strong> roster entries</span><span><strong>'+c.new+'</strong> new</span><span><strong>'+c.matched+'</strong> existing matches</span><span><strong>'+c.errors+'</strong> issues</span></div>';
+   if(result.issues&&result.issues.length){
+    const list=document.createElement('ul');list.className='roster-issues';
+    result.issues.forEach(item=>{const li=document.createElement('li');li.textContent='CSV line '+item.line+' — '+item.name+': '+item.issues.join(' ');list.appendChild(li);});
+    summary.appendChild(list);
+   }
+   previewReady=Boolean(result.ready);importButton.disabled=!previewReady;
+   setStatus(result.message,previewReady?'success':'error');
+  }catch(error){summary.hidden=true;setStatus(error.message,'error');}
+  finally{previewButton.disabled=false;}
+ });
+ importButton.addEventListener('click',async()=>{
+  if(!previewReady)return;
+  if(!confirm('Import the reviewed roster now? Existing matching student records will be updated without changing admission numbers or linked results/fees. No students will be deleted.'))return;
+  importButton.disabled=true;previewButton.disabled=true;setStatus('Importing student records…');
+  try{
+   const result=await send('import');
+   setStatus(result.message+'\nNew students: '+result.inserted+'\nExisting records updated: '+result.updated,'success');
+   previewReady=false;
+   summary.hidden=true;
+   fileInput.value='';
+   setTimeout(()=>{window.location.href='students.html';},1800);
+  }catch(error){setStatus(error.message,'error');importButton.disabled=false;}
+  finally{previewButton.disabled=false;}
+ });
+})();
+</script>
+</body>
+</html>
