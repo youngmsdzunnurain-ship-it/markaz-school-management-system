@@ -62,97 +62,70 @@ try {
         $studentsByName[$key][] = $student;
     }
 
-    $overrides = json_decode((string) ($_POST['match_overrides'] ?? '{}'), true);
-    if (!is_array($overrides)) throw new InvalidArgumentException('Invalid existing-student match selections.');
-    $studentsById = [];
-    foreach ($existing as $student) $studentsById[(int) $student['id']] = $student;
-
     $plan = [];
     $issues = [];
-    $reviewMatches = [];
-    $counts = ['new' => 0, 'matched' => 0, 'review' => 0, 'errors' => 0];
+    $previewEntries = [];
+    $counts = ['new' => 0, 'matched' => 0, 'errors' => 0];
     $usedStudentIds = [];
+
     foreach ($rows as $row) {
         $classKey = markazRosterConventionalClassKey($row['class']);
         $class = $classMap[$classKey] ?? null;
         $arabicKey = markazRosterArabicClassKey($row['arabic_group']);
         $arabicClass = $arabicKey === '' ? null : ($arabicMap[$arabicKey] ?? null);
-        $matches = $studentsByName[$row['name_key']] ?? [];
         $errors = [];
-        $match = null;
-        $candidates = [];
-        $overrideKey = (string) $row['line'];
-        if (!$class) $errors[] = array_key_exists($classKey, $classMap) ? 'Conventional class is ambiguous.' : 'Conventional class not found: ' . $row['class'];
-        if ($arabicKey !== '' && !$arabicClass) $errors[] = array_key_exists($arabicKey, $arabicMap) ? 'Arabic group is ambiguous.' : 'Arabic group not found: ' . $row['arabic_group'];
 
-        if (isset($overrides[$overrideKey])) {
-            $selectedId = (int) $overrides[$overrideKey];
-            if ($selectedId === 0) {
-                if (count($matches) > 0) {
-                    $errors[] = 'An exact existing student match is present; it cannot be forced into a new record.';
-                } else {
-                    $hasSuggestedMatch = false;
-                    foreach ($existing as $candidate) {
-                        $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
-                        if (markazRosterNameSimilarity($row['name_key'], $candidateName) >= 75) {
-                            $hasSuggestedMatch = true;
-                            break;
-                        }
-                    }
-                    if (!$hasSuggestedMatch) $errors[] = 'A new-record override is only valid for a row flagged for duplicate review.';
-                }
-                $match = null;
-            } elseif (isset($studentsById[$selectedId])) {
-                $allowed = [];
-                foreach ($existing as $candidate) {
-                    $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
-                    $score = markazRosterNameSimilarity($row['name_key'], $candidateName);
-                    if ($score >= 75) $allowed[(int) $candidate['id']] = true;
-                }
-                if (!isset($allowed[$selectedId])) $errors[] = 'Selected existing record is not a valid suggested match.';
-                else $match = $studentsById[$selectedId];
-            } else {
-                $errors[] = 'Selected existing student record was not found.';
-            }
-        } elseif (count($matches) === 1) {
-            $match = $matches[0];
-        } elseif (count($matches) > 1) {
-            foreach ($matches as $candidate) {
-                $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
-                $candidates[] = ['id' => (int) $candidate['id'], 'name' => trim($candidateName), 'class_name' => (string) ($candidate['class_name'] ?? ''), 'score' => 100.0];
-            }
-        } elseif ($class) {
-            foreach ($existing as $candidate) {
-                $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
-                $score = markazRosterNameSimilarity($row['name_key'], $candidateName);
-                if ($score >= 75) $candidates[] = ['id' => (int) $candidate['id'], 'name' => trim($candidateName), 'class_name' => (string) ($candidate['class_name'] ?? ''), 'score' => round($score, 1)];
-            }
-            usort($candidates, static fn (array $a, array $b): int => $b['score'] <=> $a['score']);
-            $candidates = array_slice($candidates, 0, 4);
+        if (!$class) {
+            $errors[] = array_key_exists($classKey, $classMap)
+                ? 'Conventional class is ambiguous.'
+                : 'Conventional class not found: ' . $row['class'];
         }
+        if ($arabicKey !== '' && !$arabicClass) {
+            $errors[] = array_key_exists($arabicKey, $arabicMap)
+                ? 'Arabic group is ambiguous.'
+                : 'Arabic group not found: ' . $row['arabic_group'];
+        }
+
+        $match = $class
+            ? markazRosterAutomaticMatch($row['name_key'], (int) $class['id'], $existing, $usedStudentIds)
+            : null;
 
         if ($match) {
             $matchId = (int) $match['id'];
-            if (isset($usedStudentIds[$matchId])) $errors[] = 'This existing student was already matched to another roster row.';
-            else $usedStudentIds[$matchId] = true;
+            $usedStudentIds[$matchId] = true;
         }
-        if ($candidates && !isset($overrides[$overrideKey])) {
-            $counts['review']++;
-            $reviewMatches[] = [
-                'line' => $row['line'],
-                'name' => trim($row['first_name'] . ' ' . $row['middle_name'] . ' ' . $row['last_name']),
-                'candidates' => $candidates,
-            ];
-        }
+
         if ($errors) {
             $counts['errors']++;
-            $issues[] = ['line' => $row['line'], 'name' => trim($row['first_name'] . ' ' . $row['middle_name'] . ' ' . $row['last_name']), 'issues' => $errors];
+            $issues[] = [
+                'line' => $row['line'],
+                'name' => trim($row['first_name'] . ' ' . $row['middle_name'] . ' ' . $row['last_name']),
+                'issues' => $errors,
+            ];
         } elseif ($match) {
             $counts['matched']++;
-        } elseif (!$candidates) {
+        } else {
             $counts['new']++;
         }
-        $plan[] = ['row' => $row, 'class' => $class, 'arabic_class' => $arabicClass, 'match' => $match, 'errors' => $errors];
+
+        $fullName = trim($row['first_name'] . ' ' . $row['middle_name'] . ' ' . $row['last_name']);
+        $previewEntries[] = [
+            'line' => $row['line'],
+            'name' => $fullName,
+            'class' => $row['class'],
+            'gender' => $row['gender'],
+            'arabic_group' => $row['arabic_group'] === '-' ? 'Unassigned' : $row['arabic_group'],
+            'action' => $match ? 'Update existing #' . (int) $match['id'] : 'Create new student',
+            'match_score' => $match ? round((float) ($match['_roster_match_score'] ?? 100), 1) : null,
+        ];
+
+        $plan[] = [
+            'row' => $row,
+            'class' => $class,
+            'arabic_class' => $arabicClass,
+            'match' => $match,
+            'errors' => $errors,
+        ];
     }
 
     if ($mode === 'preview') {
@@ -162,16 +135,16 @@ try {
             'total' => count($rows),
             'counts' => $counts,
             'issues' => $issues,
-            'review_matches' => $reviewMatches,
-            'ready' => $counts['errors'] === 0 && $counts['review'] === 0,
+            'entries' => $previewEntries,
+            'ready' => $counts['errors'] === 0,
             'message' => $counts['errors'] > 0
-                ? 'Resolve the listed class or duplicate-name issues before importing. No database records were changed.'
-                : ($counts['review'] > 0 ? 'Review the possible existing matches and choose whether to update them or add new records.' : 'Preview complete. No ambiguous names or missing class mappings were found.'),
+                ? 'Resolve the listed class mapping issues before importing. No database records were changed.'
+                : 'Preview complete. All roster entries are listed and matched automatically where a reliable existing record was found. No manual name review is required.',
         ]);
         exit;
     }
 
-    if ($counts['errors'] > 0 || $counts['review'] > 0) {
+    if ($counts['errors'] > 0) {
         http_response_code(422);
         echo json_encode(['success' => false, 'message' => 'Import stopped. Resolve all preview issues first.', 'counts' => $counts, 'issues' => $issues]);
         exit;
