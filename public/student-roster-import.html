@@ -174,7 +174,7 @@
   setStatus('Importing student records…');
   try {
    const result = await send('import');
-   setStatus(result.message + '\\nNew students: ' + result.inserted + '\\nExisting records updated: ' + result.updated, 'success');
+   setStatus(result.message + '\nNew students: ' + result.inserted + '\nExisting records updated: ' + result.updated, 'success');
    fileInput.value = '';
    previewHasNoErrors = false;
    summary.hidden = true;
