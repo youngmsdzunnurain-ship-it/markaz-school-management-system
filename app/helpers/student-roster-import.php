@@ -4,7 +4,7 @@ declare(strict_types=1);
 /** Stable name key for matching official roster entries to existing students. */
 function markazRosterNameKey(string $name): string
 {
-    $name = mb_strtolower(trim($name), 'UTF-8');
+    $name = strtolower(trim($name));
     $name = str_replace(["’", "'", "‘"], '', $name);
     $name = preg_replace('/[^\p{L}\p{N}]+/u', '', $name) ?? '';
     return $name;
@@ -17,9 +17,9 @@ function markazRosterConventionalClassKey(string $name): string
     $aliases = [
         'jss1' => 'jss1', 'jss3' => 'jss3',
         'basic1' => 'basic1', 'basic2' => 'basic2',
-        'basicthree' => 'basic3', 'basic3' => 'basic3',
-        'basicfour' => 'basic4', 'basic4' => 'basic4',
-        'basicfive' => 'basic5', 'basic5' => 'basic5',
+        'basicthree' => 'basic3', 'basicthree3' => 'basic3', 'basic3' => 'basic3',
+        'basicfour' => 'basic4', 'basicfour4' => 'basic4', 'basic4' => 'basic4',
+        'basicfive' => 'basic5', 'basicfive5' => 'basic5', 'basic5' => 'basic5',
         'nur2' => 'nur2', 'rrenur' => 'rrenur', 'xg' => 'xg',
     ];
     return $aliases[$key] ?? $key;
