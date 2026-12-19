@@ -62,7 +62,7 @@
   reviewRows=rows||[];reviewSelections={};
   if(!reviewRows.length)return;
   const heading=document.createElement('h3');heading.textContent='Review possible existing matches';
-  const intro=document.createElement('p');intro.textContent='These names are similar to existing students in the same conventional class. Choose the matching existing record, or explicitly choose to create a new student.';
+  const intro=document.createElement('p');intro.textContent='These names are similar to existing student records. Check the current class and name, then choose the matching record or explicitly choose to create a new student.';
   summary.appendChild(heading);summary.appendChild(intro);
   reviewRows.forEach(row=>{
    const wrap=document.createElement('div');wrap.style.cssText='border:1px solid #dce2ea;border-radius:10px;padding:12px;margin:10px 0;';
