@@ -104,7 +104,10 @@ try {
         } elseif (count($matches) === 1) {
             $match = $matches[0];
         } elseif (count($matches) > 1) {
-            $errors[] = 'More than one existing student has this exact name; manual review required.';
+            foreach ($matches as $candidate) {
+                $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
+                $candidates[] = ['id' => (int) $candidate['id'], 'name' => trim($candidateName), 'class_name' => (string) ($candidate['class_name'] ?? ''), 'score' => 100.0];
+            }
         } elseif ($class) {
             foreach ($existing as $candidate) {
                 $candidateName = implode(' ', array_filter([$candidate['first_name'] ?? '', $candidate['middle_name'] ?? '', $candidate['last_name'] ?? '']));
