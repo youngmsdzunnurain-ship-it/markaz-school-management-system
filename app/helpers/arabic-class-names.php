@@ -11,7 +11,9 @@ function markazCanonicalArabicClassName(?string $name): string
     $key = strtolower(preg_replace('/\\s+/u', ' ', $value) ?? $value);
 
     $names = [
-        'roudoh ula' => 'Roudoh Ula',
+        'roudoh ula' => 'Roudoh Awal',
+        'roudoh awal' => 'Roudoh Awal',
+        'roudoh awwal' => 'Roudoh Awal',
         'roudoh sani' => 'Roudoh Thani',
         'roudoh thani' => 'Roudoh Thani',
         'faslu ula' => 'Faslu Awal',
@@ -21,8 +23,8 @@ function markazCanonicalArabicClassName(?string $name): string
         'faslu salis' => 'Faslu Thalith',
         'faslu thalith' => 'Faslu Thalith',
         'faslu rabia' => 'Faslu Rabia',
-        'faslu khamis' => 'Faslu Khamis',
-        'faslu sadis' => 'Faslu Sadis',
+        'faslu khamis' => 'Faslu khamis',
+        'faslu sadis' => 'Faslu sadis',
     ];
 
     return $names[$key] ?? $value;
