@@ -20,7 +20,7 @@ function markazRosterConventionalClassKey(string $name): string
         'basicthree' => 'basic3', 'basicthree3' => 'basic3', 'basic3' => 'basic3',
         'basicfour' => 'basic4', 'basicfour4' => 'basic4', 'basic4' => 'basic4',
         'basicfive' => 'basic5', 'basicfive5' => 'basic5', 'basic5' => 'basic5',
-        'nur2' => 'nur2', 'nursery2' => 'nur2', 'rrenur' => 'rrenur', 'rrenursery' => 'rrenur', 'xg' => 'xg',
+        'nur2' => 'nur2', 'nursery2' => 'nur2', 'rrenur' => 'prenursery', 'rrenursery' => 'prenursery', 'prenursery' => 'prenursery', 'xg' => 'kindergarten', 'kg' => 'kindergarten', 'kindergarten' => 'kindergarten',
     ];
     return $aliases[$key] ?? $key;
 }
