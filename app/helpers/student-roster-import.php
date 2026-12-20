@@ -46,7 +46,7 @@ function markazExistingArabicClassKey(string $name): string
 {
     $key = markazRosterNameKey($name);
     if (str_contains($key, 'roudoh') || str_contains($key, 'roudah') || str_contains($key, 'raudoh') || str_contains($key, 'raudah')) {
-        if (str_contains($key, 'ula') || str_contains($key, 'awwal') || preg_match('/1$/', $key)) return 'raudoh1';
+        if (str_contains($key, 'ula') || str_contains($key, 'awal') || str_contains($key, 'awwal') || preg_match('/1$/', $key)) return 'raudoh1';
         if (str_contains($key, 'sani') || str_contains($key, 'thani') || preg_match('/2$/', $key)) return 'raudoh2';
     }
     if (str_contains($key, 'faslu')) {
