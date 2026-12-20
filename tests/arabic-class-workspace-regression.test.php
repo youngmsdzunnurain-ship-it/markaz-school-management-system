@@ -66,13 +66,19 @@ arabicClassWorkspaceCheck(
 );
 
 arabicClassWorkspaceCheck(
-    str_contains($arabicNamesHelper, "'roudoh sani' => 'Roudoh Thani'")
+    str_contains($arabicNamesHelper, "'roudoh ula' => 'Roudoh Awal'")
+        && str_contains($arabicNamesHelper, "'roudoh sani' => 'Roudoh Thani'")
         && str_contains($arabicNamesHelper, "'faslu ula' => 'Faslu Awal'")
         && str_contains($arabicNamesHelper, "'faslu salis' => 'Faslu Thalith'")
+        && str_contains($arabicNamesHelper, "'faslu khamis' => 'Faslu khamis'")
+        && str_contains($arabicNamesHelper, "'faslu sadis' => 'Faslu sadis'")
         && str_contains($classListApi, 'markazCanonicalArabicClassName')
         && str_contains($classResultsApi, 'markazCanonicalArabicClassName')
         && str_contains($studentResultApi, 'markazCanonicalArabicClassName')
         && str_contains($studentResultApi, 'COALESCE(NULLIF(st.arabic_class_id, 0), st.arabia_class_id)')
+        && str_contains($studentResultApi, 'acm.arabic_class_id = COALESCE(NULLIF(st.arabic_class_id, 0), st.arabia_class_id)')
+        && str_contains($studentResultApi, '$effectiveMemorization =')
+        && str_contains($studentResultApi, "'memorization_portion' =>")
         && str_contains($studentListApi, 'markazCanonicalArabicClassName')
         && str_contains($studentListApi, 'COALESCE(NULLIF(s.arabic_class_id, 0), s.arabia_class_id)')
         && str_contains($attendanceReportsApi, 'markazCanonicalArabicClassName'),
