@@ -130,6 +130,9 @@ try {
         exit;
     }
 
+    // Always expose the confirmed Arabic class heading, even on conventional reports.
+    $student['arabic_class'] = markazCanonicalArabicClassName((string) ($student['arabic_class'] ?? ''));
+
     /*
      * CURRENT ACADEMIC PERIOD
      */

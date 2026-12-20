@@ -16,6 +16,7 @@ expectSame('raudoh2', markazRosterArabicClassKey('R2'), 'Raudoh group');
 expectSame('faslu6', markazRosterArabicClassKey('F6'), 'Faslu group');
 expectSame('', markazRosterArabicClassKey('-'), 'Unassigned group');
 expectSame('faslu4', markazExistingArabicClassKey('Faslu Rabia'), 'Arabic class lookup');
+expectSame('raudoh1', markazExistingArabicClassKey('Roudoh Awal'), 'Official Roudoh Awal class heading');
 if (markazRosterNameSimilarity('Ameerah Sulaiman', 'Ameerah Sulayman') < 90) throw new RuntimeException('Likely spelling variation should be eligible for automatic matching.');
 
 $csv = tempnam(sys_get_temp_dir(), 'markaz-roster-');
