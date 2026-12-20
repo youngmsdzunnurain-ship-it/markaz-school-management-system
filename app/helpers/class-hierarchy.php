@@ -30,7 +30,7 @@ function markazClassHierarchyRank(array $class): int
         ],
         'arabic' => [
             'farabia', 'farabiyyah', 'farabiyya',
-            'roudoh ula', 'roudah ula', 'raudah ula', 'raudho ula', 'roudoh awwal', 'roudah awwal',
+            'roudoh awal', 'roudoh awwal', 'roudoh ula', 'roudah ula', 'raudah ula', 'raudho ula', 'roudah awwal',
             'roudoh sani', 'roudah sani', 'raudah sani',
             'faslu awal', 'faslu awwal', 'faslu ula',
             'faslu sani', 'faslu thalith', 'faslu thali', 'faslu salis',
