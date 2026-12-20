@@ -72,7 +72,7 @@ function markazParseStudentRosterCsv(string $path): array
 {
     $handle = fopen($path, 'rb');
     if (!$handle) throw new RuntimeException('Unable to read the uploaded CSV file.');
-    $headers = fgetcsv($handle);
+    $headers = fgetcsv($handle, null, ',', '"', '');
     if (!is_array($headers)) { fclose($handle); throw new InvalidArgumentException('The CSV file is empty.'); }
     $headers = array_map(static function ($value): string {
         $value = trim((string) $value);
@@ -86,7 +86,7 @@ function markazParseStudentRosterCsv(string $path): array
     }
     $rows = [];
     $line = 1;
-    while (($values = fgetcsv($handle)) !== false) {
+    while (($values = fgetcsv($handle, null, ',', '"', '')) !== false) {
         $line++;
         if ($values === [null] || (count($values) === 1 && trim((string) $values[0]) === '')) continue;
         $row = [];
