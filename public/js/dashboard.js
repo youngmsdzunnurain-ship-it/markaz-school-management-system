@@ -644,7 +644,7 @@ function renderAttendanceComboChart(rows, category, target) {
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
     }[char]));
     const conventionalOrder = ["Kindergarten", "KG", "Prinosgy 1", "Preschool 1", "Pre Nursery 1", "Prinosgy 2", "Preschool 2", "Pre Nursery 2", "Nursery 1", "Nursery 2", "Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "Basic 1", "Basic 2", "Basic 3", "Basic 4", "Basic 5", "JS 1", "JSS 1", "JS 2", "JSS 2", "JS 3", "JSS 3", "SS 1", "SS 2", "SS 3"];
-    const arabicOrder = ["Roudoh Ula", "Roudoh Thani", "Faslu Awal", "Faslu Thani", "Faslu Thalith", "Faslu Rabia", "Faslu Khamis", "Faslu Sadis"];
+    const arabicOrder = ["Roudoh Awal", "Roudoh Thani", "Faslu Awal", "Faslu Thani", "Faslu Thalith", "Faslu Rabia", "Faslu khamis", "Faslu sadis"];
     const order = category === "arabic" ? arabicOrder : conventionalOrder;
     const normalize = value => String(value || "").trim().toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, " ");
     const uniqueRows = new Map();
@@ -653,14 +653,16 @@ function renderAttendanceComboChart(rows, category, target) {
         if (!uniqueRows.has(identity)) uniqueRows.set(identity, row);
     });
     const arabicDisplayNames = new Map([
-        ["roudoh ula", "Roudoh Ula"],
+        ["roudoh ula", "Roudoh Awal"],
+        ["roudoh awal", "Roudoh Awal"],
+        ["roudoh awwal", "Roudoh Awal"],
         ["roudoh sani", "Roudoh Thani"],
         ["faslu ula", "Faslu Awal"],
         ["faslu sani", "Faslu Thani"],
         ["faslu salis", "Faslu Thalith"],
         ["faslu rabia", "Faslu Rabia"],
-        ["faslu khamis", "Faslu Khamis"],
-        ["faslu sadis", "Faslu Sadis"]
+        ["faslu khamis", "Faslu khamis"],
+        ["faslu sadis", "Faslu sadis"]
     ]);
     const displayClassName = value => {
         const rawName = normalize(value);
