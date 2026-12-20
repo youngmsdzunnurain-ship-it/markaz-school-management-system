@@ -78,7 +78,7 @@ arabicClassWorkspaceCheck(
         && str_contains($studentResultApi, 'COALESCE(NULLIF(st.arabic_class_id, 0), st.arabia_class_id)')
         && str_contains($studentResultApi, 'acm.arabic_class_id = COALESCE(NULLIF(st.arabic_class_id, 0), st.arabia_class_id)')
         && str_contains($studentResultApi, "Always expose the confirmed Arabic class heading, even on conventional reports.")
-        && str_contains($studentResultApi, "$student['arabic_class'] = markazCanonicalArabicClassName")
+        && str_contains($studentResultApi, '$student[\'arabic_class\'] = markazCanonicalArabicClassName')
         && str_contains($studentResultApi, '$effectiveMemorization =')
         && str_contains($studentResultApi, "'memorization_portion' =>")
         && str_contains($studentListApi, 'markazCanonicalArabicClassName')
