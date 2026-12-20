@@ -59,12 +59,19 @@
   const data = new FormData();
   data.append('roster_csv', file);
   data.append('mode', mode);
-  const response = await fetch('./api/students/import-roster.php', {
+  const response = await fetch('/api/students/import-roster', {
    method: 'POST',
    body: data,
    credentials: 'same-origin'
   });
-  const result = await response.json();
+  const responseText = await response.text();
+  let result;
+  try {
+   result = JSON.parse(responseText);
+  } catch (parseError) {
+   const excerpt = responseText.replace(/\\s+/g, ' ').slice(0, 500);
+   throw new Error('The import endpoint returned non-JSON content (HTTP ' + response.status + '). ' + excerpt);
+  }
   if (!response.ok || !result.success) throw new Error(result.message || 'Roster operation failed.');
   return result;
  };
