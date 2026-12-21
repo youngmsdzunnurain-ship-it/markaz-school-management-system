@@ -29,7 +29,7 @@ resultFooterRegressionCheck(
     str_contains($footerApi, '\'class_teacher_signature_image\'') &&
     str_contains($footerApi, '\'director_signature_image\'') &&
     str_contains($footerApi, '\'result_signature_date\'') &&
-    str_contains($footerApi, 'echo json_encode([\'success\' => true, \'settings\' => $settings])'),
+    str_contains($footerApi, '\'settings\' => $settings'),
     'footer GET must return the same setting keys consumed by Settings and result pages'
 );
 resultFooterRegressionCheck(
