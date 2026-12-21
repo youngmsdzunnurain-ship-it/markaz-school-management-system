@@ -81,6 +81,17 @@ jobs:
           node --check public/js/class.js
           node --check public/js/student-result.js
           node --check public/js/print-results.js
+          php -l app/helpers/arabic-class-names.php
+          php -l app/helpers/finance.php
+          php -l api/attendance/classes.php
+          php -l tests/batch-print-preview-regression.test.php
+          php -l tests/result-behaviour-scroll-regression.test.php
+          php -l tests/arabic-class-label-consistency.test.php
+          php tests/batch-print-preview-regression.test.php
+          php tests/result-behaviour-scroll-regression.test.php
+          php tests/arabic-class-label-consistency.test.php
+          php tests/print-results-validation.test.php
+          php tests/arabic-class-workspace-regression.test.php
           php tests/teacher-document-permissions.test.php
           php tests/management-permissions-profile-dashboard-regression.test.php
           php -l tests/exam-officer-portal.test.php

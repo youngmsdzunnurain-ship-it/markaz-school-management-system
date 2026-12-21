@@ -11482,3 +11482,37 @@ body:not(.student-portal-result-view) .student-information #studentMemorizationP
     object-fit: cover;
     object-position: center top;
 }
+
+
+/* Staff result entry and official print preview share the same three-by-three
+   behavioural grid. Keep the grid wider than the phone viewport and scroll its
+   own container; do not collapse the nine ratings into a single vertical list. */
+@media screen {
+    body:not(.student-portal-result-view) .report-card .behavioural-management-panel .behaviour-grid-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch !important;
+        box-sizing: border-box !important;
+    }
+
+    body:not(.student-portal-result-view) .report-card .behavioural-management-panel .behaviour-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 220px) !important;
+        grid-auto-flow: row !important;
+        width: max-content !important;
+        min-width: 712px !important;
+        gap: 14px !important;
+        padding: 14px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    body:not(.student-portal-result-view) .report-card .behavioural-management-panel .behaviour-item {
+        width: 220px !important;
+        min-width: 220px !important;
+        max-width: 220px !important;
+        box-sizing: border-box !important;
+    }
+}

@@ -5,6 +5,7 @@ require_once __DIR__ . '/finance-fee-calculations.php';
 
 require_once __DIR__ . '/../config/app.php';
 require_once __DIR__ . '/../middleware/auth.php';
+require_once __DIR__ . '/arabic-class-names.php';
 
 function financeRequireAccess(): void
 {
@@ -25,7 +26,7 @@ function financeJson(array $payload, int $status = 200): never
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store, private');
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode(markazCanonicalizeArabicClassLabels($payload), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
