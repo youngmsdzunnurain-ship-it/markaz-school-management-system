@@ -176,6 +176,29 @@ async function getClassCompletion(classIdValue, classType = "conventional") {
   };
 }
 
+function copyLiveFormControlState(source, clone) {
+  const sourceControls = source.querySelectorAll("input, select, textarea");
+  const clonedControls = clone.querySelectorAll("input, select, textarea");
+
+  sourceControls.forEach((sourceControl, index) => {
+    const clonedControl = clonedControls[index];
+    if (!clonedControl) return;
+
+    if (sourceControl.tagName === "SELECT") {
+      Array.from(sourceControl.options).forEach((sourceOption, optionIndex) => {
+        const clonedOption = clonedControl.options[optionIndex];
+        if (clonedOption) clonedOption.selected = sourceOption.selected;
+      });
+      clonedControl.value = sourceControl.value;
+    } else if (sourceControl.tagName === "INPUT") {
+      clonedControl.value = sourceControl.value;
+      clonedControl.checked = sourceControl.checked;
+    } else if (sourceControl.tagName === "TEXTAREA") {
+      clonedControl.value = sourceControl.value;
+    }
+  });
+}
+
 async function printAllEligibleStudents(classIdValue, studentIds, type = "conventional") {
   if (!Array.isArray(studentIds) || studentIds.length === 0) {
     alert("There are no eligible student results to prepare.");
@@ -336,6 +359,7 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
       const source = frame.contentDocument?.querySelector("main.student-result-page");
       if (!source) throw new Error("A rendered student result could not be found.");
       const page = source.cloneNode(true);
+      copyLiveFormControlState(source, page);
       page.classList.add("batch-result-page");
       page.querySelectorAll("img").forEach(img => { img.loading = "eager"; });
       target.appendChild(page);

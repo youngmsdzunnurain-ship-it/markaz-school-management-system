@@ -45,6 +45,14 @@ batchPrintCheck(
 );
 
 batchPrintCheck(
+    str_contains($printJs, 'function copyLiveFormControlState(source, clone)')
+        && str_contains($printJs, 'source.querySelectorAll("input, select, textarea")')
+        && str_contains($printJs, 'clonedOption.selected = sourceOption.selected')
+        && str_contains($printJs, 'copyLiveFormControlState(source, page)'),
+    'batch preview must preserve live selected behavioural ratings and other form values when cloning each student result'
+);
+
+batchPrintCheck(
     str_contains($printJs, 'Array.from(target.querySelectorAll("img"))')
         && !str_contains($printJs, 'Array.from(target.images)'),
     'batch preview image readiness must iterate actual image elements, not an undefined images property on a main element'
