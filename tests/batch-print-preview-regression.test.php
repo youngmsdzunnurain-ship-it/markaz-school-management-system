@@ -10,7 +10,13 @@ function batchPrintCheck(bool $condition, string $message): void
 }
 
 $printJs = file_get_contents(__DIR__ . '/../public/js/print-results.js');
+$printHtml = file_get_contents(__DIR__ . '/../public/print-results.html');
 batchPrintCheck(is_string($printJs), 'batch print script exists');
+batchPrintCheck(is_string($printHtml), 'print results page exists');
+batchPrintCheck(
+    str_contains($printHtml, 'print-results.js?v=20261221-batch-preview1'),
+    'print results page must request the current batch-preview script instead of a stale cached version'
+);
 batchPrintCheck(
     strpos($printJs, 'const $ready = waitForResult(frame)') !== false
         && strpos($printJs, 'document.body.appendChild(frame)') !== false
