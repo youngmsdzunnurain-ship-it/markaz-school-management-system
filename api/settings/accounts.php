@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app/config/app.php';
 require_once __DIR__ . '/../../app/middleware/auth.php';
 require_once __DIR__ . '/../../app/helpers/activity-log.php';
+require_once __DIR__ . '/../../app/helpers/arabic-class-names.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -15,7 +16,7 @@ $pdo = db();
 function accountResponse(array $data, int $status = 200): never
 {
     http_response_code($status);
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    echo json_encode(markazCanonicalizeArabicClassLabels($data), JSON_UNESCAPED_UNICODE);
     exit;
 }
 
