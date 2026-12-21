@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../app/middleware/auth.php';
 require_once __DIR__ . '/../../app/config/app.php';
+require_once __DIR__ . '/../../app/helpers/arabic-class-names.php';
 requireResultStaff();
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, private');
@@ -30,6 +31,9 @@ try {
     $classStmt = $pdo->prepare("SELECT id, name FROM {$classTable} WHERE id = ? AND is_active = 1 LIMIT 1");
     $classStmt->execute([$classId]);
     $class = $classStmt->fetch(PDO::FETCH_ASSOC);
+    if ($class && $classType === 'arabic') {
+        $class['name'] = markazCanonicalArabicClassName((string) $class['name']);
+    }
     if (!$class) {
         http_response_code(404);
         echo json_encode(['success' => false, 'message' => 'The selected class was not found or is inactive.']);
