@@ -230,7 +230,7 @@ async function printAllEligibleStudents(classIdValue, studentIds, type = "conven
 <link rel="stylesheet" href="/css/website-image-polish.css">
 <link rel="stylesheet" href="/css/standard-page-heading.css">
 <link rel="stylesheet" href="/css/student-result.css" media="screen">
-<link rel="stylesheet" href="/css/student-result-print.css" media="print">
+<link rel="stylesheet" href="/css/student-result-print.css?v=20261221-batch-page-fit1" media="print">
 <style>
 html,body{margin:0;min-height:100%;background:#eef3ef}
 .batch-print-toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #dbe7df;box-shadow:0 2px 12px rgba(15,23,42,.08);font:600 14px Figtree,Arial,sans-serif}
@@ -251,7 +251,7 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
 .batch-print-error{max-width:620px;margin:12vh auto;padding:24px;border:1px solid #f1c7c3;border-radius:16px;background:#fff8f7;color:#7f1d1d;font:500 15px/1.6 Figtree,Arial,sans-serif}
 .batch-result-page{display:block;min-height:100vh;margin:0 auto 18px;background:#fff;break-after:page;page-break-after:always}
 .batch-result-page:last-child{break-after:auto;page-break-after:auto}
-@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}.batch-print-toolbar{display:none!important}#batchResults{padding:0!important}.batch-result-page{min-height:0!important;margin:0!important;break-after:page;page-break-after:always}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
+@media print{html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}.batch-print-toolbar{display:none!important}#batchResults{padding:0!important}.batch-result-page{height:100%!important;min-height:100%!important;margin:0!important;break-after:page;page-break-after:always}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
 </style>
 </head>
 <body>

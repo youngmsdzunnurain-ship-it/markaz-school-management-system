@@ -20,9 +20,15 @@ batchPrintCheck(
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
 batchPrintCheck(
-    str_contains($printHtml, 'student-result-print.css?v=20261221-unified-spacing1')
-        && str_contains($printCss, 'justify-content: flex-start !important;'),
-    'single and batch reports must share compact print spacing without distributing blank gaps between report sections'
+    str_contains($printHtml, 'student-result-print.css?v=20261221-batch-page-fit1')
+        && str_contains($printJs, 'student-result-print.css?v=20261221-batch-page-fit1')
+        && str_contains($printCss, 'justify-content: space-between !important;'),
+    'individual report spacing must remain unchanged and batch printing must load the same shared print stylesheet'
+);
+batchPrintCheck(
+    str_contains($printJs, 'html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}')
+        && str_contains($printJs, '.batch-result-page{height:100%!important;min-height:100%!important;margin:0!important;break-after:page;page-break-after:always}'),
+    'each batch result must retain the same full paper height as an individual result so signatures and footer remain at the bottom'
 );
 
 batchPrintCheck(
