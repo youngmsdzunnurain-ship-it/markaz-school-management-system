@@ -11,16 +11,18 @@ function batchPrintCheck(bool $condition, string $message): void
 
 $printJs = file_get_contents(__DIR__ . '/../public/js/print-results.js');
 $printHtml = file_get_contents(__DIR__ . '/../public/print-results.html');
+$singlePrintHtml = file_get_contents(__DIR__ . '/../public/student-result-print.html');
 $printCss = file_get_contents(__DIR__ . '/../public/css/student-result-print.css');
 batchPrintCheck(is_string($printJs), 'batch print script exists');
 batchPrintCheck(is_string($printHtml), 'print results page exists');
+batchPrintCheck(is_string($singlePrintHtml), 'individual student print page exists');
 batchPrintCheck(is_string($printCss), 'shared student print stylesheet exists');
 batchPrintCheck(
     str_contains($printHtml, 'print-results.js?v=20261221-batch-preview4'),
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
 batchPrintCheck(
-    str_contains($printHtml, 'student-result-print.css?v=20261221-batch-page-fit1')
+    str_contains($singlePrintHtml, 'student-result-print.css?v=20261221-batch-page-fit1')
         && str_contains($printJs, 'student-result-print.css?v=20261221-batch-page-fit1')
         && str_contains($printCss, 'justify-content: space-between !important;'),
     'individual report spacing must remain unchanged and batch printing must load the same shared print stylesheet'
