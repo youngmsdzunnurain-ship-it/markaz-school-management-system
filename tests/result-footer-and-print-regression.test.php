@@ -12,6 +12,7 @@ function resultFooterRegressionCheck(bool $condition, string $message): void
 $footerApi = file_get_contents(__DIR__ . '/../public/api/settings/result-footer.php');
 $classCompletion = file_get_contents(__DIR__ . '/../api/results/class-completion.php');
 $studentResult = file_get_contents(__DIR__ . '/../api/results/student.php');
+$arabicDictionary = file_get_contents(__DIR__ . '/../tools/i18n/dictionary/js2.tsv');
 
 resultFooterRegressionCheck(
     str_contains($footerApi, '$input = json_decode(file_get_contents(\'php://input\'), true)') &&
@@ -46,6 +47,13 @@ resultFooterRegressionCheck(
     substr_count($classCompletion, 'trim((string) $value) !== \'\'') === 2 &&
     str_contains($studentResult, '$isTeacher && !$teacherHasFullClassAccess ? [] : ['),
     'class and individual print eligibility must use matching score, behaviour and teacher-assignment scopes'
+);
+resultFooterRegressionCheck(
+    str_contains($arabicDictionary, "Roudoh Awal\tالروضة الأولى") &&
+    str_contains($arabicDictionary, "Faslu khamis\tالفصل الخامس") &&
+    str_contains($arabicDictionary, "Faslu sadis\tالفصل السادس") &&
+    str_contains($arabicDictionary, "Faslu Salis\tالفصل الثالث"),
+    'Arabic class translation labels must follow canonical spellings and correct ordinal translations'
 );
 
 echo "Result footer and print eligibility regression tests passed.\n";
