@@ -1,30 +1,30 @@
-
 (function () {
     "use strict";
 
-    function sameSiteReferrerExists() {
-        try {
-            if (!document.referrer) return false;
-            const previous = new URL(document.referrer);
-            return previous.origin === window.location.origin &&
-                   previous.href !== window.location.href;
-        } catch (_) {
-            return false;
-        }
-    }
+    window.markazGoBack = function (destination) {
+        // Navigation controls have explicit destinations. Do not use browser
+        // history here: it may point to an in-page action or an unrelated view.
+        const target = destination || "/dashboard.html";
+        let url;
 
-    window.markazGoBack = function (fallback) {
-        if (sameSiteReferrerExists() && window.history.length > 1) {
-            window.history.back();
-            return;
+        try {
+            url = new URL(target, window.location.origin);
+        } catch (_) {
+            url = new URL("/dashboard.html", window.location.origin);
         }
-        window.location.href = fallback || "/dashboard.html";
+
+        // Keep shared navigation inside MARKAZ.
+        if (url.origin !== window.location.origin) {
+            url = new URL("/dashboard.html", window.location.origin);
+        }
+
+        window.location.assign(url.href);
     };
 
     function addBackButton() {
         const path = window.location.pathname;
         let header = null;
-        let fallback = "/dashboard.html";
+        const fallback = "/dashboard.html";
 
         if (path.endsWith("/classes.html")) {
             header = document.querySelector(".classes-topbar");
