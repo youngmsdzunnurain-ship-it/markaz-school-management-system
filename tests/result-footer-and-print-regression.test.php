@@ -24,11 +24,11 @@ resultFooterRegressionCheck(
     'footer API must load current signature paths before replacing or clearing images'
 );
 resultFooterRegressionCheck(
-    str_contains($footerApi, "if ($method === 'GET')") &&
-    str_contains($footerApi, "'class_teacher_signature_image'") &&
-    str_contains($footerApi, "'director_signature_image'") &&
-    str_contains($footerApi, "'result_signature_date'") &&
-    str_contains($footerApi, "echo json_encode(['success' => true, 'settings' => $settings])"),
+    str_contains($footerApi, 'if ($method === \'GET\')') &&
+    str_contains($footerApi, '\'class_teacher_signature_image\'') &&
+    str_contains($footerApi, '\'director_signature_image\'') &&
+    str_contains($footerApi, '\'result_signature_date\'') &&
+    str_contains($footerApi, 'echo json_encode([\'success\' => true, \'settings\' => $settings])'),
     'footer GET must return the same setting keys consumed by Settings and result pages'
 );
 resultFooterRegressionCheck(
@@ -37,8 +37,8 @@ resultFooterRegressionCheck(
     'footer date must be validated and persisted under the shared result date key'
 );
 resultFooterRegressionCheck(
-    str_contains($classCompletion, "trim((string) $value) !== ''") &&
-    str_contains($studentResult, "trim((string) $value) !== ''"),
+    str_contains($classCompletion, 'trim((string) $value) !== \'\'') &&
+    str_contains($studentResult, 'trim((string) $value) !== \'\''),
     'class and individual print eligibility must both treat whitespace-only score fields as incomplete'
 );
 
