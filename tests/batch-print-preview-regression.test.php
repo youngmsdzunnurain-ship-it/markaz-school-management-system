@@ -29,7 +29,7 @@ batchPrintCheck(
 );
 batchPrintCheck(
     str_contains($printJs, 'html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}')
-        && str_contains($printJs, '.batch-result-page{height:100vh!important;min-height:100vh!important;margin:0!important;break-after:page;page-break-after:always}'),
+        && str_contains($printJs, 'html body main.student-result-page.batch-result-page{height:100vh!important;min-height:100vh!important;margin:0!important;break-after:page;page-break-after:always}'),
     'each batch result must retain the same full paper height as an individual result so signatures and footer remain at the bottom'
 );
 
