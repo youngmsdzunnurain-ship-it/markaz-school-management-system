@@ -19,8 +19,10 @@ batchPrintCheck(
 );
 batchPrintCheck(
     strpos($printJs, 'const $ready = waitForResult(frame)') !== false
+        && strpos($printJs, 'frame.src = "./student-result-print.html?"') !== false
         && strpos($printJs, 'document.body.appendChild(frame)') !== false
-        && strpos($printJs, 'const $ready = waitForResult(frame)') < strpos($printJs, 'document.body.appendChild(frame)'),
+        && strpos($printJs, 'const $ready = waitForResult(frame)') < strpos($printJs, 'frame.src = "./student-result-print.html?"')
+        && strpos($printJs, 'frame.src = "./student-result-print.html?"') < strpos($printJs, 'document.body.appendChild(frame)'),
     'the result-ready listener must be attached before iframe navigation starts'
 );
 batchPrintCheck(
