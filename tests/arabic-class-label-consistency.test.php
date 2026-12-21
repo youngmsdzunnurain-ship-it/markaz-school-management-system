@@ -22,7 +22,7 @@ arabicClassLabelCheck(
     'one recursive canonicalizer must cover class labels in nested API payloads'
 );
 arabicClassLabelCheck(
-    str_contains($arabicList, 'markazCanonicalArabicClassName')
+    str_contains($arabicList, 'markazCanonicalizeArabicClassLabels')
         && str_contains($accountsApi, 'markazCanonicalizeArabicClassLabels')
         && str_contains($attendanceApi, 'markazCanonicalizeArabicClassLabels')
         && str_contains($financeHelper, 'markazCanonicalizeArabicClassLabels')
