@@ -34,14 +34,19 @@ function markazCanonicalArabicClassName(?string $name): string
  * Canonicalise known Arabic class labels wherever they appear in nested API data.
  * Non-class strings and all unknown class names are returned unchanged.
  */
-function markazCanonicalizeArabicClassLabels(mixed $value, ?string $parentKey = null): mixed
-{
+function markazCanonicalizeArabicClassLabels(
+    mixed $value,
+    ?string $parentKey = null,
+    bool $insideClassCollection = false
+): mixed {
     if (!is_array($value)) {
         return $value;
     }
 
-    $isClassRow = ($value['class_type'] ?? null) === 'arabic'
+    // Preserve collection context while walking numeric array indexes.
+    $isClassCollection = $insideClassCollection
         || in_array($parentKey, ['classes', 'arabic_classes'], true);
+    $isClassRow = ($value['class_type'] ?? null) === 'arabic' || $isClassCollection;
 
     foreach ($value as $key => $item) {
         if (is_string($item) && in_array((string) $key, ['class_name', 'arabic_class_name'], true)) {
@@ -49,7 +54,11 @@ function markazCanonicalizeArabicClassLabels(mixed $value, ?string $parentKey = 
         } elseif (is_string($item) && $key === 'name' && $isClassRow) {
             $value[$key] = markazCanonicalArabicClassName($item);
         } elseif (is_array($item)) {
-            $value[$key] = markazCanonicalizeArabicClassLabels($item, (string) $key);
+            $value[$key] = markazCanonicalizeArabicClassLabels(
+                $item,
+                (string) $key,
+                $isClassCollection
+            );
         }
     }
 
