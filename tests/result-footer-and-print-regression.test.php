@@ -15,7 +15,7 @@ $studentResult = file_get_contents(__DIR__ . '/../api/results/student.php');
 
 resultFooterRegressionCheck(
     str_contains($footerApi, '$input = json_decode(file_get_contents(\'php://input\'), true)') &&
-    str_contains($footerApi, '$date = trim((string) ($input[\'result_signature_date\'] ?? \'\'))'),
+    str_contains($footerApi, '$date = array_key_exists(\'result_signature_date\', $input)') &&\n    str_contains($footerApi, 'DateTime::createFromFormat(\'!Y-m-d\', $date)'),
     'footer API must parse the submitted JSON and date before saving'
 );
 resultFooterRegressionCheck(
@@ -33,7 +33,7 @@ resultFooterRegressionCheck(
 );
 resultFooterRegressionCheck(
     str_contains($footerApi, '$save->execute([$keys[\'result_date\'], $date]);') &&
-    str_contains($footerApi, 'DateTime::createFromFormat(\'Y-m-d\', $date)'),
+    str_contains($footerApi, 'DateTime::createFromFormat(\'!Y-m-d\', $date)'),
     'footer date must be validated and persisted under the shared result date key'
 );
 resultFooterRegressionCheck(
