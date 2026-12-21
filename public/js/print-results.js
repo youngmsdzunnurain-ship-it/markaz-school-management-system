@@ -290,11 +290,10 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
         print: "1"
       });
       if (type === "arabic") frameParams.set("class_type", "arabic");
-      frame.src = "./student-result-print.html?" + frameParams.toString();
-
-      // Attach load/ready observers BEFORE inserting the iframe. This closes the
-      // fast-load race that could leave the popup empty while waiting on old body nodes.
+      // Attach load/ready observers BEFORE starting iframe navigation. Assigning
+      // src can begin loading immediately, even before the iframe is inserted.
       const $ready = waitForResult(frame);
+      frame.src = "./student-result-print.html?" + frameParams.toString();
       document.body.appendChild(frame);
       frames.push(frame);
       pendingResults.push($ready);
