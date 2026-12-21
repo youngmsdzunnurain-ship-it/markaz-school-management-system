@@ -125,7 +125,7 @@
     position: relative !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
     gap: calc(2.2 * var(--u)) !important;
     width: 100% !important;
     max-width: none !important;
