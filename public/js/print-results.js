@@ -215,6 +215,17 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
 .batch-print-toolbar button{min-height:40px;border:0;border-radius:9px;padding:9px 15px;background:#166534;color:#fff;font-weight:700}
 .batch-print-toolbar button.secondary{background:#e8eee9;color:#173b2a}
 #batchResults{padding:18px}
+.batch-loading-screen{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:32px 18px;box-sizing:border-box;text-align:center;font-family:Figtree,Arial,sans-serif;color:#173b2a}
+.batch-loading-content{width:min(100%,420px);display:flex;flex-direction:column;align-items:center;gap:16px;padding:30px 24px;border:1px solid #dce9df;border-radius:22px;background:rgba(255,255,255,.94);box-shadow:0 18px 50px rgba(22,101,52,.10)}
+.batch-loading-logo{display:block;width:124px;height:124px;object-fit:contain;border-radius:50%;filter:drop-shadow(0 12px 18px rgba(22,101,52,.18));animation:markazLogoLift 2.8s ease-in-out infinite}
+.batch-loading-title{margin:0;font-size:20px;font-weight:800;letter-spacing:.01em;color:#14532d}
+.batch-loading-copy{margin:0;color:#587263;font-size:14px;line-height:1.6}
+.batch-loading-track{width:min(100%,260px);height:6px;overflow:hidden;border-radius:99px;background:#e5eee7}
+.batch-loading-track::after{content:"";display:block;width:42%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#166534,#b48a2a,#166534);animation:markazLoadingSweep 1.8s ease-in-out infinite}
+@keyframes markazLogoLift{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-10px) scale(1.035)}}
+@keyframes markazLoadingSweep{0%{transform:translateX(-110%)}100%{transform:translateX(350%)}}
+@media(prefers-reduced-motion:reduce){.batch-loading-logo,.batch-loading-track::after{animation:none!important}}
+.batch-print-error{max-width:620px;margin:12vh auto;padding:24px;border:1px solid #f1c7c3;border-radius:16px;background:#fff8f7;color:#7f1d1d;font:500 15px/1.6 Figtree,Arial,sans-serif}
 .batch-result-page{display:block;min-height:100vh;margin:0 auto 18px;background:#fff;break-after:page;page-break-after:always}
 .batch-result-page:last-child{break-after:auto;page-break-after:auto}
 @media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}.batch-print-toolbar{display:none!important}#batchResults{padding:0!important}.batch-result-page{min-height:0!important;margin:0!important;break-after:page;page-break-after:always}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
@@ -228,7 +239,16 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
     <button type="button" class="secondary" id="batchCloseButton">Close</button>
   </div>
 </div>
-<main id="batchResults"><p>Loading student results. Please wait…</p></main>
+<main id="batchResults">
+  <section class="batch-loading-screen" role="status" aria-live="polite" aria-label="Preparing student results">
+    <div class="batch-loading-content">
+      <img class="batch-loading-logo" src="/assets/images/markaz-logo.jpg" alt="MARKAZ school logo">
+      <h1 class="batch-loading-title">Preparing Class Results</h1>
+      <p class="batch-loading-copy" id="batchLoadingMessage">Please wait while we carefully prepare each eligible student's report.</p>
+      <span class="batch-loading-track" aria-hidden="true"></span>
+    </div>
+  </section>
+</main>
 </body>
 </html>`);
   printDocument.close();
@@ -321,7 +341,7 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
       target.appendChild(page);
     }
 
-    await Promise.all(Array.from(target.images).map(img =>
+    await Promise.all(Array.from(target.querySelectorAll("img")).map(img =>
       img.complete ? Promise.resolve() : new Promise(resolve => {
         img.addEventListener("load", resolve, { once: true });
         img.addEventListener("error", resolve, { once: true });
@@ -336,8 +356,19 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
     printButton.disabled = false;
     printButton.addEventListener("click", () => {
       toolbar.hidden = true;
-      popup.focus();
-      popup.print();
+      try {
+        popup.focus();
+        popup.print();
+      } catch (error) {
+        // Some mobile browsers reject scripted printing. Restore the preview
+        // controls instead of leaving the user with a blank page.
+        toolbar.hidden = false;
+        status.textContent = "The print dialog could not be opened: " +
+          (error?.message || "your browser blocked printing") +
+          ". Use your browser menu to choose Print or Save as PDF.";
+        status.setAttribute("role", "alert");
+        console.error("Batch result print dialog failed:", error);
+      }
     });
     popup.addEventListener("afterprint", () => {
       toolbar.hidden = false;
@@ -347,6 +378,18 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
   } catch (error) {
     const status = printDocument.getElementById("batchPrintStatus");
     if (status) status.textContent = error.message || "Unable to prepare all eligible results.";
+    const target = printDocument.getElementById("batchResults");
+    if (target) {
+      const errorPanel = printDocument.createElement("section");
+      errorPanel.className = "batch-print-error";
+      errorPanel.setAttribute("role", "alert");
+      const heading = printDocument.createElement("h2");
+      heading.textContent = "We couldn't prepare the class preview";
+      const message = printDocument.createElement("p");
+      message.textContent = error.message || "Unable to prepare all eligible results. Please close this window and try again.";
+      errorPanel.append(heading, message);
+      target.replaceChildren(errorPanel);
+    }
     console.error("Print all results failed:", error);
   } finally {
     frames.forEach(frame => frame.remove());

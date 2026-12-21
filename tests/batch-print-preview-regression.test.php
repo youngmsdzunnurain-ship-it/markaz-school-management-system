@@ -14,7 +14,7 @@ $printHtml = file_get_contents(__DIR__ . '/../public/print-results.html');
 batchPrintCheck(is_string($printJs), 'batch print script exists');
 batchPrintCheck(is_string($printHtml), 'print results page exists');
 batchPrintCheck(
-    str_contains($printHtml, 'print-results.js?v=20261221-batch-preview1'),
+    str_contains($printHtml, 'print-results.js?v=20261221-batch-preview2'),
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
 batchPrintCheck(
@@ -42,6 +42,26 @@ batchPrintCheck(
     str_contains($printJs, 'result-print-blocked')
         && str_contains($printJs, 'main.student-result-page'),
     'batch output must preserve server-side eligibility and the official student result layout'
+);
+
+batchPrintCheck(
+    str_contains($printJs, 'Array.from(target.querySelectorAll("img"))')
+        && !str_contains($printJs, 'Array.from(target.images)'),
+    'batch preview image readiness must iterate actual image elements, not an undefined images property on a main element'
+);
+
+batchPrintCheck(
+    str_contains($printJs, 'class="batch-loading-screen"')
+        && str_contains($printJs, 'class="batch-loading-logo"')
+        && str_contains($printJs, 'animation:markazLogoLift')
+        && str_contains($printJs, 'prefers-reduced-motion:reduce'),
+    'batch preview must show an animated MARKAZ logo loading state and respect reduced-motion preferences'
+);
+batchPrintCheck(
+    str_contains($printJs, 'The print dialog could not be opened:')
+        && str_contains($printJs, 'toolbar.hidden = false;')
+        && str_contains($printJs, 'Use your browser menu to choose Print or Save as PDF.'),
+    'a rejected print dialog must restore the preview controls and show a usable fallback'
 );
 
 echo "Batch print preview regression tests passed.\n";
