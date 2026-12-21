@@ -27,6 +27,13 @@ function resultFooterJsonError(int $status, string $message): never
     exit;
 }
 
+set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+    if (!(error_reporting() & $severity)) {
+        return false;
+    }
+    throw new ErrorException($message, 0, $severity, $file, $line);
+});
+
 function resultFooterStoreSignature(?string $dataUrl, string $role): ?string
 {
     if ($dataUrl === null || $dataUrl === '') {
