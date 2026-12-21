@@ -45,6 +45,12 @@ batchPrintCheck(
 );
 
 batchPrintCheck(
+    str_contains($printJs, 'Array.from(target.querySelectorAll("img"))')
+        && !str_contains($printJs, 'Array.from(target.images)'),
+    'batch preview image readiness must iterate actual image elements, not an undefined images property on a main element'
+);
+
+batchPrintCheck(
     str_contains($printJs, 'class="batch-loading-screen"')
         && str_contains($printJs, 'class="batch-loading-logo"')
         && str_contains($printJs, 'animation:markazLogoLift')
