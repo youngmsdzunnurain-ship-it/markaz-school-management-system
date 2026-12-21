@@ -12,9 +12,9 @@ function batchPrintCheck(bool $condition, string $message): void
 $printJs = file_get_contents(__DIR__ . '/../public/js/print-results.js');
 batchPrintCheck(is_string($printJs), 'batch print script exists');
 batchPrintCheck(
-    strpos($printJs, '$ready = waitForResult($frame)') !== false
-        && strpos($printJs, 'document.body.appendChild($frame)') !== false
-        && strpos($printJs, '$ready') < strpos($printJs, 'document.body.appendChild($frame)'),
+    strpos($printJs, 'const $ready = waitForResult(frame)') !== false
+        && strpos($printJs, 'document.body.appendChild(frame)') !== false
+        && strpos($printJs, 'const $ready = waitForResult(frame)') < strpos($printJs, 'document.body.appendChild(frame)'),
     'the result-ready listener must be attached before iframe navigation starts'
 );
 batchPrintCheck(
