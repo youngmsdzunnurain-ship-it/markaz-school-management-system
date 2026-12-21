@@ -169,7 +169,7 @@ try {
             $saved = $resultMap[$studentId][(int) $subject['id']] ?? null;
             foreach ($scoreFields as $field => $label) {
                 $value = $saved[$field] ?? null;
-                if ($value !== null && $value !== '') $completed++;
+                if ($value !== null && trim((string) $value) !== '') $completed++;
                 else $missing[] = (string) $subject['name'] . ' — ' . $label;
             }
         }
