@@ -253,7 +253,8 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
 .batch-result-page{display:block;min-height:100vh;margin:0 auto 18px;background:#fff;break-after:page;page-break-after:always}
 .batch-result-page:last-child{break-after:auto;page-break-after:auto}
 @media print{html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}.batch-print-toolbar{display:none!important}#batchResults{padding:0!important}html body main.student-result-page.batch-result-page{height:calc(11in - 7mm)!important;min-height:calc(11in - 7mm)!important;margin:0!important;break-after:page;page-break-after:always}
-html::before,html body::before,html::after,html body::after{content:none!important;display:none!important}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
+html::before,html body::before,html::after,html body::after{content:none!important;display:none!important}
+.student-result-page::before,.student-result-page::after,.batch-result-page::before,.batch-result-page::after{content:none!important;display:none!important}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
 </style>
 </head>
 <body>
