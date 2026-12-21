@@ -177,9 +177,15 @@ async function getClassCompletion(classIdValue, classType = "conventional") {
 }
 
 async function printAllEligibleStudents(classIdValue, studentIds, type = "conventional") {
+  if (!Array.isArray(studentIds) || studentIds.length === 0) {
+    alert("There are no eligible student results to prepare.");
+    return;
+  }
+
+  // Open synchronously from the user's click so popup blockers do not reject it.
   const popup = window.open("", "_blank");
   if (!popup) {
-    alert("Please allow pop-ups to print the class results.");
+    alert("Please allow pop-ups to preview and print the class results.");
     return;
   }
 
@@ -189,39 +195,90 @@ async function printAllEligibleStudents(classIdValue, studentIds, type = "conven
   const frames = [];
   const printDocument = popup.document;
   printDocument.open();
-  printDocument.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="${location.origin}/"><title>Class Results | MARKAZ</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/css/app-watermark.css"><link rel="stylesheet" href="/css/website-image-polish.css"><link rel="stylesheet" href="/css/standard-page-heading.css"><link rel="stylesheet" href="/css/student-result.css" media="screen"><link rel="stylesheet" href="/css/student-result-print.css?v=20261031-watermark-center" media="print"><style>@media print{html,body{height:auto!important;overflow:visible!important}.batch-result-page{break-after:page;page-break-after:always}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}.batch-result-page{display:block;min-height:100vh;page-break-after:always}.batch-result-page:last-child{page-break-after:auto}</style></head><body><main id="batchResults"></main></body></html>`);
+  printDocument.write(`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="${location.origin}/">
+<title>Class Results | MARKAZ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/app-watermark.css">
+<link rel="stylesheet" href="/css/website-image-polish.css">
+<link rel="stylesheet" href="/css/standard-page-heading.css">
+<link rel="stylesheet" href="/css/student-result.css" media="screen">
+<link rel="stylesheet" href="/css/student-result-print.css" media="print">
+<style>
+html,body{margin:0;min-height:100%;background:#eef3ef}
+.batch-print-toolbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #dbe7df;box-shadow:0 2px 12px rgba(15,23,42,.08);font:600 14px Figtree,Arial,sans-serif}
+.batch-print-actions{display:flex;gap:8px;flex-wrap:wrap}
+.batch-print-toolbar button{min-height:40px;border:0;border-radius:9px;padding:9px 15px;background:#166534;color:#fff;font-weight:700}
+.batch-print-toolbar button.secondary{background:#e8eee9;color:#173b2a}
+#batchResults{padding:18px}
+.batch-result-page{display:block;min-height:100vh;margin:0 auto 18px;background:#fff;break-after:page;page-break-after:always}
+.batch-result-page:last-child{break-after:auto;page-break-after:auto}
+@media print{html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:#fff!important}.batch-print-toolbar{display:none!important}#batchResults{padding:0!important}.batch-result-page{min-height:0!important;margin:0!important;break-after:page;page-break-after:always}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
+</style>
+</head>
+<body>
+<div class="batch-print-toolbar" id="batchPrintToolbar">
+  <span id="batchPrintStatus">Preparing eligible student results…</span>
+  <div class="batch-print-actions">
+    <button type="button" id="batchPrintButton" disabled>Print / Save as PDF</button>
+    <button type="button" class="secondary" id="batchCloseButton">Close</button>
+  </div>
+</div>
+<main id="batchResults"><p>Loading student results. Please wait…</p></main>
+</body>
+</html>`);
   printDocument.close();
 
   const waitForResult = frame => new Promise((resolve, reject) => {
-    let observer;
-    const timeout = setTimeout(() => {
+    let observer = null;
+    let observedBody = null;
+    let settled = false;
+    const timeout = window.setTimeout(() => {
+      finish(reject, new Error("A student's result did not finish loading. Please try again."));
+    }, 45000);
+
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
       observer?.disconnect();
-      reject(new Error("A student's result did not finish loading."));
-    }, 30000);
+      frame.removeEventListener("load", attachAndCheck);
+      frame.removeEventListener("error", handleError);
+      callback(value);
+    };
+
     const check = () => {
-      try {
-        if (frame.contentDocument?.body?.dataset.resultReady === "true") {
-          clearTimeout(timeout);
-          observer?.disconnect();
-          resolve();
-        }
-      } catch (error) {
-        clearTimeout(timeout);
+      const body = frame.contentDocument?.body;
+      if (!body) return;
+      if (body.dataset.resultReady === "true") {
+        finish(resolve);
+        return;
+      }
+      // A navigation replaces the initial about:blank body. Observe the new body.
+      if (observedBody !== body) {
         observer?.disconnect();
-        reject(error);
+        observedBody = body;
+        observer = new MutationObserver(check);
+        observer.observe(body, {
+          attributes: true,
+          attributeFilter: ["data-result-ready"]
+        });
       }
     };
-    frame.addEventListener("load", check, { once: true });
-    const attach = () => {
-      if (!frame.contentDocument?.body) return;
-      observer = new MutationObserver(check);
-      observer.observe(frame.contentDocument.body, { attributes: true, attributeFilter: ["data-result-ready"] });
-      check();
-    };
-    attach();
+
+    const attachAndCheck = () => check();
+    const handleError = () => finish(reject, new Error("A student result page could not be loaded."));
+    frame.addEventListener("load", attachAndCheck);
+    frame.addEventListener("error", handleError);
+    attachAndCheck();
   });
 
   try {
+    const pendingResults = [];
     for (const sid of studentIds) {
       const frame = document.createElement("iframe");
       frame.hidden = true;
@@ -234,11 +291,18 @@ async function printAllEligibleStudents(classIdValue, studentIds, type = "conven
       });
       if (type === "arabic") frameParams.set("class_type", "arabic");
       frame.src = "./student-result-print.html?" + frameParams.toString();
+
+      // Attach load/ready observers BEFORE inserting the iframe. This closes the
+      // fast-load race that could leave the popup empty while waiting on old body nodes.
+      const $ready = waitForResult(frame);
       document.body.appendChild(frame);
       frames.push(frame);
+      pendingResults.push($ready);
     }
 
-    await Promise.all(frames.map(waitForResult));
+    const status = printDocument.getElementById("batchPrintStatus");
+    status.textContent = "Loading " + studentIds.length + " eligible student results…";
+    await Promise.all(pendingResults);
 
     const blockedFrame = frames.find(frame =>
       frame.contentDocument?.body?.classList.contains("result-print-blocked")
@@ -248,8 +312,9 @@ async function printAllEligibleStudents(classIdValue, studentIds, type = "conven
     }
 
     const target = printDocument.getElementById("batchResults");
+    target.replaceChildren();
     for (const frame of frames) {
-      const source = frame.contentDocument.querySelector("main.student-result-page");
+      const source = frame.contentDocument?.querySelector("main.student-result-page");
       if (!source) throw new Error("A rendered student result could not be found.");
       const page = source.cloneNode(true);
       page.classList.add("batch-result-page");
@@ -263,12 +328,26 @@ async function printAllEligibleStudents(classIdValue, studentIds, type = "conven
         img.addEventListener("error", resolve, { once: true });
       })
     ));
-    await printDocument.fonts.ready;
+    if (printDocument.fonts?.ready) await printDocument.fonts.ready;
+
+    const toolbar = printDocument.getElementById("batchPrintToolbar");
+    const printButton = printDocument.getElementById("batchPrintButton");
+    const closeButton = printDocument.getElementById("batchCloseButton");
+    status.textContent = studentIds.length + " eligible results ready · one student per page.";
+    printButton.disabled = false;
+    printButton.addEventListener("click", () => {
+      toolbar.hidden = true;
+      popup.focus();
+      popup.print();
+    });
+    popup.addEventListener("afterprint", () => {
+      toolbar.hidden = false;
+    });
+    closeButton.addEventListener("click", () => popup.close());
     popup.focus();
-    popup.print();
   } catch (error) {
-    popup.close();
-    alert(error.message || "Unable to prepare all eligible results.");
+    const status = printDocument.getElementById("batchPrintStatus");
+    if (status) status.textContent = error.message || "Unable to prepare all eligible results.";
     console.error("Print all results failed:", error);
   } finally {
     frames.forEach(frame => frame.remove());
