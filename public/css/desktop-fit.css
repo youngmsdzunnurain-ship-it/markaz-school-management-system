@@ -120,26 +120,7 @@
   }
 }
 
-/* ==========================================================================
-   Container queries (2023+ baseline, safe through 2027+): the behavioural panel on the
-   result page lives in a narrow side column. Let the PANEL's own width — not the
-   screen's — decide when its two-column grid collapses to one column.
-   ========================================================================== */
-@media screen {
-  .behavioural-management-panel .behaviour-grid-container { container-type: inline-size; }
-}
-@container (max-width: 560px) {
-  .behavioural-management-panel .behaviour-grid { grid-template-columns: 1fr !important; }
-  .behavioural-management-panel .behaviour-item { min-width: 0 !important; }
-}
-
-/* Result page on phones: the behavioural panel used to side-scroll (fixed 560px). With the
-   container query above it now simply stacks into one column and fits the screen. */
-@media screen and (max-width: 720px) {
-  .report-card .behavioural-management-panel .report-section,
-  .report-card .behavioural-management-panel .behaviour-grid { min-width: 0 !important; }
-  .report-card .behavioural-management-panel { overflow-x: visible !important; }
-}
+/* Behavioural result layout is controlled by student-result.css so entry and print stay identical. */
 
 /* WCAG 2.2 AA (2.5.8): no clickable control smaller than 24 x 24 CSS px, on any screen. */
 @media screen {
