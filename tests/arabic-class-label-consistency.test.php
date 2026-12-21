@@ -46,4 +46,51 @@ arabicClassLabelCheck(
     'the recursive normalizer canonicalises class labels without changing people names'
 );
 
+
+$canonicalArabicClassNames = [
+    'Roudoh Awal',
+    'Roudoh Thani',
+    'Faslu Awal',
+    'Faslu Thani',
+    'Faslu Thalith',
+    'Faslu Rabia',
+    'Faslu khamis',
+    'Faslu sadis',
+];
+$legacyArabicClassNames = [
+    'Roudoh Ula',
+    'Roudoh Sani',
+    'Faslu Ula',
+    'Faslu Sani',
+    'Faslu Salis',
+    'Faslu Khamis',
+    'Faslu Sadis',
+];
+foreach ($canonicalArabicClassNames as $canonicalName) {
+    arabicClassLabelCheck(
+        markazCanonicalArabicClassName($canonicalName) === $canonicalName,
+        'canonical spelling must remain exact: ' . $canonicalName
+    );
+}
+foreach ($legacyArabicClassNames as $legacyName) {
+    arabicClassLabelCheck(
+        in_array(markazCanonicalArabicClassName($legacyName), $canonicalArabicClassNames, true),
+        'legacy spelling must resolve to one canonical class: ' . $legacyName
+    );
+}
+$importScript = file_get_contents(__DIR__ . '/../import_markaz_students.php');
+arabicClassLabelCheck(is_string($importScript), 'initial student import script exists');
+foreach ($canonicalArabicClassNames as $canonicalName) {
+    arabicClassLabelCheck(
+        str_contains($importScript, "'" . $canonicalName . "'"),
+        'initial import must use canonical Arabic class label: ' . $canonicalName
+    );
+}
+foreach ($legacyArabicClassNames as $legacyName) {
+    arabicClassLabelCheck(
+        !str_contains($importScript, "'" . $legacyName . "'"),
+        'initial import must not seed legacy Arabic class label: ' . $legacyName
+    );
+}
+
 echo "Arabic class label consistency regression tests passed.\n";
