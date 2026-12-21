@@ -14,7 +14,7 @@ $printHtml = file_get_contents(__DIR__ . '/../public/print-results.html');
 batchPrintCheck(is_string($printJs), 'batch print script exists');
 batchPrintCheck(is_string($printHtml), 'print results page exists');
 batchPrintCheck(
-    str_contains($printHtml, 'print-results.js?v=20261221-batch-preview2'),
+    str_contains($printHtml, 'print-results.js?v=20261221-batch-preview3'),
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
 batchPrintCheck(
