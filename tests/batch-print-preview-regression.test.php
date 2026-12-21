@@ -44,4 +44,18 @@ batchPrintCheck(
     'batch output must preserve server-side eligibility and the official student result layout'
 );
 
+behaviourCheck(
+    str_contains($printJs, 'class="batch-loading-screen"')
+        && str_contains($printJs, 'class="batch-loading-logo"')
+        && str_contains($printJs, 'animation:markazLogoLift')
+        && str_contains($printJs, 'prefers-reduced-motion:reduce'),
+    'batch preview must show an animated MARKAZ logo loading state and respect reduced-motion preferences'
+);
+behaviourCheck(
+    str_contains($printJs, 'The print dialog could not be opened:')
+        && str_contains($printJs, 'toolbar.hidden = false;')
+        && str_contains($printJs, 'Use your browser menu to choose Print or Save as PDF.'),
+    'a rejected print dialog must restore the preview controls and show a usable fallback'
+);
+
 echo "Batch print preview regression tests passed.\n";
