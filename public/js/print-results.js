@@ -341,7 +341,7 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
       target.appendChild(page);
     }
 
-    await Promise.all(Array.from(target.images).map(img =>
+    await Promise.all(Array.from(target.querySelectorAll("img")).map(img =>
       img.complete ? Promise.resolve() : new Promise(resolve => {
         img.addEventListener("load", resolve, { once: true });
         img.addEventListener("error", resolve, { once: true });
