@@ -11,12 +11,20 @@ function batchPrintCheck(bool $condition, string $message): void
 
 $printJs = file_get_contents(__DIR__ . '/../public/js/print-results.js');
 $printHtml = file_get_contents(__DIR__ . '/../public/print-results.html');
+$printCss = file_get_contents(__DIR__ . '/../public/css/student-result-print.css');
 batchPrintCheck(is_string($printJs), 'batch print script exists');
 batchPrintCheck(is_string($printHtml), 'print results page exists');
+batchPrintCheck(is_string($printCss), 'shared student print stylesheet exists');
 batchPrintCheck(
     str_contains($printHtml, 'print-results.js?v=20261221-batch-preview3'),
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
+batchPrintCheck(
+    str_contains($printHtml, 'student-result-print.css?v=20261221-unified-spacing1')
+        && str_contains($printCss, 'justify-content: flex-start !important;'),
+    'single and batch reports must share compact print spacing without distributing blank gaps between report sections'
+);
+
 batchPrintCheck(
     strpos($printJs, 'const $ready = waitForResult(frame)') !== false
         && strpos($printJs, 'frame.src = "./student-result-print.html?"') !== false
