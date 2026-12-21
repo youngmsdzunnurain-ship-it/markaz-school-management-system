@@ -11,7 +11,9 @@ function behaviourScrollCheck(bool $condition, string $message): void
 
 $resultCss = file_get_contents(__DIR__ . '/../public/css/student-result.css');
 $desktopFitCss = file_get_contents(__DIR__ . '/../public/css/desktop-fit.css');
-behaviourScrollCheck(is_string($resultCss) && is_string($desktopFitCss), 'result stylesheets exist');
+$resultHtml = file_get_contents(__DIR__ . '/../public/student-result.html');
+$printHtml = file_get_contents(__DIR__ . '/../public/student-result-print.html');
+behaviourScrollCheck(is_string($resultCss) && is_string($desktopFitCss) && is_string($resultHtml) && is_string($printHtml), 'result stylesheets and pages exist');
 behaviourScrollCheck(
     str_contains($resultCss, 'body:not(.student-portal-result-view) .report-card .behavioural-management-panel .behaviour-grid')
         && str_contains($resultCss, 'grid-template-columns: repeat(3, 220px) !important;')
