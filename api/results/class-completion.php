@@ -169,14 +169,14 @@ try {
             $saved = $resultMap[$studentId][(int) $subject['id']] ?? null;
             foreach ($scoreFields as $field => $label) {
                 $value = $saved[$field] ?? null;
-                if ($value !== null && $value !== '') $completed++;
+                if ($value !== null && trim((string) $value) !== '') $completed++;
                 else $missing[] = (string) $subject['name'] . ' — ' . $label;
             }
         }
         $behaviour = $behaviourMap[$studentId] ?? [];
         foreach ($behaviourFields as $field => $label) {
             $value = $behaviour[$field] ?? null;
-            if ($value !== null && $value !== '') $completed++;
+            if ($value !== null && trim((string) $value) !== '') $completed++;
             else $missing[] = $label;
         }
         $percentage = $required > 0 ? round(($completed / $required) * 100, 2) : 0.0;

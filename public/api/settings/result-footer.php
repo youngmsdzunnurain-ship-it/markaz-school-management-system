@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-// Keep PHP warnings/notices out of the JSON response body; details are logged server-side.
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
@@ -9,7 +8,7 @@ require_once __DIR__ . '/../../../app/config/app.php';
 require_once __DIR__ . '/../../../app/middleware/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
-header('Cache-Control: no-store');
+header('Cache-Control: no-store, private');
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -70,7 +69,7 @@ function resultFooterStoreSignature(?string $dataUrl, string $role): ?string
     $filename = $role . '-' . bin2hex(random_bytes(16)) . '.png';
     $destination = $directory . '/' . $filename;
 
-    // Android shared storage does not support PHP's exclusive file-lock flag.
+    // Avoid LOCK_EX: Android shared storage does not support PHP exclusive locks.
     $bytesWritten = file_put_contents($destination, $binary);
     if ($bytesWritten !== strlen($binary)) {
         @unlink($destination);
@@ -94,7 +93,6 @@ function resultFooterDeleteStoredSignature(?string $relativePath): void
 
 try {
     if ($method === 'GET') {
-        // Result viewers need read access; only the Senior Admin can change these values.
         requireLogin();
     } elseif ($method === 'POST') {
         requireSeniorAdmin();
@@ -103,28 +101,60 @@ try {
     }
 
     $pdo = db();
-
-    $currentStmt->execute([$keys['class_teacher_image'], $keys['director_image']]);
+    $settingKeys = array_values($keys);
+    $placeholders = implode(',', array_fill(0, count($settingKeys), '?'));
+    $currentStmt = $pdo->prepare(
+        "SELECT setting_key, setting_value
+         FROM markaz_app_settings
+         WHERE setting_key IN ($placeholders)"
+    );
+    $currentStmt->execute($settingKeys);
     $currentRows = $currentStmt->fetchAll(PDO::FETCH_KEY_PAIR);
 
+    if ($method === 'GET') {
+        $settings = [
+            'class_teacher_signature' => (string) ($currentRows[$keys['class_teacher_signature']] ?? ''),
+            'director_signature' => (string) ($currentRows[$keys['director_signature']] ?? ''),
+            'class_teacher_signature_image' => (string) ($currentRows[$keys['class_teacher_image']] ?? ''),
+            'director_signature_image' => (string) ($currentRows[$keys['director_image']] ?? ''),
+            'result_signature_date' => (string) ($currentRows[$keys['result_date']] ?? '')
+        ];
+        echo json_encode(['success' => true, 'settings' => $settings], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    $input = json_decode(file_get_contents('php://input'), true);
+    if (!is_array($input)) {
+        resultFooterJsonError(400, 'Invalid request.');
+    }
+
+    $date = array_key_exists('result_signature_date', $input)
+        ? trim((string) $input['result_signature_date'])
+        : (string) ($currentRows[$keys['result_date']] ?? '');
+
+    if ($date !== '') {
+        $parsedDate = DateTime::createFromFormat('!Y-m-d', $date);
+        if (!$parsedDate || $parsedDate->format('Y-m-d') !== $date) {
+            resultFooterJsonError(422, 'Please enter a valid signature date.');
+        }
+    }
+
+    $oldTeacherPath = (string) ($currentRows[$keys['class_teacher_image']] ?? '');
+    $oldDirectorPath = (string) ($currentRows[$keys['director_image']] ?? '');
     $newFiles = [];
-    $oldFiles = [
-        $currentRows[$keys['class_teacher_image']] ?? null,
-        $currentRows[$keys['director_image']] ?? null
-    ];
 
     try {
         $teacherPath = array_key_exists('class_teacher_signature_image', $input)
             ? resultFooterStoreSignature((string) $input['class_teacher_signature_image'], 'class_teacher')
-            : ($oldFiles[0] ?? null);
-        if ($teacherPath && $teacherPath !== $oldFiles[0]) {
+            : ($oldTeacherPath !== '' ? $oldTeacherPath : null);
+        if ($teacherPath && $teacherPath !== $oldTeacherPath) {
             $newFiles[] = $teacherPath;
         }
 
         $directorPath = array_key_exists('director_signature_image', $input)
             ? resultFooterStoreSignature((string) $input['director_signature_image'], 'director')
-            : ($oldFiles[1] ?? null);
-        if ($directorPath && $directorPath !== $oldFiles[1]) {
+            : ($oldDirectorPath !== '' ? $oldDirectorPath : null);
+        if ($directorPath && $directorPath !== $oldDirectorPath) {
             $newFiles[] = $directorPath;
         }
 
@@ -146,11 +176,11 @@ try {
         $save->execute([$keys['result_date'], $date]);
         $pdo->commit();
 
-        if ($teacherPath !== $oldFiles[0]) {
-            resultFooterDeleteStoredSignature($oldFiles[0]);
+        if ($teacherPath !== ($oldTeacherPath !== '' ? $oldTeacherPath : null)) {
+            resultFooterDeleteStoredSignature($oldTeacherPath);
         }
-        if ($directorPath !== $oldFiles[1]) {
-            resultFooterDeleteStoredSignature($oldFiles[1]);
+        if ($directorPath !== ($oldDirectorPath !== '' ? $oldDirectorPath : null)) {
+            resultFooterDeleteStoredSignature($oldDirectorPath);
         }
 
         echo json_encode([
@@ -161,7 +191,7 @@ try {
                 'director_signature_image' => $directorPath ?? '',
                 'result_signature_date' => $date
             ]
-        ]);
+        ], JSON_UNESCAPED_UNICODE);
     } catch (Throwable $error) {
         if ($pdo->inTransaction()) {
             $pdo->rollBack();

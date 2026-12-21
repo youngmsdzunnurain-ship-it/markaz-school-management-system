@@ -349,7 +349,7 @@ try {
      * SERVER-SIDE RESULT COMPLETION AND PRINT ELIGIBILITY
      * Blank/missing values are incomplete; a saved zero is complete.
      */
-    $behaviourFields = [
+    $behaviourFields = $isTeacher && !$teacherHasFullClassAccess ? [] : [
         'attendance' => 'Punctuality',
         'neatness' => 'Neatness',
         'contentment' => 'Contentment',
