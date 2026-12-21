@@ -42,5 +42,10 @@ resultFooterRegressionCheck(
     str_contains($studentResult, 'trim((string) $value) !== \'\''),
     'class and individual print eligibility must both treat whitespace-only score fields as incomplete'
 );
+resultFooterRegressionCheck(
+    substr_count($classCompletion, 'trim((string) $value) !== \'\'') === 2 &&
+    str_contains($studentResult, '$isTeacher && !$teacherHasFullClassAccess ? [] : ['),
+    'class and individual print eligibility must use matching score, behaviour and teacher-assignment scopes'
+);
 
 echo "Result footer and print eligibility regression tests passed.\n";
