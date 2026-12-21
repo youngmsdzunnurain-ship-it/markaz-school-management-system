@@ -229,7 +229,8 @@ async function printAllEligibleStudents(classIdValue, studentIds, type = "conven
 <link rel="stylesheet" href="/css/app-watermark.css">
 <link rel="stylesheet" href="/css/website-image-polish.css">
 <link rel="stylesheet" href="/css/standard-page-heading.css">
-<link rel="stylesheet" href="/css/student-result.css" media="screen">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/css/student-result.css?v=20261221-behaviour-scroll1" media="screen">
 <link rel="stylesheet" href="/css/student-result-print.css?v=20261221-batch-page-fit1" media="print">
 <style>
 html,body{margin:0;min-height:100%;background:#eef3ef}
