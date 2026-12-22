@@ -18,7 +18,7 @@ batchPrintCheck(is_string($printHtml), 'print results page exists');
 batchPrintCheck(is_string($singlePrintHtml), 'individual student print page exists');
 batchPrintCheck(is_string($printCss), 'shared student print stylesheet exists');
 batchPrintCheck(
-    str_contains($printHtml, 'print-results.js?v=20261221-batch-preview6'),
+    str_contains($printHtml, 'print-results.js?v=20261222-batch-frame2'),
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
 batchPrintCheck(
@@ -28,9 +28,13 @@ batchPrintCheck(
     'individual report spacing must remain unchanged and batch printing must load the same shared print stylesheet'
 );
 batchPrintCheck(
-    str_contains($printJs, 'html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}')
-        && str_contains($printJs, 'html body main.student-result-page.batch-result-page{height:100vh!important;min-height:100vh!important;margin:0!important;break-after:page;page-break-after:always}'),
-    'each batch result must retain the same full paper height as an individual result so signatures and footer remain at the bottom'
+    !str_contains($printJs, '<link rel="stylesheet" href="/css/app-watermark.css">')
+        && str_contains($printJs, 'html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}')
+        && str_contains($printJs, 'html body main.student-result-page.batch-result-page{height:calc(11in - 10mm)!important;min-height:calc(11in - 10mm)!important;margin:0!important;break-after:page;page-break-after:always}')
+        && str_contains($printJs, '.batch-result-page{--k:.75!important}')
+        && str_contains($printJs, '.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.71!important}')
+        && !str_contains($printJs, 'html:has(#studentReportCard .student-results-table tbody tr:nth-child(13)){--k:.71!important}'),
+    'batch pages must use the single-print page height and only the report-card watermark, without a second shared body watermark layer'
 );
 
 batchPrintCheck(

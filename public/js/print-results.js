@@ -226,7 +226,6 @@ async function printAllEligibleStudents(classIdValue, studentIds, type = "conven
 <base href="${location.origin}/">
 <title>Class Results | MARKAZ</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Figtree:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/css/app-watermark.css">
 <link rel="stylesheet" href="/css/website-image-polish.css">
 <link rel="stylesheet" href="/css/standard-page-heading.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -253,7 +252,8 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
 .batch-result-page{display:block;min-height:100vh;margin:0 auto 18px;background:#fff;break-after:page;page-break-after:always}
 .batch-result-page:last-child{break-after:auto;page-break-after:auto}
 @media print{html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}.batch-print-toolbar{display:none!important}#batchResults{padding:0!important}:root{--k:.75!important}
-html:has(#studentReportCard .student-results-table tbody tr:nth-child(13)){--k:.71!important}
+.batch-result-page{--k:.75!important}
+.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.71!important}
 html body main.student-result-page.batch-result-page{height:calc(11in - 10mm)!important;min-height:calc(11in - 10mm)!important;margin:0!important;break-after:page;page-break-after:always}
 html::before,html body::before,html::after,html body::after{content:none!important;display:none!important}
 .student-result-page::before,.student-result-page::after,.batch-result-page::before,.batch-result-page::after{content:none!important;display:none!important}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
