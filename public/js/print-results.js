@@ -329,6 +329,10 @@ html::before,html body::before,html::after,html body::after{content:none!importa
     const pendingResults = [];
     for (const sid of studentIds) {
       const frame = document.createElement("iframe");
+      // Size each hidden frame to exactly one Letter page (8.5in x 11in = 816 x 1056 px), so the
+      // page is laid out the same way as the single-student print. Kept off-screen.
+      frame.style.cssText = "position:fixed;left:-10000px;top:0;width:816px;height:1056px;border:0;visibility:hidden;";
+      frame.setAttribute("aria-hidden", "true");
       frame.hidden = true;
       frame.setAttribute("aria-hidden", "true");
       const frameParams = new URLSearchParams({
