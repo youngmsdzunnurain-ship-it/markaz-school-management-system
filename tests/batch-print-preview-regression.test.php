@@ -31,8 +31,11 @@ batchPrintCheck(
     !str_contains($printJs, '<link rel="stylesheet" href="/css/app-watermark.css">')
         && str_contains($printJs, 'html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}')
         && str_contains($printJs, 'html body main.student-result-page.batch-result-page{height:calc(11in - 10mm)!important;min-height:calc(11in - 10mm)!important;margin:0!important;break-after:page;page-break-after:always}')
-        && str_contains($printJs, '.batch-result-page{--k:.75!important}')
+        && str_contains($printJs, '.batch-result-page{--k:.75!important;--u:calc(1mm * var(--k));--p:calc(1pt * var(--k))!important}')
         && str_contains($printJs, '.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.71!important}')
+        && str_contains($printJs, '.batch-result-page:not(:has(.student-results-table tbody tr:nth-child(13))) #studentReportCard .student-results-table td{padding-top:calc(1.05 * var(--u))!important;padding-bottom:calc(1.05 * var(--u))!important}')
+        && str_contains($printJs, '.batch-result-page #studentReportCard::before{content:""!important;display:block!important}')
+        && str_contains($printJs, '.batch-result-page #studentReportCard::after{content:none!important;display:none!important}')
         && !str_contains($printJs, 'html:has(#studentReportCard .student-results-table tbody tr:nth-child(13)){--k:.71!important}'),
     'batch pages must use the single-print page height and only the report-card watermark, without a second shared body watermark layer'
 );
