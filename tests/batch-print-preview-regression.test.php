@@ -18,7 +18,7 @@ batchPrintCheck(is_string($printHtml), 'print results page exists');
 batchPrintCheck(is_string($singlePrintHtml), 'individual student print page exists');
 batchPrintCheck(is_string($printCss), 'shared student print stylesheet exists');
 batchPrintCheck(
-    str_contains($printHtml, 'print-results.js?v=20261222-batch-page-scale1'),
+    str_contains($printHtml, 'print-results.js?v=20261222-watermark2'),
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
 batchPrintCheck(
