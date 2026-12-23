@@ -257,7 +257,10 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
 .batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.71!important}
 /* The 12-subject spacing rule must be evaluated per report, not once for the whole batch document. */
 .batch-result-page:not(:has(.student-results-table tbody tr:nth-child(13))) #studentReportCard .student-results-table td{padding-top:calc(1.05 * var(--u))!important;padding-bottom:calc(1.05 * var(--u))!important}
-/* The shared student-result-print.css owns the report-card watermark and page sizing. */
+/* Match the single-student print: keep its one faint report-card logo watermark. */
+.batch-result-page #studentReportCard::before{content:""!important;display:block!important}
+.batch-result-page #studentReportCard::after{content:none!important;display:none!important}
+html body main.student-result-page.batch-result-page{height:calc(11in - 10mm)!important;min-height:calc(11in - 10mm)!important;margin:0!important;break-after:page;page-break-after:always}
 html::before,html body::before,html::after,html body::after{content:none!important;display:none!important}
 .student-result-page::before,.student-result-page::after,.batch-result-page::before,.batch-result-page::after{content:none!important;display:none!important}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
 </style>
