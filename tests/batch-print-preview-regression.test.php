@@ -18,7 +18,7 @@ batchPrintCheck(is_string($printHtml), 'print results page exists');
 batchPrintCheck(is_string($singlePrintHtml), 'individual student print page exists');
 batchPrintCheck(is_string($printCss), 'shared student print stylesheet exists');
 batchPrintCheck(
-    str_contains($printHtml, 'print-results.js?v=20261223-one-student-page1'),
+    str_contains($printHtml, 'print-results.js?v=20261223-watermark-vertical1'),
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
 batchPrintCheck(
@@ -46,11 +46,11 @@ batchPrintCheck(
 );
 
 batchPrintCheck(
-    str_contains($printJs, '.batch-result-page #studentReportCard::before{position:fixed!important;top:50%!important;left:50%!important}')
+    str_contains($printJs, '.batch-result-page #studentReportCard::before{position:fixed!important;top:45%!important;left:50%!important}')
         && str_contains($printCss, 'top: 50% !important;')
         && str_contains($printCss, 'left: 50% !important;')
         && str_contains($printCss, 'width: 110% !important;'),
-    'batch watermark must use the same horizontal center and size while centering vertically against each physical print page without changing report layout'
+    'batch watermark must use the same horizontal center and size while shifting the batch watermark upward within each physical print page without changing report layout'
 );
 
 batchPrintCheck(
