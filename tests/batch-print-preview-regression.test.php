@@ -46,6 +46,14 @@ batchPrintCheck(
 );
 
 batchPrintCheck(
+    str_contains($printJs, '.batch-result-page #studentReportCard::before{position:fixed!important;top:50%!important;left:50%!important}')
+        && str_contains($printCss, 'top: 50% !important;')
+        && str_contains($printCss, 'left: 50% !important;')
+        && str_contains($printCss, 'width: 110% !important;'),
+    'batch watermark must use the same horizontal center and size while centering vertically against each physical print page without changing report layout'
+);
+
+batchPrintCheck(
     str_contains($printJs, 'const uniqueStudentIds = Array.isArray(studentIds)')
         && str_contains($printJs, '.filter(id => id !== null && id !== undefined && String(id).trim() !== "")')
         && str_contains($printJs, 'for (const sid of uniqueStudentIds)')
