@@ -200,9 +200,13 @@ function copyLiveFormControlState(source, clone) {
 }
 
 async function printAllEligibleStudents(classIdValue, studentIds, type = "conventional") {
-  const uniqueStudentIds = Array.from(new Set(
-    studentIds.map(id => String(id).trim()).filter(Boolean)
-  ));
+  const uniqueStudentIds = Array.isArray(studentIds)
+    ? Array.from(new Set(
+        studentIds
+          .filter(id => id !== null && id !== undefined && String(id).trim() !== "")
+          .map(id => String(id).trim())
+      ))
+    : [];
   if (!Array.isArray(studentIds) || uniqueStudentIds.length === 0) {
     alert("There are no eligible student results to prepare.");
     return;
