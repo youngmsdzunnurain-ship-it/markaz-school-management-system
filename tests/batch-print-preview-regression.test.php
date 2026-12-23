@@ -37,15 +37,13 @@ batchPrintCheck(
         && !str_contains($printJs, 'calc(11in - 10mm)')
         && !str_contains($printJs, '.batch-result-page{display:block;min-height:100vh;margin:0 auto 18px')
         && str_contains($printJs, '@media(max-height:283mm){.batch-result-page{--k:.75!important}.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.71!important}}')
-        && str_contains($printJs, '')
-        && str_contains($printJs, '')
         && !str_contains($printJs, 'html:has(#studentReportCard .student-results-table tbody tr:nth-child(13)){--k:.71!important}'),
     'batch pages must retain the same single report-card watermark as individual printing and suppress the shared body watermark layer'
 );
 
 batchPrintCheck(
     str_contains($printJs, 'const uniqueStudentIds = Array.isArray(studentIds)')
-        && str_contains($printJs, 'studentIds.map(id => String(id).trim())')
+        && str_contains($printJs, '.filter(id => id !== null && id !== undefined && String(id).trim() !== "")')
         && str_contains($printJs, 'for (const sid of uniqueStudentIds)')
         && str_contains($printJs, 'const matching = Array.from(new Map(')
         && str_contains($printJs, '.map(item => [studentId(item), item])'),
