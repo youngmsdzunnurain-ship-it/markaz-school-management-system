@@ -37,7 +37,11 @@ batchPrintCheck(
         && !str_contains($printJs, 'calc(11in - 10mm)')
         && !str_contains($printJs, '.batch-result-page{display:block;min-height:100vh;margin:0 auto 18px')
         && str_contains($printJs, '@media(max-height:283mm){.batch-result-page{--k:.75!important}.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.71!important}}')
-        && !str_contains($printJs, 'html:has(#studentReportCard .student-results-table tbody tr:nth-child(13)){--k:.71!important}'),
+        && str_contains($printJs, '.batch-result-page:last-child{break-after:auto!important;page-break-after:auto!important}')
+        && substr_count($printCss, '#studentReportCard::before') === 1
+        && str_contains($printCss, 'background: url("../assets/images/markaz-logo.jpg") center / contain no-repeat !important;')
+        && !str_contains($printJs, '.batch-result-page #studentReportCard::before')
+        && !str_contains($printJs, '.batch-result-page #studentReportCard::after'),
     'batch pages must retain the same single report-card watermark as individual printing and suppress the shared body watermark layer'
 );
 
