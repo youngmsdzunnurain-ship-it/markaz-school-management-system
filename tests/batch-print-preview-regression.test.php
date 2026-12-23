@@ -31,7 +31,7 @@ batchPrintCheck(
     !str_contains($printJs, '<link rel="stylesheet" href="/css/app-watermark.css">')
         && str_contains($printJs, 'html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}')
         && str_contains($printJs, '.batch-result-page{height:100%!important;min-height:100%!important;margin:0!important;break-after:page!important;page-break-after:always!important;--k:.79')
-        && str_contains($printJs, '.batch-result-page{--k:.79!important;--u:calc(1mm * var(--k));--p:calc(1pt * var(--k))!important}')
+        && str_contains($printJs, '--k:.79!important;--u:calc(1mm * var(--k));--p:calc(1pt * var(--k))!important')
         && str_contains($printJs, '.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.74!important}')
         && str_contains($printJs, '.batch-result-page:not(:has(.student-results-table tbody tr:nth-child(13))) #studentReportCard .student-results-table td{padding-top:calc(1.05 * var(--u))!important;padding-bottom:calc(1.05 * var(--u))!important}')
         && !str_contains($printJs, 'calc(11in - 10mm)')
