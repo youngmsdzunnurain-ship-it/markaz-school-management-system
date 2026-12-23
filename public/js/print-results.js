@@ -200,7 +200,10 @@ function copyLiveFormControlState(source, clone) {
 }
 
 async function printAllEligibleStudents(classIdValue, studentIds, type = "conventional") {
-  if (!Array.isArray(studentIds) || studentIds.length === 0) {
+  const uniqueStudentIds = Array.from(new Set(
+    studentIds.map(id => String(id).trim()).filter(Boolean)
+  ));
+  if (!Array.isArray(studentIds) || uniqueStudentIds.length === 0) {
     alert("There are no eligible student results to prepare.");
     return;
   }
@@ -253,14 +256,13 @@ html,body{margin:0;min-height:100%;background:#eef3ef}
 .batch-result-page:last-child{break-after:auto;page-break-after:auto}
 @media print{html,body{height:100%!important;min-height:100%!important;overflow:visible!important;background:#fff!important}.batch-print-toolbar{display:none!important}#batchResults{padding:0!important}:root{--k:.75!important}
 /* Recompute derived print units on EACH cloned report. Setting --k on the page alone is insufficient because --u/--p are computed at :root. */
-.batch-result-page{--k:.75!important;--u:calc(1mm * var(--k));--p:calc(1pt * var(--k))!important}
-.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.71!important}
+.batch-result-page{height:100%!important;min-height:100%!important;margin:0!important;break-after:page!important;page-break-after:always!important;--k:.79!important;--u:calc(1mm * var(--k));--p:calc(1pt * var(--k))!important}
+.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.74!important}
+@media(max-height:283mm){.batch-result-page{--k:.75!important}.batch-result-page:has(.student-results-table tbody tr:nth-child(13)){--k:.71!important}}
+.batch-result-page:last-child{break-after:auto!important;page-break-after:auto!important}
 /* The 12-subject spacing rule must be evaluated per report, not once for the whole batch document. */
 .batch-result-page:not(:has(.student-results-table tbody tr:nth-child(13))) #studentReportCard .student-results-table td{padding-top:calc(1.05 * var(--u))!important;padding-bottom:calc(1.05 * var(--u))!important}
-/* Match the single-student print: keep its one faint report-card logo watermark. */
-.batch-result-page #studentReportCard::before{content:""!important;display:block!important}
-.batch-result-page #studentReportCard::after{content:none!important;display:none!important}
-html body main.student-result-page.batch-result-page{height:calc(11in - 10mm)!important;min-height:calc(11in - 10mm)!important;margin:0!important;break-after:page;page-break-after:always}
+/* The shared print stylesheet owns the only report-card watermark. Page boxes use the active paper area's full height. */
 html::before,html body::before,html::after,html body::after{content:none!important;display:none!important}
 .student-result-page::before,.student-result-page::after,.batch-result-page::before,.batch-result-page::after{content:none!important;display:none!important}.batch-result-page:last-child{break-after:auto;page-break-after:auto}}
 </style>
@@ -333,7 +335,7 @@ html::before,html body::before,html::after,html body::after{content:none!importa
 
   try {
     const pendingResults = [];
-    for (const sid of studentIds) {
+    for (const sid of uniqueStudentIds) {
       const frame = document.createElement("iframe");
       // Size each hidden frame to exactly one Letter page (8.5in x 11in = 816 x 1056 px), so the
       // page is laid out the same way as the single-student print. Kept off-screen.
@@ -358,7 +360,7 @@ html::before,html body::before,html::after,html body::after{content:none!importa
     }
 
     const status = printDocument.getElementById("batchPrintStatus");
-    status.textContent = "Loading " + studentIds.length + " eligible student results…";
+    status.textContent = "Loading " + uniqueStudentIds.length + " eligible student results…";
     await Promise.all(pendingResults);
 
     const blockedFrame = frames.find(frame =>
@@ -393,7 +395,7 @@ html::before,html body::before,html::after,html body::after{content:none!importa
     const toolbar = printDocument.getElementById("batchPrintToolbar");
     const printButton = printDocument.getElementById("batchPrintButton");
     const closeButton = printDocument.getElementById("batchCloseButton");
-    status.textContent = studentIds.length + " eligible results ready · one student per page.";
+    status.textContent = uniqueStudentIds.length + " eligible results ready · one student per page.";
     printButton.disabled = false;
     printButton.addEventListener("click", () => {
       toolbar.hidden = true;
@@ -447,10 +449,15 @@ async function showStudents(selectedClass) {
 
   const id = classId(selectedClass);
   const selectedType = classType(selectedClass);
-  const matching = students.filter(item =>
-    String(item.class_id ?? item.main_class_id ?? "") === id &&
-    classType(item) === selectedType
-  );
+  const matching = Array.from(new Map(
+    students
+      .filter(item =>
+        String(item.class_id ?? item.main_class_id ?? "") === id &&
+        classType(item) === selectedType
+      )
+      .filter(item => studentId(item))
+      .map(item => [studentId(item), item])
+  ).values());
   const container = $("studentsList");
   container.replaceChildren();
 
