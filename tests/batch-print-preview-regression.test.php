@@ -18,7 +18,7 @@ batchPrintCheck(is_string($printHtml), 'print results page exists');
 batchPrintCheck(is_string($singlePrintHtml), 'individual student print page exists');
 batchPrintCheck(is_string($printCss), 'shared student print stylesheet exists');
 batchPrintCheck(
-    str_contains($printHtml, 'print-results.js?v=20261222-watermark2'),
+    str_contains($printHtml, 'print-results.js?v=20261223-one-student-page1'),
     'print results page must request the current batch-preview script instead of a stale cached version'
 );
 batchPrintCheck(
@@ -41,6 +41,15 @@ batchPrintCheck(
         && str_contains($printJs, '')
         && !str_contains($printJs, 'html:has(#studentReportCard .student-results-table tbody tr:nth-child(13)){--k:.71!important}'),
     'batch pages must retain the same single report-card watermark as individual printing and suppress the shared body watermark layer'
+);
+
+batchPrintCheck(
+    str_contains($printJs, 'const uniqueStudentIds = Array.isArray(studentIds)')
+        && str_contains($printJs, 'studentIds.map(id => String(id).trim())')
+        && str_contains($printJs, 'for (const sid of uniqueStudentIds)')
+        && str_contains($printJs, 'const matching = Array.from(new Map(')
+        && str_contains($printJs, '.map(item => [studentId(item), item])'),
+    'batch printing must include each distinct student ID once, even if the source student list contains duplicate records'
 );
 
 batchPrintCheck(
