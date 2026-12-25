@@ -49,6 +49,14 @@ resultsScannerCheck(
     'Class roster only re-renders when its data changes, first empty responses settle correctly, and student actions have one delegated handler'
 );
 resultsScannerCheck(
+    str_contains($classJs, 'let classCompletionByStudent = new Map()') &&
+    str_contains($classJs, 'classCompletionByStudent.get(String(student.id))') &&
+    str_contains($classJs, 'class-student-completion') &&
+    str_contains($classJs, 'classCompletionByStudent = new Map(rows.map') &&
+    str_contains($classJs, 'renderStudents();'),
+    'Each roster student displays their own result-completion percentage from the class completion API'
+);
+resultsScannerCheck(
     str_contains($classJs, 'MarkazResultsScanner.configure') &&
     str_contains($classJs, 'selectedSubjectId') &&
     str_contains($classJs, 'results: classResults'),
