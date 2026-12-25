@@ -11,6 +11,7 @@ function resultsScannerCheck(bool $condition, string $message): void
 
 $classHtml = file_get_contents(__DIR__ . '/../public/class.html');
 $classApi = file_get_contents(__DIR__ . '/../api/results/class.php');
+$completionApi = file_get_contents(__DIR__ . '/../api/results/class-completion.php');
 $classJs = file_get_contents(__DIR__ . '/../public/js/class.js');
 $dashboardHtml = file_get_contents(__DIR__ . '/../public/dashboard.html');
 $managementShell = file_get_contents(__DIR__ . '/../public/js/management-shell.js');
@@ -47,6 +48,13 @@ resultsScannerCheck(
     str_contains($classJs, 'if (rosterChanged)') &&
     substr_count($classJs, 'classStudentsContainer.addEventListener("click"') === 1,
     'Class roster only re-renders when its data changes, first empty responses settle correctly, and student actions have one delegated handler'
+);
+resultsScannerCheck(
+    str_contains($completionApi, "($_GET['include_inactive'] ?? '') === '1'") &&
+    str_contains($completionApi, "'is_active' => (bool) $student['is_active']") &&
+    str_contains($classJs, '&include_inactive=1') &&
+    str_contains($classJs, 'rows.filter(item => item.is_active !== false)'),
+    'The roster can retrieve completion for inactive roster members while class progress summaries retain their active-student scope'
 );
 resultsScannerCheck(
     str_contains($classJs, 'let classCompletionByStudent = new Map()') &&
