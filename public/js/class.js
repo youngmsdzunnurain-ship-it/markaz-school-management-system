@@ -31,6 +31,8 @@
     let classStudents = [];
     let classRoster = [];
     let classRosterLoaded = false;
+    let classCompletionByStudent = new Map();
+    let classCompletionLoaded = false;
     let resultSubjects = [];
     let classResults = [];
     let selectedSubjectId = "";
@@ -177,6 +179,12 @@
 
                             const active =
                                 Number(student.is_active) === 1;
+                            const completionPercentage = classCompletionByStudent.get(String(student.id));
+                            const completionLabel = Number.isFinite(completionPercentage)
+                                ? `${Math.round(completionPercentage)}% complete`
+                                : (classCompletionLoaded
+                                    ? (active ? "Progress unavailable" : "Inactive — not calculated")
+                                    : "Loading progress…");
 
                             return `
                                 <tr>
@@ -188,6 +196,7 @@
                                         <strong>
                                             ${escapeHtml(fullName)}
                                         </strong>
+                                        <small class="class-student-completion">Result completion: ${escapeHtml(completionLabel)}</small>
                                     </td>
 
                                     <td data-label="Gender">
@@ -330,6 +339,10 @@
             }
 
             const rows = data.students;
+            classCompletionByStudent = new Map(rows.map(item => [String(item.student_id), Number(item.percentage)]));
+            classCompletionLoaded = true;
+            renderStudents();
+
             const required = rows.reduce(
                 (sum, item) => sum + Number(item.required_fields || 0), 0
             );
@@ -361,6 +374,8 @@
             if (donutValue) donutValue.textContent = `${percentage}%`;
 
         } catch (error) {
+            classCompletionLoaded = true;
+            renderStudents();
             console.error("Class completion monitor error:", error);
             if (resultsCompletion) resultsCompletion.textContent = "—";
             if (bars) bars.innerHTML =
