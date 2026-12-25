@@ -73,9 +73,11 @@ try {
     $threshold = $savedThreshold !== false && is_numeric($savedThreshold)
         ? max(0, min(100, (float) $savedThreshold)) : 95.0;
 
+    $includeInactive = ($_GET['include_inactive'] ?? '') === '1';
+    $studentStatusFilter = $includeInactive ? '' : ' AND is_active = 1';
     $studentStmt = $pdo->prepare(
-        "SELECT id, admission_number, first_name, middle_name, last_name
-         FROM students WHERE {$studentClassExpression} = ? AND is_active = 1
+        "SELECT id, admission_number, first_name, middle_name, last_name, is_active
+         FROM students WHERE {$studentClassExpression} = ?{$studentStatusFilter}
          ORDER BY last_name ASC, first_name ASC, id ASC"
     );
     $studentStmt->execute([$classId]);
@@ -186,6 +188,7 @@ try {
         $percentage = $required > 0 ? round(($completed / $required) * 100, 2) : 0.0;
         $completionRows[] = [
             'student_id' => $studentId,
+            'is_active' => (bool) $student['is_active'],
             'first_name' => (string) $student['first_name'],
             'middle_name' => (string) ($student['middle_name'] ?? ''),
             'last_name' => (string) $student['last_name'],
