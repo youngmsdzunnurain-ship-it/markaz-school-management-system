@@ -1535,3 +1535,14 @@
 
 
 .results-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}.results-heading-actions [hidden]{display:none!important}@media(max-width:640px){.results-heading-actions{width:100%;justify-content:flex-start}.results-heading-actions .results-scanner-launcher{font-size:12px;padding:9px 12px}}
+
+
+/* Per-student result-entry completion shown beneath the class roster name. */
+.class-student-completion {
+    display: block;
+    margin-top: 4px;
+    color: #64746a;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.35;
+}
