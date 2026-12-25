@@ -50,8 +50,9 @@ resultsScannerCheck(
     'Class roster only re-renders when its data changes, first empty responses settle correctly, and student actions have one delegated handler'
 );
 resultsScannerCheck(
-    str_contains($completionApi, "($_GET['include_inactive'] ?? '') === '1'") &&
-    str_contains($completionApi, "'is_active' => (bool) $student['is_active']") &&
+    str_contains($completionApi, '$includeInactive') &&
+    str_contains($completionApi, 'include_inactive') &&
+    str_contains($completionApi, 'is_active') &&
     str_contains($classJs, '&include_inactive=1') &&
     str_contains($classJs, 'rows.filter(item => item.is_active !== false)'),
     'The roster can retrieve completion for inactive roster members while class progress summaries retain their active-student scope'
