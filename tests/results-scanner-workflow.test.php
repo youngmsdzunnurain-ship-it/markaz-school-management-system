@@ -11,6 +11,7 @@ function resultsScannerCheck(bool $condition, string $message): void
 
 $classHtml = file_get_contents(__DIR__ . '/../public/class.html');
 $classApi = file_get_contents(__DIR__ . '/../api/results/class.php');
+$completionApi = file_get_contents(__DIR__ . '/../api/results/class-completion.php');
 $classJs = file_get_contents(__DIR__ . '/../public/js/class.js');
 $dashboardHtml = file_get_contents(__DIR__ . '/../public/dashboard.html');
 $managementShell = file_get_contents(__DIR__ . '/../public/js/management-shell.js');
@@ -20,7 +21,7 @@ $staffChatJs = file_get_contents(__DIR__ . '/../public/js/staff-chat.js');
 $resultSaveApi = file_get_contents(__DIR__ . '/../api/results/save.php');
 
 resultsScannerCheck(
-    str_contains($classHtml, '20261120-roster-stable1') && str_contains($classApi, "header('Cache-Control: no-store, no-cache, must-revalidate, private')") && !str_contains($classHtml, 'list="resultStudentSuggestions"'),
+    str_contains($classHtml, '20261225-student-completion-roster1') && str_contains($classApi, "header('Cache-Control: no-store, no-cache, must-revalidate, private')") && !str_contains($classHtml, 'list="resultStudentSuggestions"'),
     'Results roster API disables intermediary caching and student search uses its custom accessible dropdown instead of a broken datalist reference'
 );
 resultsScannerCheck(
@@ -41,12 +42,28 @@ resultsScannerCheck(
     'The class roster retains active and inactive students independently from the active-only result-entry list, and overlapping refreshes cannot erase it'
 );
 resultsScannerCheck(
-    str_contains($classHtml, '20261120-roster-stable1') &&
+    str_contains($classHtml, '20261225-student-completion-roster1') &&
     str_contains($classJs, 'let classRosterLoaded = false') &&
     str_contains($classJs, 'JSON.stringify(incomingRoster) !== JSON.stringify(classRoster)') &&
     str_contains($classJs, 'if (rosterChanged)') &&
     substr_count($classJs, 'classStudentsContainer.addEventListener("click"') === 1,
     'Class roster only re-renders when its data changes, first empty responses settle correctly, and student actions have one delegated handler'
+);
+resultsScannerCheck(
+    str_contains($completionApi, '$includeInactive') &&
+    str_contains($completionApi, 'include_inactive') &&
+    str_contains($completionApi, 'is_active') &&
+    str_contains($classJs, '&include_inactive=1') &&
+    str_contains($classJs, 'rows.filter(item => item.is_active !== false)'),
+    'The roster can retrieve completion for inactive roster members while class progress summaries retain their active-student scope'
+);
+resultsScannerCheck(
+    str_contains($classJs, 'let classCompletionByStudent = new Map()') &&
+    str_contains($classJs, 'classCompletionByStudent.get(String(student.id))') &&
+    str_contains($classJs, 'class-student-completion') &&
+    str_contains($classJs, 'classCompletionByStudent = new Map(rows.map') &&
+    str_contains($classJs, 'renderStudents();'),
+    'Each roster student displays their own result-completion percentage from the class completion API'
 );
 resultsScannerCheck(
     str_contains($classJs, 'MarkazResultsScanner.configure') &&

@@ -31,6 +31,8 @@
     let classStudents = [];
     let classRoster = [];
     let classRosterLoaded = false;
+    let classCompletionByStudent = new Map();
+    let classCompletionLoaded = false;
     let resultSubjects = [];
     let classResults = [];
     let selectedSubjectId = "";
@@ -177,6 +179,12 @@
 
                             const active =
                                 Number(student.is_active) === 1;
+                            const completionPercentage = classCompletionByStudent.get(String(student.id));
+                            const completionLabel = Number.isFinite(completionPercentage)
+                                ? `${Math.round(completionPercentage)}% complete`
+                                : (classCompletionLoaded
+                                    ? (active ? "Progress unavailable" : "Inactive — not calculated")
+                                    : "Loading progress…");
 
                             return `
                                 <tr>
@@ -188,6 +196,7 @@
                                         <strong>
                                             ${escapeHtml(fullName)}
                                         </strong>
+                                        <small class="class-student-completion">Result completion: ${escapeHtml(completionLabel)}</small>
                                     </td>
 
                                     <td data-label="Gender">
@@ -321,7 +330,7 @@
 
         try {
             const response = await fetch(
-                `./api/results/class-completion.php?class_id=${encodeURIComponent(classId)}&class_type=${encodeURIComponent(classType)}`,
+                `./api/results/class-completion.php?class_id=${encodeURIComponent(classId)}&class_type=${encodeURIComponent(classType)}&include_inactive=1`,
                 { credentials: "same-origin", cache: "no-store" }
             );
             const data = await response.json();
@@ -330,10 +339,15 @@
             }
 
             const rows = data.students;
-            const required = rows.reduce(
+            classCompletionByStudent = new Map(rows.map(item => [String(item.student_id), Number(item.percentage)]));
+            const chartRows = rows.filter(item => item.is_active !== false);
+            classCompletionLoaded = true;
+            renderStudents();
+
+            const required = chartRows.reduce(
                 (sum, item) => sum + Number(item.required_fields || 0), 0
             );
-            const completed = rows.reduce(
+            const completed = chartRows.reduce(
                 (sum, item) => sum + Number(item.completed_fields || 0), 0
             );
             const percentage = required ? Math.round(completed / required * 100) : 0;
@@ -341,7 +355,7 @@
             if (resultsCompletion) resultsCompletion.textContent = `${percentage}%`;
 
             if (bars) {
-                bars.innerHTML = rows.length ? rows.map(item => {
+                bars.innerHTML = chartRows.length ? chartRows.map(item => {
                     const name = [
                         item.first_name, item.middle_name, item.last_name
                     ].filter(Boolean).join(" ");
@@ -361,6 +375,8 @@
             if (donutValue) donutValue.textContent = `${percentage}%`;
 
         } catch (error) {
+            classCompletionLoaded = true;
+            renderStudents();
             console.error("Class completion monitor error:", error);
             if (resultsCompletion) resultsCompletion.textContent = "—";
             if (bars) bars.innerHTML =
