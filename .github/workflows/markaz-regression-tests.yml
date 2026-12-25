@@ -79,6 +79,8 @@ jobs:
           node --check public/js/account-management.js
           node --check public/js/dashboard.js
           node --check public/js/class.js
+          php -l tests/results-scanner-workflow.test.php
+          php tests/results-scanner-workflow.test.php
           node --check public/js/student-result.js
           node --check public/js/print-results.js
           php -l app/helpers/arabic-class-names.php
