@@ -330,7 +330,7 @@
 
         try {
             const response = await fetch(
-                `./api/results/class-completion.php?class_id=${encodeURIComponent(classId)}&class_type=${encodeURIComponent(classType)}`,
+                `./api/results/class-completion.php?class_id=${encodeURIComponent(classId)}&class_type=${encodeURIComponent(classType)}&include_inactive=1`,
                 { credentials: "same-origin", cache: "no-store" }
             );
             const data = await response.json();
@@ -340,13 +340,14 @@
 
             const rows = data.students;
             classCompletionByStudent = new Map(rows.map(item => [String(item.student_id), Number(item.percentage)]));
+            const chartRows = rows.filter(item => item.is_active !== false);
             classCompletionLoaded = true;
             renderStudents();
 
-            const required = rows.reduce(
+            const required = chartRows.reduce(
                 (sum, item) => sum + Number(item.required_fields || 0), 0
             );
-            const completed = rows.reduce(
+            const completed = chartRows.reduce(
                 (sum, item) => sum + Number(item.completed_fields || 0), 0
             );
             const percentage = required ? Math.round(completed / required * 100) : 0;
@@ -354,7 +355,7 @@
             if (resultsCompletion) resultsCompletion.textContent = `${percentage}%`;
 
             if (bars) {
-                bars.innerHTML = rows.length ? rows.map(item => {
+                bars.innerHTML = chartRows.length ? chartRows.map(item => {
                     const name = [
                         item.first_name, item.middle_name, item.last_name
                     ].filter(Boolean).join(" ");
