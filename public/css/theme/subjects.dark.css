@@ -2265,6 +2265,9 @@ html[data-theme="dark"] .completion-bar-row strong {
         border-bottom: 1px solid #3a423e
     }
 }
+html[data-theme="dark"] .class-student-completion {
+    color: #a9b8af
+}
 /* ---- css/management-shell.css ---- */
 html[data-theme="dark"] .markaz-management-shell {
     background: rgba(26, 33, 30, 0.97);
