@@ -28,6 +28,11 @@ printCheck(
     'SS1 must be displayed as SS1 Science in class selection and individual results without creating a new class record'
 );
 printCheck(
+    str_contains($printJs, 'classes.filter(item => classType(item) === "conventional")') &&
+    !str_contains($printJs, 'function isConventionalClass('),
+    'Admin and Management Print Results must include every API-provided conventional class without a brittle name whitelist'
+);
+printCheck(
     str_contains($printJs, 'getClassCompletion(id, "conventional")') &&
     str_contains($printJs, 'class_type: "conventional"'),
     'print eligibility request must send the required Conventional class type'

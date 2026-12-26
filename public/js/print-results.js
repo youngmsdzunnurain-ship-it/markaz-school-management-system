@@ -68,20 +68,6 @@ function displayClassName(item) {
     return /^ss\s*1$/i.test(String(name).trim()) ? "SS1 Science" : name;
 }
 
-function isConventionalClass(name) {
-    const normalized = String(name || "")
-        .trim()
-        .replace(/[._-]+/g, " ")
-        .replace(/\s+/g, " ");
-
-    const compact = normalized.replace(/\s+/g, "").toLowerCase();
-
-    if (/^(?:ss|sss)[1-3]$/.test(compact)) return true;
-    if (/^seniorsecondary(?:school)?(?:1|2|3|one|two|three)$/i.test(compact)) return true;
-
-    return /^(?:Pre\s*Nursery\s*[12]|KG(?:\s*[1-3])?|Kindergarten(?:\s*[1-3])?|Nursery\s*[1-3]?|Basic\s*[1-6]|Primary\s*[1-6]|JSS\s*[1-3]|Junior\s*Secondary\s*[1-3]|SSS?\s*[1-3]|Senior\s*Secondary(?:\s*School)?\s*(?:[1-3]|One|Two|Three))$/i.test(normalized);
-}
-
 function studentId(item) {
     return String(item.id ?? item.student_id ?? "");
 }
@@ -102,9 +88,12 @@ function renderClasses() {
     const container = $("classesList");
     container.replaceChildren();
 
+    // The API already identifies each row as conventional or Arabic.
+    // Do not whitelist class names: valid conventional class labels vary
+    // (for example Pre-Nursery, SS1, SS1 Science, and future class names).
     const availableClasses = currentRole === "teacher"
         ? classes
-        : classes.filter(item => isConventionalClass(className(item)));
+        : classes.filter(item => classType(item) === "conventional");
 
     if (!availableClasses.length) {
         $("classMessage").textContent = "No classes were found.";
