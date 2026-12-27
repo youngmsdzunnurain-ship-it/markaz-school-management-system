@@ -100,7 +100,7 @@ if (!in_array($isActive, [0, 1], true)) {
 }
 
 $classStmt = $db->prepare(
-    'SELECT id FROM classes WHERE id = ? AND is_active = 1 LIMIT 1'
+    'SELECT id FROM classes WHERE id = ? AND is_active = 1 AND is_deleted = 0 LIMIT 1'
 );
 $classStmt->execute([$classId]);
 
@@ -115,7 +115,7 @@ if (!$classStmt->fetch()) {
 
 if ($arabicClassId > 0) {
     $arabicStmt = $db->prepare(
-        'SELECT id FROM arabic_classes WHERE id = ? AND is_active = 1 LIMIT 1'
+        'SELECT id FROM arabic_classes WHERE id = ? AND is_active = 1 AND is_deleted = 0 LIMIT 1'
     );
     $arabicStmt->execute([$arabicClassId]);
 
