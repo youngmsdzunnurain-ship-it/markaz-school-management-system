@@ -16,7 +16,7 @@ if ($id <= 0) {
     exit;
 }
 $db = db();
-$find = $db->prepare('SELECT is_active FROM arabic_classes WHERE id = ? LIMIT 1');
+$find = $db->prepare('SELECT is_active FROM arabic_classes WHERE id = ? AND is_deleted = 0 LIMIT 1');
 $find->execute([$id]);
 $class = $find->fetch();
 if (!$class) {
