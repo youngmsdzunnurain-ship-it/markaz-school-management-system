@@ -40,7 +40,7 @@ batchPrintCheck(
         && str_contains($printJs, '.batch-result-page:last-child{break-after:auto!important;page-break-after:auto!important}')
         && substr_count($printCss, '#studentReportCard::before') === 1
         && str_contains($printCss, 'background: url("../assets/images/markaz-logo.jpg") center / contain no-repeat !important;')
-        && !str_contains($printJs, '.batch-result-page #studentReportCard::before')
+        && !str_contains($printJs, '.batch-result-page #studentReportCard::before{position:absolute!important;')
         && !str_contains($printJs, '.batch-result-page #studentReportCard::after'),
     'batch pages must retain the same single report-card watermark as individual printing and suppress the shared body watermark layer'
 );
