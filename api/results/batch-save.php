@@ -59,12 +59,12 @@ try {
     $mappingTable = $classType === 'arabic' ? 'arabic_class_subjects' : 'class_subjects';
     $mappingClassColumn = $classType === 'arabic' ? 'arabic_class_id' : 'class_id';
 
-    $studentStmt = $pdo->prepare("SELECT id FROM students WHERE id = ? AND {$studentClassExpression} = ? AND is_active = 1 LIMIT 1");
+    $studentStmt = $pdo->prepare("SELECT id FROM students WHERE id = ? AND {$studentClassExpression} = ? AND is_active = 1 AND is_deleted = 0 LIMIT 1");
     $subjectStmt = $pdo->prepare(
         "SELECT s.id, s.max_ca1, s.max_ca2, s.max_exam
          FROM {$mappingTable} cs
          INNER JOIN subjects s ON s.id = cs.subject_id
-         WHERE cs.{$mappingClassColumn} = ? AND cs.subject_id = ? AND s.is_active = 1
+         WHERE cs.{$mappingClassColumn} = ? AND cs.subject_id = ? AND s.is_active = 1 AND s.is_deleted = 0
          LIMIT 1"
     );
     $existingStmt = $pdo->prepare(
