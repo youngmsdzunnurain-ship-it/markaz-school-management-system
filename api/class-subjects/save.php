@@ -65,7 +65,7 @@ try {
     $classStmt = $pdo->prepare(
         'SELECT id, name
          FROM classes
-         WHERE id = :id
+         WHERE id = :id AND is_deleted = 0
          LIMIT 1'
     );
 
