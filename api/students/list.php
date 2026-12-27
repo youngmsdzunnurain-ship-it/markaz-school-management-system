@@ -34,6 +34,7 @@ if (currentAdminRole() === 'teacher') {
          FROM students s
          INNER JOIN classes c ON c.id = s.class_id
          WHERE s.is_active = 1
+           AND s.is_deleted = 0
            AND EXISTS (
                SELECT 1 FROM teacher_assignments ta
                WHERE ta.account_id = ? AND ta.class_type = "conventional"
@@ -47,6 +48,7 @@ if (currentAdminRole() === 'teacher') {
          FROM students s
          INNER JOIN arabic_classes ac ON ac.id = COALESCE(NULLIF(s.arabic_class_id, 0), s.arabia_class_id)
          WHERE s.is_active = 1
+           AND s.is_deleted = 0
            AND EXISTS (
                SELECT 1 FROM teacher_assignments ta
                WHERE ta.account_id = ? AND ta.class_type = "arabic"
@@ -67,6 +69,7 @@ if (currentAdminRole() === 'teacher') {
          FROM students s
          INNER JOIN classes c ON c.id = s.class_id
          LEFT JOIN arabic_classes ac ON ac.id = COALESCE(NULLIF(s.arabic_class_id, 0), s.arabia_class_id)
+         WHERE s.is_deleted = 0
          ORDER BY s.last_name ASC, s.first_name ASC'
     );
 }
