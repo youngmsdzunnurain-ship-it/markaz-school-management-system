@@ -1632,6 +1632,22 @@ html[data-theme="dark"] .subjects-page > .subjects-class-topbar::after {
     border: 1px solid rgba(58, 66, 62, 0.12) !important;
     box-shadow: 0 0 0 20px rgba(255,255,255,0.002),0 0 0 42px rgba(255,255,255,0.001) !important
 }
+html[data-theme="dark"] .record-more-actions>summary {
+    border: 1px solid #3a423a;
+    color: #afcfbb;
+    background: #181f1b
+}
+html[data-theme="dark"] .record-more-actions-menu {
+    border: 1px solid #3b423b;
+    background: #1a211e;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.292)
+}
+html[data-theme="dark"] .record-more-actions-menu button {
+    color: #ff9c8c
+}
+html[data-theme="dark"] .record-more-actions-menu button:hover {
+    background: #362b2a
+}
 /* ---- css/app-watermark.css ---- */
 html[data-theme="dark"] {
     background: #0d1411

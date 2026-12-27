@@ -2215,6 +2215,22 @@ html[data-theme="dark"] .student-photo-crop-zoom {
 html[data-theme="dark"] .student-photo-crop-error {
     color: #ffa39a
 }
+html[data-theme="dark"] .record-more-actions>summary {
+    border: 1px solid #3a423a;
+    color: #afcfbb;
+    background: #181f1b
+}
+html[data-theme="dark"] .record-more-actions-menu {
+    border: 1px solid #3b423b;
+    background: #1a211e;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.292)
+}
+html[data-theme="dark"] .record-more-actions-menu button {
+    color: #ff9c8c
+}
+html[data-theme="dark"] .record-more-actions-menu button:hover {
+    background: #362b2a
+}
 /* ---- css/app-watermark.css ---- */
 html[data-theme="dark"] {
     background: #0d1411

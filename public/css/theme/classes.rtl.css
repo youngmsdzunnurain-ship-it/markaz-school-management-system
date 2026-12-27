@@ -549,6 +549,13 @@ html[dir="rtl"] .classes-page .classes-topbar > div {
     margin-left: auto !important;
     margin-right: 0
 }
+html[dir="rtl"] .record-more-actions-menu {
+    left: 0;
+    right: auto
+}
+html[dir="rtl"] .record-more-actions-menu button {
+    text-align: right
+}
 /* ---- css/app-watermark.css ---- */
 html[dir="rtl"] .sidebar {
     background: linear-gradient(-180deg, #123d2a 0%, #0d2b1c 100%) !important
