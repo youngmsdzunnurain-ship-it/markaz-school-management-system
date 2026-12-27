@@ -38,7 +38,7 @@ $db = db();
 $stmt = $db->prepare(
     'SELECT is_active
      FROM classes
-     WHERE id = ?
+     WHERE id = ? AND is_deleted = 0
      LIMIT 1'
 );
 
