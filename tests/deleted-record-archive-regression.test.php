@@ -41,6 +41,10 @@ foreach ([
     'api/classes/delete.php',
     'api/arabic-classes/delete.php',
     'api/subjects/delete.php',
+    'public/api/students/delete.php',
+    'public/api/classes/delete.php',
+    'public/api/arabic-classes/delete.php',
+    'public/api/subjects/delete.php',
 ] as $file) {
     $source = archiveSource($file);
     archiveAssert(str_contains($source, 'requireAdmin();'), $file . ' must be administrator-only.');
