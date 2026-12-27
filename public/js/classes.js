@@ -136,7 +136,7 @@ function renderClasses() {
             const actions =
                 '<button type="button" class="class-action-button edit-class-button" data-class-id="' + classItem.id + '" data-class-type="' + classType + '">Edit</button>'
                 + '<button type="button" class="class-action-button class-toggle-button" data-class-id="' + classItem.id + '" data-class-type="' + classType + '">' + (active ? "Deactivate" : "Activate") + '</button>'
-                + '<button type="button" class="class-action-button delete-class-button" data-class-id="' + classItem.id + '" data-class-type="' + classType + '">Delete</button>';
+                + '<details class="record-more-actions"><summary aria-label="More class actions">⋯</summary><div class="record-more-actions-menu"><button type="button" class="delete-class-button" data-class-id="' + classItem.id + '" data-class-type="' + classType + '">Delete</button></div></details>';
 
             return `
                 <tr>
