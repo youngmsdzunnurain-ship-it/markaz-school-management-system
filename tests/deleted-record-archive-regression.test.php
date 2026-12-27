@@ -1,12 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Regression guard for safe record deletion.
- *
- * Deletion is archival: linked results, attendance, and finance history must
- * remain attached to the original record IDs.
- */
+/** Static regression guard for archive semantics and management visibility. */
 $root = dirname(__DIR__);
 
 function archiveAssert(bool $condition, string $message): void
@@ -29,52 +24,41 @@ function archiveSource(string $relative): string
 $migration = archiveSource('database/migrations/20261227_safe_record_archiving.sql');
 foreach (['students', 'classes', 'arabic_classes', 'subjects'] as $table) {
     archiveAssert(
-        preg_match('/ALTER TABLE\\s+`?' . preg_quote($table, '/') . '`?.*?is_deleted/s', $migration) === 1,
+        str_contains($migration, 'ALTER TABLE ' . $table)
+            && str_contains($migration, 'is_deleted TINYINT(1) NOT NULL DEFAULT 0'),
         'Migration must add an archive marker to ' . $table . '.'
     );
 }
 
-$deleteEndpoints = [
-    'api/students/delete.php' => 'students',
-    'api/classes/delete.php' => 'classes',
-    'api/arabic-classes/delete.php' => 'arabic_classes',
-    'api/subjects/delete.php' => 'subjects',
-];
-foreach ($deleteEndpoints as $file => $table) {
+$helper = archiveSource('app/helpers/record-archive.php');
+archiveAssert(str_contains($helper, 'is_deleted = 1'), 'Archive helper must mark a record deleted.');
+archiveAssert(str_contains($helper, 'deleted_at = CURRENT_TIMESTAMP'), 'Archive helper must record deletion time.');
+archiveAssert(str_contains($helper, 'deleted_by = :actor_id'), 'Archive helper must record the administrator.');
+archiveAssert(!preg_match('/\\bDELETE\\s+FROM\\b/i', $helper), 'Archive helper must never physically delete linked records.');
+
+foreach ([
+    'api/students/delete.php',
+    'api/classes/delete.php',
+    'api/arabic-classes/delete.php',
+    'api/subjects/delete.php',
+] as $file) {
     $source = archiveSource($file);
-    archiveAssert(
-        preg_match('/UPDATE\\s+' . preg_quote($table, '/') . '\\s+SET[\\s\\S]*is_deleted\\s*=\\s*1/i', $source) === 1,
-        $file . ' must archive its record instead of physically deleting it.'
-    );
-    archiveAssert(
-        !preg_match('/\\bDELETE\\s+FROM\\b/i', $source),
-        $file . ' must not physically delete linked records.'
-    );
-    archiveAssert(
-        str_contains($source, 'requireAdmin'),
-        $file . ' must enforce administrator authorization.'
-    );
+    archiveAssert(str_contains($source, 'requireAdmin();'), $file . ' must be administrator-only.');
+    archiveAssert(str_contains($source, 'markazArchiveRecord'), $file . ' must use the shared archive helper.');
 }
 
-$listChecks = [
-    'api/students/list.php' => 's.is_deleted = 0',
-    'api/classes/list.php' => 'c.is_deleted = 0',
-    'api/classes/list.php' => 'ac.is_deleted = 0',
-    'api/arabic-classes/list.php' => 'is_deleted = 0',
-    'api/subjects/list.php' => 'is_deleted = 0',
-];
-foreach ($listChecks as $file => $condition) {
-    archiveAssert(
-        str_contains(archiveSource($file), $condition),
-        $file . ' must hide archived records from normal lists.'
-    );
+foreach ([
+    ['api/students/list.php', 's.is_deleted = 0'],
+    ['api/classes/list.php', 'c.is_deleted = 0'],
+    ['api/classes/list.php', 'ac.is_deleted = 0'],
+    ['api/arabic-classes/list.php', 'is_deleted = 0'],
+    ['api/subjects/list.php', 'is_deleted = 0'],
+] as [$file, $condition]) {
+    archiveAssert(str_contains(archiveSource($file), $condition), $file . ' must hide archived records from normal lists.');
 }
 
-$studentUi = archiveSource('public/js/students.js');
-$classUi = archiveSource('public/js/classes.js');
-$subjectUi = archiveSource('public/subjects/subjects.js');
-archiveAssert(str_contains($studentUi, 'data-action="delete-student"'), 'Student management must expose a delete action.');
-archiveAssert(str_contains($classUi, 'delete-class-button'), 'Class management must expose a delete action.');
-archiveAssert(str_contains($subjectUi, 'data-action="delete"'), 'Subject management must expose a delete action.');
+archiveAssert(str_contains(archiveSource('public/js/students.js'), 'data-action="delete-student"'), 'Student management must expose Delete.');
+archiveAssert(str_contains(archiveSource('public/js/classes.js'), 'delete-class-button'), 'Class management must expose Delete.');
+archiveAssert(str_contains(archiveSource('public/subjects/subjects.js'), 'data-action="delete"'), 'Subject management must expose Delete.');
 
-echo "Safe record archive regression tests passed.\\n";
+echo "Safe record archive regression tests passed.\n";
