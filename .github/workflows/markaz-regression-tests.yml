@@ -272,3 +272,24 @@ jobs:
         run: |
           php tests/online-class-module-regression.test.php
           php tests/online-class-architecture-regression.test.php
+  safe-record-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Verify safe record archive behavior
+        run: |
+          set -e
+          php -l app/helpers/record-archive.php
+          php -l api/students/delete.php
+          php -l api/classes/delete.php
+          php -l api/arabic-classes/delete.php
+          php -l api/subjects/delete.php
+          php -l tests/deleted-record-archive-regression.test.php
+          node --check public/js/students.js
+          node --check public/js/classes.js
+          node --check public/subjects/subjects.js
+          php tests/deleted-record-archive-regression.test.php
