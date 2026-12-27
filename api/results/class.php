@@ -67,9 +67,9 @@ try {
 
     $classSql = $classType === 'arabic'
         ? 'SELECT id, name, NULL AS level_group, is_active
-           FROM arabic_classes WHERE id = ? LIMIT 1'
+           FROM arabic_classes WHERE id = ? AND is_deleted = 0 LIMIT 1'
         : 'SELECT id, name, level_group, is_active
-           FROM classes WHERE id = ? LIMIT 1';
+           FROM classes WHERE id = ? AND is_deleted = 0 LIMIT 1';
 
     $classStmt = $pdo->prepare($classSql);
 
@@ -149,7 +149,8 @@ try {
         FROM {$mappingTable} cs
         INNER JOIN subjects s ON s.id = cs.subject_id
         WHERE cs.{$mappingClassColumn} = ?
-          AND s.is_active = 1";
+          AND s.is_active = 1
+          AND s.is_deleted = 0";
 
     $subjectParams = [$classId];
 
@@ -192,6 +193,7 @@ try {
          LEFT JOIN arabic_classes ac
             ON ac.id = COALESCE(NULLIF(st.arabic_class_id, 0), st.arabia_class_id)
          WHERE {$studentClassExpression} = ?
+           AND st.is_deleted = 0
          ORDER BY st.first_name, st.middle_name, st.last_name, st.admission_number"
     );
     $rosterStmt->execute([$classId]);

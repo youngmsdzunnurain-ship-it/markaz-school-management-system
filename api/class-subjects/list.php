@@ -45,6 +45,7 @@ try {
         INNER JOIN subjects s
             ON s.id = cs.subject_id
         WHERE cs.class_id = :class_id
+          AND s.is_deleted = 0
         ORDER BY cs.sort_order ASC, s.name ASC'
     );
 

@@ -25,6 +25,7 @@ try {
             created_at,
             updated_at
         FROM subjects
+        WHERE is_deleted = 0
         ORDER BY
             is_active DESC,
             name ASC,

@@ -31,26 +31,27 @@ if (currentAdminRole() === 'teacher') {
     $stmt = db()->prepare(
         'SELECT c.id, c.name, c.sort_order, "conventional" AS class_type, c.is_active,
                 (SELECT COUNT(*) FROM students s
-                 WHERE s.class_id = c.id AND s.is_active = 1) AS student_count
+                 WHERE s.class_id = c.id AND s.is_active = 1 AND s.is_deleted = 0) AS student_count
          FROM classes c
          INNER JOIN teacher_assignments ta
            ON ta.class_id = c.id AND ta.account_id = ?
           AND ta.class_type = "conventional" AND ta.subject_id IS NULL
           AND ta.is_active = 1
          WHERE c.is_active = 1
+           AND c.is_deleted = 0
            AND LOWER(TRIM(c.name)) <> "hufaz"
            AND LOWER(TRIM(c.name)) NOT REGEXP "^(roudoh[[:space:]]*[12]|faslu[[:space:]]*[1-6])$"
          UNION ALL
          SELECT ac.id, ac.name, ac.sort_order, "arabic" AS class_type, ac.is_active,
                 (SELECT COUNT(*) FROM students s
                  WHERE COALESCE(NULLIF(s.arabic_class_id, 0), s.arabia_class_id) = ac.id
-                   AND s.is_active = 1) AS student_count
+                   AND s.is_active = 1 AND s.is_deleted = 0) AS student_count
          FROM arabic_classes ac
          INNER JOIN teacher_assignments ta
            ON ta.class_id = ac.id AND ta.account_id = ?
           AND ta.class_type = "arabic" AND ta.subject_id IS NULL
           AND ta.is_active = 1
-         WHERE ac.is_active = 1
+         WHERE ac.is_active = 1 AND ac.is_deleted = 0
          ORDER BY class_type, sort_order, name'
     );
     $stmt->execute([$accountId, $accountId]);
@@ -61,9 +62,10 @@ if (currentAdminRole() === 'teacher') {
                 "conventional" AS class_type, c.is_active,
                 c.created_at, c.updated_at,
                 (SELECT COUNT(*) FROM students s
-                 WHERE s.class_id = c.id AND s.is_active = 1) AS student_count
+                 WHERE s.class_id = c.id AND s.is_active = 1 AND s.is_deleted = 0) AS student_count
          FROM classes c
-         WHERE LOWER(TRIM(c.name)) <> "hufaz"
+         WHERE c.is_deleted = 0
+           AND LOWER(TRIM(c.name)) <> "hufaz"
            AND LOWER(TRIM(c.name)) NOT REGEXP "^(roudoh[[:space:]]*[12]|faslu[[:space:]]*[1-6])$"
 
          UNION ALL
@@ -73,8 +75,9 @@ if (currentAdminRole() === 'teacher') {
                 ac.created_at, ac.updated_at,
                 (SELECT COUNT(*) FROM students s
                  WHERE COALESCE(NULLIF(s.arabic_class_id, 0), s.arabia_class_id) = ac.id
-                   AND s.is_active = 1) AS student_count
+                   AND s.is_active = 1 AND s.is_deleted = 0) AS student_count
          FROM arabic_classes ac
+         WHERE ac.is_deleted = 0
 
          ORDER BY sort_order ASC, name ASC'
     );
@@ -91,7 +94,7 @@ if (currentAdminRole() === 'teacher') {
     $totalStudentsStmt = db()->prepare(
         'SELECT COUNT(DISTINCT s.id)
          FROM students s
-         WHERE s.is_active = 1
+         WHERE s.is_active = 1 AND s.is_deleted = 0
            AND (
                EXISTS (
                    SELECT 1 FROM teacher_assignments ta
@@ -118,7 +121,7 @@ if (currentAdminRole() === 'teacher') {
     $totalStudents = (int) db()->query(
         'SELECT COUNT(DISTINCT s.id)
          FROM students s
-         WHERE s.is_active = 1
+         WHERE s.is_active = 1 AND s.is_deleted = 0
            AND (
                EXISTS (
                    SELECT 1 FROM classes assigned_class

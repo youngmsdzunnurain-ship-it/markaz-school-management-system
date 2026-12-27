@@ -144,6 +144,7 @@ try {
          WHERE id = ?
            AND {$studentClassExpression} = ?
            AND is_active = 1
+           AND is_deleted = 0
          LIMIT 1"
     );
 
@@ -182,6 +183,7 @@ try {
          WHERE cs.{$mappingClassColumn} = ?
            AND cs.subject_id = ?
            AND s.is_active = 1
+           AND s.is_deleted = 0
          LIMIT 1"
     );
 

@@ -460,6 +460,7 @@ A passing regression test verifies the behavior covered by that test; it does no
 ## Operational documentation
 
 - [Daily Attendance](docs/DAILY_ATTENDANCE.md) — attendance behavior, migration and focused checks.
+- [Safe record deletion](docs/SAFE_RECORD_DELETION.md) — archive behavior, history preservation and database migration.
 - [Password-reset email setup](docs/password-reset-email-setup.md) — PHPMailer/Gmail SMTP configuration and reset-link requirements.
 - [Production security deployment](docs/security-deployment.md) — environment, HTTPS, CSRF, Apache/Nginx and deployment verification requirements.
 - [Finance installation](docs/finance-installation.md) — safe, ordered installation of the Finance/payroll, fee-category and academic term-fee database migrations.

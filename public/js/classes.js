@@ -135,7 +135,8 @@ function renderClasses() {
             const isArabicClass = classType === "arabic";
             const actions =
                 '<button type="button" class="class-action-button edit-class-button" data-class-id="' + classItem.id + '" data-class-type="' + classType + '">Edit</button>'
-                + '<button type="button" class="class-action-button class-toggle-button" data-class-id="' + classItem.id + '" data-class-type="' + classType + '">' + (active ? "Deactivate" : "Activate") + '</button>';
+                + '<button type="button" class="class-action-button class-toggle-button" data-class-id="' + classItem.id + '" data-class-type="' + classType + '">' + (active ? "Deactivate" : "Activate") + '</button>'
+                + '<details class="record-more-actions"><summary aria-label="More class actions">⋯</summary><div class="record-more-actions-menu"><button type="button" class="delete-class-button" data-class-id="' + classItem.id + '" data-class-type="' + classType + '">Delete</button></div></details>';
 
             return `
                 <tr>
@@ -365,6 +366,8 @@ classesTableBody.addEventListener("click", event => {
 
     const toggleButton =
         event.target.closest(".class-toggle-button");
+    const deleteButton =
+        event.target.closest(".delete-class-button");
 
 
     if (editButton) {
@@ -385,11 +388,15 @@ classesTableBody.addEventListener("click", event => {
 
 
     if (toggleButton) {
-
         toggleClassStatus(
             toggleButton.dataset.classId,
             toggleButton.dataset.classType
         );
+        return;
+    }
+
+    if (deleteButton) {
+        deleteClassRecord(deleteButton.dataset.classId, deleteButton.dataset.classType);
     }
 
 });
@@ -398,6 +405,37 @@ classesTableBody.addEventListener("click", event => {
 /* ================================
    TOGGLE STATUS
 ================================ */
+
+async function deleteClassRecord(classId, classType = "conventional") {
+    const classItem = classRecords.find(item =>
+        String(item.id) === String(classId)
+        && (item.class_type === "arabic" ? "arabic" : "conventional") === classType
+    );
+    if (!classItem) return;
+
+    const studentCount = Number(classItem.student_count || 0);
+    const detail = studentCount > 0
+        ? ` This class currently has ${studentCount} active students; their profiles and historical records will remain preserved.`
+        : " Historical academic records linked to this class will remain preserved.";
+    if (!window.confirm(`Remove "${classItem.name}" from active class management?${detail}`)) return;
+
+    const formData = new FormData();
+    formData.append("id", classId);
+    formData.append("class_type", classType);
+    try {
+        const response = await fetch("./api/classes/delete.php", {
+            method: "POST",
+            body: formData,
+            credentials: "same-origin"
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || "Unable to delete class.");
+        await loadClasses();
+        window.alert(data.message);
+    } catch (error) {
+        window.alert(error.message || "Unable to delete class.");
+    }
+}
 
 async function toggleClassStatus(classId, classType = "conventional") {
 

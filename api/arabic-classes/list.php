@@ -20,6 +20,7 @@ $stmt = db()->query(
         created_at,
         updated_at
      FROM arabic_classes
+     WHERE is_deleted = 0
      ORDER BY sort_order ASC, name ASC'
 );
 

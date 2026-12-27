@@ -45,6 +45,7 @@ if ($method === 'GET') {
           AND (? IS NULL OR ar.academic_period_id = ? OR ar.academic_period_id IS NULL)
          WHERE {$studentClassExpression} = ?
            AND s.is_active = 1
+           AND s.is_deleted = 0
          ORDER BY s.last_name, s.first_name, s.middle_name, s.admission_number"
     );
     $stmt->execute([$date, $classType, (int) $classId, $periodId ?: null, $periodId ?: null, (int) $classId]);
@@ -155,7 +156,7 @@ foreach ($records as $record) {
 
 $rosterStmt = $pdo->prepare(
     "SELECT s.id FROM students s
-     WHERE {$studentClassExpression} = ? AND s.is_active = 1
+     WHERE {$studentClassExpression} = ? AND s.is_active = 1 AND s.is_deleted = 0
      ORDER BY id"
 );
 $rosterStmt->execute([(int) $classId]);
