@@ -4537,3 +4537,6 @@ body {
     .student-photo-crop-actions button{width:100%;padding-inline:10px}
 }
 @media(prefers-reduced-motion:reduce){.student-photo-crop-modal *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Compact overflow menu for secondary row actions. */
+.record-more-actions{position:relative;display:inline-block;flex:0 0 auto}.record-more-actions>summary{display:grid;place-items:center;list-style:none;cursor:pointer;width:32px;height:32px;border:1px solid #d7e2d8;border-radius:8px;color:#365844;font-size:22px;line-height:1;background:#f8fbf7}.record-more-actions>summary::-webkit-details-marker{display:none}.record-more-actions-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:120px;padding:5px;border:1px solid #dfe8df;border-radius:10px;background:#fff;box-shadow:0 10px 26px rgba(15,45,30,.14)}.record-more-actions-menu button{width:100%;border:0;background:transparent;color:#b42318;text-align:left;padding:9px 11px;border-radius:7px;cursor:pointer;font:inherit}.record-more-actions-menu button:hover{background:#fff1f0}
