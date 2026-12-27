@@ -289,12 +289,12 @@ function renderSubjects() {
                             >
                                 ${toggleText}
                             </button>
-                            <button
-                                type="button"
-                                class="table-action delete-subject-action"
-                                data-action="delete"
-                                data-id="${subject.id}"
-                            >Delete</button>
+                            <details class="record-more-actions">
+                                <summary aria-label="More subject actions">⋯</summary>
+                                <div class="record-more-actions-menu">
+                                    <button type="button" class="delete-subject-action" data-action="delete" data-id="${subject.id}">Delete</button>
+                                </div>
+                            </details>
 
                         </div>
                     </td>
