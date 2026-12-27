@@ -289,6 +289,12 @@ function renderSubjects() {
                             >
                                 ${toggleText}
                             </button>
+                            <button
+                                type="button"
+                                class="table-action delete-subject-action"
+                                data-action="delete"
+                                data-id="${subject.id}"
+                            >Delete</button>
 
                         </div>
                     </td>
@@ -473,6 +479,28 @@ async function saveSubject(event) {
    Toggle status
 ----------------------------- */
 
+async function deleteSubjectRecord(id) {
+    const subject = subjectRecords.find(item => Number(item.id) === Number(id));
+    if (!subject) return;
+
+    if (!window.confirm(`Remove "${subject.name}" from the active subject library? Existing class mappings and historical results will be preserved.`)) return;
+
+    try {
+        const response = await fetch("../api/subjects/delete.php", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: Number(id) })
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || "Unable to delete subject.");
+        await loadSubjects();
+        window.alert(data.message);
+    } catch (error) {
+        window.alert(error.message || "Unable to delete subject.");
+    }
+}
+
 async function toggleSubject(id) {
     const subject = subjectRecords.find(
         item => Number(item.id) === Number(id)
@@ -601,6 +629,10 @@ subjectsTableBody.addEventListener(
 
         if (action === "toggle") {
             toggleSubject(id);
+            return;
+        }
+        if (action === "delete") {
+            deleteSubjectRecord(id);
         }
     }
 );
