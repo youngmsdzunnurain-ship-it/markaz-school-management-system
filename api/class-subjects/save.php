@@ -101,6 +101,9 @@ try {
 
     $cleanSubjects = [];
     $seen = [];
+    $availableSubjectStmt = $pdo->prepare(
+        'SELECT id FROM subjects WHERE id = ? AND is_deleted = 0 LIMIT 1'
+    );
 
     foreach ($subjects as $index => $subject) {
         if (!is_array($subject)) {
@@ -112,6 +115,11 @@ try {
             : 0;
 
         if ($subjectId < 1) {
+            continue;
+        }
+
+        $availableSubjectStmt->execute([$subjectId]);
+        if (!$availableSubjectStmt->fetchColumn()) {
             continue;
         }
 
