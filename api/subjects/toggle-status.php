@@ -39,7 +39,7 @@ try {
     $stmt = db()->prepare(
         'SELECT id, is_active
          FROM subjects
-         WHERE id = ?
+         WHERE id = ? AND is_deleted = 0
          LIMIT 1'
     );
 
