@@ -405,6 +405,12 @@ function renderStudents() {
                                     : "Activate"
                             }
                         </button>
+                        <button
+                            type="button"
+                            class="student-action-button delete-student-button"
+                            data-action="delete-student"
+                            data-student-id="${student.id}"
+                        >Delete</button>
                     </div>
                 </td>
             </tr>
@@ -1639,6 +1645,29 @@ if (editStudentForm) {
     );
 }
 
+async function deleteStudentRecord(studentId) {
+    const student = students.find(item => String(item.id) === String(studentId));
+    if (!student) return;
+
+    const fullName = [student.first_name, student.middle_name, student.last_name].filter(Boolean).join(" ");
+    if (!window.confirm(`Remove ${fullName} from active student management? Historical results, attendance and finance records will be preserved.`)) return;
+
+    try {
+        const response = await fetch("./api/students/delete.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            credentials: "same-origin",
+            body: `id=${encodeURIComponent(studentId)}`
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || "Unable to delete student.");
+        await loadStudents();
+        window.alert(data.message);
+    } catch (error) {
+        window.alert(error.message || "Unable to delete student.");
+    }
+}
+
 async function toggleStudentStatus(
     studentId
 ) {
@@ -1720,6 +1749,8 @@ studentsTableBody.addEventListener(
             event.target.closest(
                 ".toggle-student-button"
             );
+        const deleteButton =
+            event.target.closest(".delete-student-button");
 
         if (editButton) {
             openEditStudent(
@@ -1732,6 +1763,10 @@ studentsTableBody.addEventListener(
             toggleStudentStatus(
                 toggleButton.dataset.studentId
             );
+            return;
+        }
+        if (deleteButton) {
+            deleteStudentRecord(deleteButton.dataset.studentId);
         }
     }
 );
