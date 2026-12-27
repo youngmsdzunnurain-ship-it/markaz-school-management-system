@@ -405,12 +405,12 @@ function renderStudents() {
                                     : "Activate"
                             }
                         </button>
-                        <button
-                            type="button"
-                            class="student-action-button delete-student-button"
-                            data-action="delete-student"
-                            data-student-id="${student.id}"
-                        >Delete</button>
+                        <details class="record-more-actions">
+                            <summary aria-label="More student actions">⋯</summary>
+                            <div class="record-more-actions-menu">
+                                <button type="button" class="delete-student-button" data-action="delete-student" data-student-id="${student.id}">Delete</button>
+                            </div>
+                        </details>
                     </div>
                 </td>
             </tr>
