@@ -288,6 +288,21 @@ jobs:
           php -l api/classes/delete.php
           php -l api/arabic-classes/delete.php
           php -l api/subjects/delete.php
+          php -l public/api/students/delete.php
+          php -l public/api/classes/delete.php
+          php -l public/api/arabic-classes/delete.php
+          php -l public/api/subjects/delete.php
+          php -l api/students/list.php
+          php -l api/classes/list.php
+          php -l api/arabic-classes/list.php
+          php -l api/subjects/list.php
+          php -l api/results/class.php
+          php -l api/results/save.php
+          php -l api/results/batch-save.php
+          php -l api/attendance/classes.php
+          php -l api/attendance/register.php
+          php -l api/class-subjects/list.php
+          php -l api/class-subjects/save.php
           php -l tests/deleted-record-archive-regression.test.php
           node --check public/js/students.js
           node --check public/js/classes.js
