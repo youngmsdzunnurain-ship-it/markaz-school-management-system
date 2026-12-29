@@ -40,4 +40,4 @@ dashboardCheck($screenSummary['incomplete_students'] === 1, 'screenshot scenario
 dashboardCheck($screenSummary['no_result_students'] === 12, 'screenshot scenario counts 12 students not started');
 dashboardCheck($screenSummary['student_completion_percentage'] === 93.3, 'screenshot scenario reports 93.30 percent student completion, not 59 percent entry completion');
 
-echo "Dashboard progress tests passed (13 checks).\n";
+echo "Dashboard progress tests passed (14 checks).\n";
