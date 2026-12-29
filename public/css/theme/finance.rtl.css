@@ -593,3 +593,12 @@ html[dir="rtl"] body.finance-workspace-page .topbar > .topbar-actions {
         background: linear-gradient(-135deg, #17643a, #0d2b1c) !important
     }
 }
+@media (max-width: 640px) {
+    html[dir="rtl"] body.finance-workspace-page table.mk-card-table tbody td {
+        text-align: right !important
+    }
+    html[dir="rtl"] body.finance-workspace-page table.mk-card-table tbody td::before {
+        left: auto;
+        right: auto !important
+    }
+}
