@@ -269,6 +269,9 @@ try {
             'completed_results' => $progress['completed_results'],
             'expected_results' => $progress['expected_results'],
             'completion_percentage' => $progress['completion_percentage'],
+            'student_completion_percentage' => $students > 0
+                ? round($progress['complete_students'] / $students * 100, 2)
+                : 0.0,
         ],
     ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $error) {
