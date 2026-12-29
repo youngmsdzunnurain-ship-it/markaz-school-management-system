@@ -32,3 +32,10 @@
     width: auto !important;
   }
 }
+
+/* Finance on phones and tablets (up to 850px): the sidebar is a drawer, so the page uses the full width.
+   Removes the empty 260px sidebar column that squeezed the content. Desktop is unchanged. */
+@media (max-width: 850px) {
+  body.finance-workspace-page .app { grid-template-columns: minmax(0, 1fr) !important; }
+  body.finance-workspace-page .main-content { width: 100%; min-width: 0; }
+}
