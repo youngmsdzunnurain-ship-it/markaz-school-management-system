@@ -1663,4 +1663,13 @@ html[data-theme="dark"] .is-loading {
         color: #a3b1aa
     }
 }
+@media (max-width: 640px) {
+    html[data-theme="dark"][lang] body.finance-workspace-page:not(#mkhdr) .topbar {
+        box-shadow: 0 4px 14px rgba(0,0,0,0.544) !important
+    }
+    html[data-theme="dark"][lang] body.finance-workspace-page:not(#mkhdr) .topbar > .finance-menu-control {
+        background: rgba(15, 22, 18, 0.14) !important;
+        border-color: rgba(68, 64, 46, 0.7) !important
+    }
+}
 }
