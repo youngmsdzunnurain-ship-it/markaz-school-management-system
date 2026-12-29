@@ -39,3 +39,15 @@
   body.finance-workspace-page .app { grid-template-columns: minmax(0, 1fr) !important; }
   body.finance-workspace-page .main-content { width: 100%; min-width: 0; }
 }
+
+/* Finance on phones: stop stale overlay and drawer layers from blocking touch and scroll.
+   Several stylesheets name the drawer state differently ("open" and "mobile-open", "visible" and "open").
+   The overlay only takes touches when the drawer is open, and a closed drawer is fully hidden. */
+@media (max-width: 850px) {
+  body.finance-workspace-page .sidebar-overlay { pointer-events: none !important; }
+  body.finance-workspace-page .sidebar-overlay.visible,
+  body.finance-workspace-page .sidebar-overlay.open { pointer-events: auto !important; }
+  body.finance-workspace-page .sidebar:not(.open):not(.mobile-open) { visibility: hidden !important; }
+  body.finance-workspace-page .sidebar.open,
+  body.finance-workspace-page .sidebar.mobile-open { visibility: visible !important; }
+}
