@@ -1649,4 +1649,18 @@ html[data-theme="dark"] .is-loading {
         box-shadow: 0 12px 28px rgba(0,0,0,0.166)
     }
 }
+/* ---- css/mobile-staff-2026.css ---- */
+@media (max-width: 640px) {
+    html[data-theme="dark"] table.mk-card-table tbody tr {
+        border: 1px solid #3c413d !important;
+        background: #1a211e !important;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.148)
+    }
+    html[data-theme="dark"] table.mk-card-table tbody td {
+        border-bottom: 1px dashed #3a423e !important
+    }
+    html[data-theme="dark"] table.mk-card-table tbody td::before {
+        color: #a3b1aa
+    }
+}
 }

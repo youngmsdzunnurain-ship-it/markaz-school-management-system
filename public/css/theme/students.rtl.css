@@ -962,3 +962,9 @@ html[dir="rtl"][dir="rtl"] body :is(.admin-profile-button, .markaz-shell-profile
         background: linear-gradient(-145deg,#17643a,#0d2b1c) !important
     }
 }
+/* ---- css/mobile-staff-2026.css ---- */
+@media (max-width: 640px) {
+    html[dir="rtl"] table.mk-card-table tbody td {
+        text-align: right !important
+    }
+}

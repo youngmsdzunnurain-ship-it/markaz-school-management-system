@@ -582,3 +582,9 @@ html[dir="rtl"] body.finance-workspace-page .topbar > .topbar-actions {
         translate: -3px 0
     }
 }
+/* ---- css/mobile-staff-2026.css ---- */
+@media (max-width: 640px) {
+    html[dir="rtl"] table.mk-card-table tbody td {
+        text-align: right !important
+    }
+}
