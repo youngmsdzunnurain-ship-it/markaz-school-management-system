@@ -1077,19 +1077,18 @@ async function loadDashboardStats() {
                 `${data.stats.completed_results ?? 0} / ${data.stats.expected_results ?? 0}`;
         }
 
-        if (resultCompletionPercentage) {
-            resultCompletionPercentage.textContent =
-                `${Number(data.stats.completion_percentage ?? 0).toFixed(2)}%`;
-        }
+        const studentOverall = Number(data.stats.student_completion_percentage ?? 0);
+        const displayStudentOverall = studentOverall.toFixed(2);
 
-        const overall = Number(data.stats.completion_percentage ?? 0);
-        const displayOverall = overall.toFixed(2);
+        if (resultCompletionPercentage) {
+            resultCompletionPercentage.textContent = `${displayStudentOverall}%`;
+        }
         const donut = document.getElementById("dashboardCompletionPie");
         const donutValue = document.getElementById("dashboardCompletionPieValue");
         const overallCaption = document.getElementById("dashboardSchoolCompletionCaption");
-        if (donut) { donut.style.setProperty("--completion", overall + "%"); donut.setAttribute("aria-label", "Overall examination completion " + displayOverall + "%"); }
-        if (donutValue) donutValue.textContent = displayOverall + "%";
-        if (overallCaption) overallCaption.textContent = (data.stats.completed_results ?? 0) + " of " + (data.stats.expected_results ?? 0) + " required subject entries completed";
+        if (donut) { donut.style.setProperty("--completion", studentOverall + "%"); donut.setAttribute("aria-label", "Overall student examination completion " + displayStudentOverall + "%"); }
+        if (donutValue) donutValue.textContent = displayStudentOverall + "%";
+        if (overallCaption) overallCaption.textContent = (data.stats.complete_students ?? 0) + " of " + (data.stats.students ?? 0) + " active students fully completed";
 
     } catch (error) {
         console.error("Unable to load dashboard statistics:", error);
