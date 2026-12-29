@@ -10,7 +10,12 @@
     });
     table.classList.add('mk-card-table');
   }
-  function run() { document.querySelectorAll('table.students-table').forEach(label); }
+  function run() {
+    document.querySelectorAll('table.students-table').forEach(label);
+    if (document.body.classList.contains('finance-workspace-page')) {
+      document.querySelectorAll('.table-wrap table').forEach(label);
+    }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   new MutationObserver(run).observe(document.body, { childList: true, subtree: true });
 })();
