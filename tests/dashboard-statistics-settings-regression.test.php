@@ -46,6 +46,16 @@ dashboardRegressionAssert(
     'headline totals and both student-level and subject-entry progress must be sourced from active database records and score rows'
 );
 dashboardRegressionAssert(
+    str_contains($publicStats, 'students WHERE is_active = 1 AND is_deleted = 0')
+        && str_contains($publicStats, 'classes WHERE is_active = 1 AND is_deleted = 0')
+        && str_contains($publicStats, 'subjects WHERE is_active = 1 AND is_deleted = 0')
+        && substr_count($publicStats, 'st.is_deleted = 0') >= 2
+        && str_contains($publicStats, 'c.is_deleted = 0')
+        && str_contains($publicStats, 'ac.is_deleted = 0')
+        && str_contains($publicStats, 's.is_deleted = 0'),
+    'dashboard headline and fully-scored entry totals must exclude archived students, classes and subjects'
+);
+dashboardRegressionAssert(
     str_contains($publicStats, "'student_completion_percentage' =>")
         && str_contains($publicStats, "round(\$progress['complete_students'] / \$students * 100, 2)"),
     'the public dashboard endpoint used by the browser must return student completion as complete students divided by the full active roster'
