@@ -17,6 +17,7 @@ function dashboardSummariseStudentProgress(array $rows): array
         'completed_entries' => 0,
         'started_entries' => 0,
         'completion_percentage' => 0.0,
+        'student_completion_percentage' => 0.0,
     ];
 
     foreach ($rows as $row) {
@@ -44,6 +45,17 @@ function dashboardSummariseStudentProgress(array $rows): array
     if ($summary['expected_entries'] > 0) {
         $summary['completion_percentage'] = round(
             $summary['completed_entries'] / $summary['expected_entries'] * 100,
+            2
+        );
+    }
+
+    // Keep student-level completion distinct from subject-entry completion.
+    // The denominator is the full active roster, including students awaiting
+    // required subject assignments, so the school-wide percentage is consistent
+    // with the headline student count.
+    if ($summary['students'] > 0) {
+        $summary['student_completion_percentage'] = round(
+            $summary['complete_students'] / $summary['students'] * 100,
             2
         );
     }
