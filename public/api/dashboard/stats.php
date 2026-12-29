@@ -138,15 +138,15 @@ try {
     $pdo = db();
 
     $students = (int) $pdo->query(
-        'SELECT COUNT(*) FROM students WHERE is_active = 1'
+        'SELECT COUNT(*) FROM students WHERE is_active = 1 AND is_deleted = 0'
     )->fetchColumn();
 
     $classes = (int) $pdo->query(
-        'SELECT COUNT(*) FROM classes WHERE is_active = 1'
+        'SELECT COUNT(*) FROM classes WHERE is_active = 1 AND is_deleted = 0'
     )->fetchColumn();
 
     $subjects = (int) $pdo->query(
-        'SELECT COUNT(*) FROM subjects WHERE is_active = 1'
+        'SELECT COUNT(*) FROM subjects WHERE is_active = 1 AND is_deleted = 0'
     )->fetchColumn();
 
     $periodStmt = $pdo->query(
@@ -185,18 +185,18 @@ try {
                 r.ca1, r.ca2, r.exam
             FROM students st
             INNER JOIN classes c
-                ON c.id = st.class_id AND c.is_active = 1
+                ON c.id = st.class_id AND c.is_active = 1 AND c.is_deleted = 0
             LEFT JOIN class_subjects cs
                 ON cs.class_id = st.class_id AND cs.is_required = 1
             LEFT JOIN subjects s
-                ON s.id = cs.subject_id AND s.is_active = 1
+                ON s.id = cs.subject_id AND s.is_active = 1 AND s.is_deleted = 0
             LEFT JOIN results r
                 ON r.student_id = st.id
                AND r.class_type = 'conventional'
                AND r.class_id = st.class_id
                AND r.subject_id = s.id
                AND r.academic_period_id = ?
-            WHERE st.is_active = 1
+            WHERE st.is_active = 1 AND st.is_deleted = 0
 
             UNION ALL
 
@@ -208,18 +208,18 @@ try {
                 r.ca1, r.ca2, r.exam
             FROM students st
             INNER JOIN arabic_classes ac
-                ON ac.id = st.arabic_class_id AND ac.is_active = 1
+                ON ac.id = st.arabic_class_id AND ac.is_active = 1 AND ac.is_deleted = 0
             LEFT JOIN arabic_class_subjects acs
                 ON acs.arabic_class_id = st.arabic_class_id AND acs.is_required = 1
             LEFT JOIN subjects s
-                ON s.id = acs.subject_id AND s.is_active = 1
+                ON s.id = acs.subject_id AND s.is_active = 1 AND s.is_deleted = 0
             LEFT JOIN results r
                 ON r.student_id = st.id
                AND r.class_type = 'arabic'
                AND r.class_id = st.arabic_class_id
                AND r.subject_id = s.id
                AND r.academic_period_id = ?
-            WHERE st.is_active = 1 AND st.arabic_class_id IS NOT NULL
+            WHERE st.is_active = 1 AND st.is_deleted = 0 AND st.arabic_class_id IS NOT NULL
         ";
 
         $progressStmt = $pdo->prepare($progressSql);
@@ -234,7 +234,7 @@ try {
                     br.obedience, br.responsiveness, br.calmness, br.tolerance,
                     br.attentiveness, br.truthfulness
              FROM behavioural_reports br
-             INNER JOIN students st ON st.id = br.student_id AND st.is_active = 1
+             INNER JOIN students st ON st.id = br.student_id AND st.is_active = 1 AND st.is_deleted = 0
              WHERE br.academic_period_id = ?'
         );
         $behaviourStmt->execute([$periodId]);
@@ -248,7 +248,7 @@ try {
         $resultStmt = $pdo->prepare(
             'SELECT COUNT(*)
              FROM results r
-             INNER JOIN students st ON st.id = r.student_id AND st.is_active = 1
+             INNER JOIN students st ON st.id = r.student_id AND st.is_active = 1 AND st.is_deleted = 0
              WHERE r.academic_period_id = ?'
         );
         $resultStmt->execute([$periodId]);
