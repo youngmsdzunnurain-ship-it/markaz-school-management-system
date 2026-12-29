@@ -26,5 +26,6 @@ dashboardEligibilityCheck($summary['complete_students'] === 1, 'counts students 
 dashboardEligibilityCheck($summary['expected_entries'] === 8, 'counts all required student-subject entries');
 dashboardEligibilityCheck($summary['completed_entries'] === 3, 'counts only subject entries with CA1, CA2 and Exam');
 dashboardEligibilityCheck($summary['completion_percentage'] === 37.5, 'calculates fully-scored entry percentage against required entries');
+dashboardEligibilityCheck($summary['student_completion_percentage'] === 25.0, 'calculates student completion separately against the full active roster');
 
-echo "Dashboard progress eligibility tests passed (7 checks).\n";
+echo "Dashboard progress eligibility tests passed (9 checks).\n";

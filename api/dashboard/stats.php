@@ -194,6 +194,7 @@ echo json_encode([
         'completed_results' => $schoolSummary['completed_entries'],
         'started_results' => $schoolSummary['started_entries'],
         'completion_percentage' => $schoolSummary['completion_percentage'],
+        'student_completion_percentage' => $schoolSummary['student_completion_percentage'],
         'class_progress' => $classProgress,
         'class_progress_by_type' => $classProgressByType,
     ],

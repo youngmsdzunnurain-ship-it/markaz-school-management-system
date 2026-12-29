@@ -46,6 +46,14 @@ jobs:
           php -l public/api/dashboard/stats.php
           php -l tests/dashboard-result-progress.test.php
           php tests/dashboard-result-progress.test.php
+          php -l api/dashboard/_progress.php
+          php -l api/dashboard/stats.php
+          php -l tests/dashboard-progress-validation.test.php
+          php tests/dashboard-progress-validation.test.php
+          php -l tests/dashboard-progress-eligibility.test.php
+          php tests/dashboard-progress-eligibility.test.php
+          php -l tests/dashboard-statistics-settings-regression.test.php
+          php tests/dashboard-statistics-settings-regression.test.php
           node --check public/js/dashboard.js
           node --check public/js/class.js
           node --check public/js/settings-panel-navigation.js

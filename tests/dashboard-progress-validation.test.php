@@ -27,6 +27,17 @@ dashboardCheck($summary['unassigned_students'] === 1, 'students without required
 dashboardCheck($summary['expected_entries'] === 6, 'expected entries use required subject assignments only');
 dashboardCheck($summary['completed_entries'] === 3, 'completed entries require CA1, CA2 and Exam');
 dashboardCheck($summary['started_entries'] === 4, 'partially entered score rows count as started, not complete');
-dashboardCheck($summary['completion_percentage'] === 50.0, 'completion percentage is completed subject entries divided by expected entries');
+dashboardCheck($summary['completion_percentage'] === 50.0, 'entry completion remains completed subject entries divided by expected entries');
+dashboardCheck($summary['student_completion_percentage'] === 25.0, 'student completion is fully completed students divided by the full active roster, including unassigned students');
 
-echo "Dashboard progress tests passed (8 checks).\n";
+$screenSummary = dashboardSummariseStudentProgress(array_merge(
+    array_fill(0, 181, ['expected_subjects' => 1, 'completed_subjects' => 1, 'started_subjects' => 1]),
+    [['expected_subjects' => 1, 'completed_subjects' => 0, 'started_subjects' => 1]],
+    array_fill(0, 12, ['expected_subjects' => 1, 'completed_subjects' => 0, 'started_subjects' => 0])
+));
+dashboardCheck($screenSummary['complete_students'] === 181, 'screenshot scenario counts 181 fully completed students');
+dashboardCheck($screenSummary['incomplete_students'] === 1, 'screenshot scenario counts one student in progress');
+dashboardCheck($screenSummary['no_result_students'] === 12, 'screenshot scenario counts 12 students not started');
+dashboardCheck($screenSummary['student_completion_percentage'] === 93.3, 'screenshot scenario reports 93.30 percent student completion, not 59 percent entry completion');
+
+echo "Dashboard progress tests passed (14 checks).\n";
