@@ -1,8 +1,0 @@
-{
-  "interval": 4000,
-  "slides": [
-    { "src": "assets/images/main-building.jpg", "alt": "Main school building of MARKAZU TA'LIM WA TAHFIZIL QUR'ANIL KAREEM" },
-    { "src": "assets/images/second-building.jpg", "alt": "Second building of MARKAZ" }
-  ],
-  "video": { "youtubeId": "" }
-}
