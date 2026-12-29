@@ -40,8 +40,17 @@ dashboardRegressionAssert(
     str_contains($stats, 'SELECT COUNT(*) FROM classes WHERE is_active = 1') &&
     str_contains($stats, 'SELECT COUNT(*) FROM arabic_classes WHERE is_active = 1') &&
     str_contains($stats, 'SELECT COUNT(*) FROM subjects WHERE is_active = 1') &&
-    str_contains($stats, 'dashboardSummariseStudentProgress'),
-    'headline totals and result progress must be sourced from active database records and score rows'
+    str_contains($stats, 'dashboardSummariseStudentProgress')
+        && str_contains($stats, "'student_completion_percentage' => $schoolSummary['student_completion_percentage']"),
+    'headline totals and both student-level and subject-entry progress must be sourced from active database records and score rows'
+);
+dashboardRegressionAssert(
+    str_contains($js, 'data.stats.student_completion_percentage')
+        && str_contains($js, 'data.stats.complete_students')
+        && str_contains($js, 'data.stats.students')
+        && str_contains($js, 'data.stats.completed_results')
+        && str_contains($js, 'data.stats.expected_results'),
+    'overall completion uses the active-student percentage while the fully-scored entries card retains its separate entry totals'
 );
 dashboardRegressionAssert(
     !str_contains($settingsJs, 'MARKAZ RESULT COMPLETION THRESHOLD') &&
