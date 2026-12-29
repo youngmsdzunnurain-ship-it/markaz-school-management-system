@@ -77,4 +77,4 @@ dashboardRegressionAssert(
     'the unwanted Print Class Results control and handler must be removed from the class page'
 );
 
-echo "Dashboard statistics, settings, layout and class-print regression tests passed (8 checks).\n";
+echo "Dashboard statistics, settings, layout and class-print regression tests passed (9 checks).\n";
