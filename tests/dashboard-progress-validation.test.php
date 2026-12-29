@@ -27,6 +27,7 @@ dashboardCheck($summary['unassigned_students'] === 1, 'students without required
 dashboardCheck($summary['expected_entries'] === 6, 'expected entries use required subject assignments only');
 dashboardCheck($summary['completed_entries'] === 3, 'completed entries require CA1, CA2 and Exam');
 dashboardCheck($summary['started_entries'] === 4, 'partially entered score rows count as started, not complete');
-dashboardCheck($summary['completion_percentage'] === 50.0, 'completion percentage is completed subject entries divided by expected entries');
+dashboardCheck($summary['completion_percentage'] === 50.0, 'entry completion remains completed subject entries divided by expected entries');
+dashboardCheck($summary['student_completion_percentage'] === 25.0, 'student completion is fully completed students divided by the full active roster, including unassigned students');
 
 echo "Dashboard progress tests passed (8 checks).\n";
