@@ -13,6 +13,7 @@ $root = __DIR__ . '/..';
 $html = file_get_contents($root . '/public/dashboard.html');
 $js = file_get_contents($root . '/public/js/dashboard.js');
 $stats = file_get_contents($root . '/api/dashboard/stats.php');
+$publicStats = file_get_contents($root . '/public/api/dashboard/stats.php');
 $redesign = file_get_contents($root . '/public/css/dashboard-redesign.css');
 $settingsHtml = file_get_contents($root . '/public/settings.html');
 $settingsJs = file_get_contents($root . '/public/js/settings.js');
@@ -43,6 +44,11 @@ dashboardRegressionAssert(
     str_contains($stats, 'dashboardSummariseStudentProgress')
         && str_contains($stats, "'student_completion_percentage' => \$schoolSummary['student_completion_percentage']"),
     'headline totals and both student-level and subject-entry progress must be sourced from active database records and score rows'
+);
+dashboardRegressionAssert(
+    str_contains($publicStats, "'student_completion_percentage' =>")
+        && str_contains($publicStats, "round(\$progress['complete_students'] / \$students * 100, 2)"),
+    'the public dashboard endpoint used by the browser must return student completion as complete students divided by the full active roster'
 );
 dashboardRegressionAssert(
     str_contains($js, 'data.stats.student_completion_percentage')
