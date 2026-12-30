@@ -24,6 +24,8 @@ jobs:
       - name: Run academic-period, signature, and print-result regression tests
         run: |
           set -e
+          php -l tests/public-seo.test.php
+          php tests/public-seo.test.php
           php -l api/attendance/periods.php
           php -l api/attendance/history.php
           php -l api/attendance/register.php
