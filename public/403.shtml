@@ -35,7 +35,7 @@
       <h1>You don’t have permission to access this page</h1>
       <p>The requested page or resource is restricted. If you believe this is a mistake, please contact MARKAZ support.</p>
       <p class="detail">Your access has not been changed. Please return to a page you are authorised to use.</p>
-      <a href="/home.html">Go to home page</a>
+      <a href="/">Go to home page</a>
     </section>
     <footer>© 2026 MARKAZ. All rights reserved.</footer>
   </main>
