@@ -35,8 +35,8 @@ final class Router
         }
 
         $route = trim($decoded, '/');
-        if ($route === '') {
-            $this->redirect('/home');
+        if ($route === 'home') {
+            $this->redirect('/');
         }
 
         // Preserve compatibility with old API URLs and canonicalize them.
@@ -61,7 +61,8 @@ final class Router
             exit;
         }
 
-        $real = realpath($this->root . DIRECTORY_SEPARATOR . $route . '.html');
+        $pagePath = $route === '' ? 'index.html' : $route . '.html';
+        $real = realpath($this->root . DIRECTORY_SEPARATOR . $pagePath);
         if ($real === false || !is_file($real)) {
             $real = realpath($this->root . DIRECTORY_SEPARATOR . $route . DIRECTORY_SEPARATOR . 'index.html');
         }
