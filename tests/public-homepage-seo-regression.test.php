@@ -20,7 +20,7 @@ function publicSeoCheck(bool $condition, string $message): void
 publicSeoCheck(is_string($homepage) && str_contains($homepage, '<title>MARKAZ'), 'Root index.html must contain the MARKAZ homepage');
 publicSeoCheck(str_contains($homepage, 'rel="canonical"') && str_contains($homepage, 'href="/"'), 'Homepage canonical URL must be the root URL');
 publicSeoCheck(!preg_match('/href=["\']\/home(?:["\'?])/i', $homepage), 'Homepage navigation must use / rather than /home');
-publicSeoCheck(str_contains($router, "if ($route === '')") && str_contains($router, "index.html"), 'Application router must serve index.html for /');
+publicSeoCheck(str_contains($router, "if (\\$route === '')") && str_contains($router, "index.html"), 'Application router must serve index.html for /');
 publicSeoCheck(str_contains($router, "'/home'") && str_contains($router, "308"), 'Legacy /home must permanently redirect to /');
 publicSeoCheck(str_contains($devRouter, "index.html") && str_contains($devRouter, "'/home'"), 'Termux router must serve root index.html and redirect /home');
 publicSeoCheck(str_contains($rules, 'RewriteRule ^home/?$ / [R=308,END]'), 'Apache must permanently redirect /home to /');
