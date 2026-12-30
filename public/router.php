@@ -26,6 +26,24 @@ if (str_contains($decoded, "\0") || str_contains($decoded, '\\')) {
 
 $route = trim($decoded, '/');
 
+// The root URL is the public homepage; /home is a legacy alias.
+if ($route === 'home') {
+    $query = parse_url($uri, PHP_URL_QUERY);
+    header('Location: /' . (is_string($query) && $query !== '' ? '?' . $query : ''), true, 308);
+    exit;
+}
+if ($route === '') {
+    $homepage = realpath($root . DIRECTORY_SEPARATOR . 'index.html');
+    if ($homepage === false || !is_file($homepage) || !str_starts_with($homepage, $root . DIRECTORY_SEPARATOR)) {
+        http_response_code(500);
+        exit('Homepage is unavailable.');
+    }
+    header('Content-Type: text/html; charset=UTF-8');
+    header('X-Content-Type-Options: nosniff');
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'HEAD') readfile($homepage);
+    exit;
+}
+
 // Keep old URLs working while exposing clean canonical addresses.
 if (preg_match('/^(.+?)\\.html$/i', $route, $page)) {
     $query = parse_url($uri, PHP_URL_QUERY);
