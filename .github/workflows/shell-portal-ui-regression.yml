@@ -38,7 +38,7 @@ jobs:
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           ready=0
           for attempt in $(seq 1 30); do
-            if curl -sS http://127.0.0.1:18763/home >/dev/null 2>&1; then ready=1; break; fi
+            if [ "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18763/)" = "200" ]; then ready=1; break; fi
             sleep 0.25
           done
           if [ "$ready" -ne 1 ]; then
@@ -60,7 +60,13 @@ jobs:
             fi
             rm -f "$body_file"
           }
-          check_route /home 'MARKAZ Gwagwalada'
+          check_route / 'MARKAZ Gwagwalada'
+          legacy_status="$(curl -sS -D /tmp/markaz-home-redirect-headers.txt -o /dev/null -w '%{http_code}' http://127.0.0.1:18763/home)"
+          if [ "$legacy_status" != "308" ] || ! grep -Eqi '^Location: /' /tmp/markaz-home-redirect-headers.txt; then
+            echo "FAIL: /home must permanently redirect to / (received HTTP $legacy_status)"
+            cat /tmp/markaz-home-redirect-headers.txt
+            exit 1
+          fi
           check_route /about '<title>About MARKAZ'
           check_route /academics '<title>Academics'
           check_route /admissions '<title>Admissions'
