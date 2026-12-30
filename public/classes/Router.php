@@ -36,7 +36,9 @@ final class Router
 
         $route = trim($decoded, '/');
         if ($route === '') {
-            $this->redirect('/home');
+            $route = 'index';
+        } elseif ($route === 'home') {
+            $this->redirect('/');
         }
 
         // Preserve compatibility with old API URLs and canonicalize them.
