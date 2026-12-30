@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Authentication and private application routes are not public search results.
+Disallow: /login
+Disallow: /exam-officer-login
+Disallow: /teacher-login
+Disallow: /management-login
+Disallow: /student-login
+Disallow: /online-class-login
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /offline
+
+# The sitemap URL will be added once the production domain is confirmed.
