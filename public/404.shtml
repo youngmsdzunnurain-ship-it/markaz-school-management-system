@@ -35,7 +35,7 @@
       <h1>We can’t find that page</h1>
       <p>The page you’re looking for may have been moved, renamed, or may no longer exist.</p>
       <p class="detail">Check the address and try again, or return to the MARKAZ home page.</p>
-      <a href="/home.html">Go to home page</a>
+      <a href="/">Go to home page</a>
     </section>
     <footer>© 2026 MARKAZ. All rights reserved.</footer>
   </main>
