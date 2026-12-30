@@ -65,6 +65,10 @@ foreach ($pages as $page => $expected) {
         "{$page} must use its approved page-specific description"
     );
     publicSeoCheck(
+        str_contains($html, '<link rel="canonical" href="https://markazilquran.com.ng/' . ($page === 'home.html' ? '' : basename($page, '.html')) . '">'),
+        "{$page} must declare its canonical production URL"
+    );
+    publicSeoCheck(
         str_contains($html, '<meta property="og:title" content="' . $expected['title'] . '">') &&
         str_contains($html, '<meta property="og:description" content="' . $expected['description'] . '">') &&
         str_contains($html, '<meta name="twitter:card" content="summary">'),
@@ -78,6 +82,23 @@ publicSeoCheck(count(array_unique($titles)) === count($pages), 'every public pag
 publicSeoCheck(count(array_unique($descriptions)) === count($pages), 'every public page must have a unique description');
 
 $home = file_get_contents(__DIR__ . '/../public/home.html');
+$rootHome = file_get_contents(__DIR__ . '/../public/index.html');
+publicSeoCheck($rootHome === str_replace('href="/home"', 'href="/"', $home), 'root index must preserve the complete homepage content with canonical home links');
+publicSeoCheck(str_contains($rootHome, '<link rel="canonical" href="https://markazilquran.com.ng/">'), 'root homepage must use the production canonical URL');
+$robots = file_get_contents(__DIR__ . '/../public/robots.txt');
+publicSeoCheck(str_contains($robots, 'Sitemap: https://markazilquran.com.ng/sitemap.xml'), 'robots.txt must advertise the production sitemap');
+$sitemap = file_get_contents(__DIR__ . '/../public/sitemap.xml');
+publicSeoCheck(str_contains($sitemap, '<loc>https://markazilquran.com.ng/</loc>') && str_contains($sitemap, '<loc>https://markazilquran.com.ng/contact</loc>'), 'sitemap must include the public root and contact page');
+foreach (['login.html', 'student-login.html', 'teacher-login.html', 'exam-officer-login.html', 'management-login.html', 'online-class-login.html', 'forgot-password.html'] as $privatePage) {
+    $privateHtml = file_get_contents(__DIR__ . '/../public/' . $privatePage);
+    publicSeoCheck(str_contains($privateHtml, '<meta name="robots" content="noindex, nofollow">'), "{$privatePage} must not be indexed");
+}
+$router = file_get_contents(__DIR__ . '/../public/classes/Router.php');
+publicSeoCheck(str_contains($router, "if (\$route === 'home')") && str_contains($router, "'index.html' : \$route . '.html'"), 'PHP router must redirect /home and serve index.html at root');
+$termuxRouter = file_get_contents(__DIR__ . '/../public/router.php');
+publicSeoCheck(str_contains($termuxRouter, 'Serve the static homepage at the document root') && str_contains($termuxRouter, "strcasecmp(\$route, 'home') === 0"), 'Termux router must serve the root homepage and redirect /home');
+$apacheRules = file_get_contents(__DIR__ . '/../public/.htaccess');
+publicSeoCheck(str_contains($apacheRules, 'RewriteRule ^$ index.html [END]') && str_contains($apacheRules, 'RewriteRule ^home/?$ / [R=308,END,NE]'), 'Apache must serve index.html at root and permanently redirect /home');
 publicSeoCheck(
     preg_match('/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/i', $home, $schemaMatch) === 1,
     'homepage must include school structured data'

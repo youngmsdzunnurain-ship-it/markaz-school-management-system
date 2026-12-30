@@ -1,0 +1,43 @@
+name: MARKAZ Website Root and SEO Regression
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "public/index.html"
+      - "public/home.html"
+      - "public/.htaccess"
+      - "public/router.php"
+      - "public/classes/Router.php"
+      - "public/robots.txt"
+      - "public/sitemap.xml"
+      - "public/*-login.html"
+      - "public/login.html"
+      - "public/forgot-password.html"
+      - "public/about.html"
+      - "public/academics.html"
+      - "public/admissions.html"
+      - "public/facilities.html"
+      - "public/gallery.html"
+      - "public/faq.html"
+      - "public/contact.html"
+      - "tests/public-seo.test.php"
+      - ".github/workflows/website-root-seo.yml"
+
+jobs:
+  website-root-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+      - name: Check router syntax
+        run: |
+          php -l public/router.php
+          php -l public/classes/Router.php
+          php -l tests/public-seo.test.php
+      - name: Verify canonical homepage, redirects, crawl policy and sitemap
+        run: php tests/public-seo.test.php

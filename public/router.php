@@ -26,6 +26,25 @@ if (str_contains($decoded, "\0") || str_contains($decoded, '\\')) {
 
 $route = trim($decoded, '/');
 
+// Serve the static homepage at the document root; keep /home as a legacy redirect.
+if ($route === '') {
+    $index = $root . DIRECTORY_SEPARATOR . 'index.html';
+    if (!is_file($index)) {
+        http_response_code(500);
+        exit('Homepage is not available.');
+    }
+    header('Content-Type: text/html; charset=UTF-8');
+    if (strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'HEAD') {
+        readfile($index);
+    }
+    exit;
+}
+if (strcasecmp($route, 'home') === 0) {
+    $query = parse_url($uri, PHP_URL_QUERY);
+    header('Location: /' . (is_string($query) && $query !== '' ? '?' . $query : ''), true, 308);
+    exit;
+}
+
 // Keep old URLs working while exposing clean canonical addresses.
 if (preg_match('/^(.+?)\\.html$/i', $route, $page)) {
     $query = parse_url($uri, PHP_URL_QUERY);
