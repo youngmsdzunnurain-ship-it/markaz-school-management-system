@@ -46,8 +46,8 @@ Options -Indexes
     RewriteCond %{THE_REQUEST} \s/+[^\s?]+\.php(?:[?\s]|$) [NC]
     RewriteRule ^ - [F,END]
 
-    # Root landing page.
-    RewriteRule ^$ /home [R=308,END]
+    # Legacy homepage URL permanently redirects to the canonical root.
+    RewriteRule ^home/?$ / [R=308,END]
 
     # Existing static files (assets, images, manifests, service workers).
     RewriteCond %{REQUEST_FILENAME} -f
