@@ -25,6 +25,8 @@ $classIndexPath = __DIR__ . '/../public/classes/index.php';
 $classIndex = is_file($classIndexPath) ? file_get_contents($classIndexPath) : '';
 routerCheck(str_contains($classRules, 'DirectoryIndex index.php') && str_contains($classRules, 'Require all denied'), 'The classes directory has a safe PHP directory-index fallback while protecting Router.php');
 routerCheck(str_contains($classIndex, "require_once __DIR__ . '/Router.php'") && str_contains($classIndex, 'new Router(dirname(__DIR__))'), 'Direct /classes directory requests dispatch through the same front-controller router');
+$classesPage = file_get_contents(__DIR__ . '/../public/classes.html');
+routerCheck(str_contains($classesPage, '<base href="/">'), 'Classes assets and API URLs remain rooted when Apache serves the directory fallback URL');
 routerCheck(str_contains($devRouter, 'return false;') && str_contains($devRouter, 'index.php'), 'Termux router serves assets and dispatches application routes');
 $extensionPattern = '#\\.[a-z0-9]+(?:/|$)#i';
 routerCheck(str_contains($devRouter, "preg_match('#\\\\.") &&
