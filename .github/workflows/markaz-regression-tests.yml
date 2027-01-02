@@ -26,6 +26,10 @@ jobs:
           set -e
           php -l tests/public-seo.test.php
           php tests/public-seo.test.php
+          php -l public/classes/index.php
+          php -l public/classes/Router.php
+          php -l tests/clean-url-routing-regression.test.php
+          php tests/clean-url-routing-regression.test.php
           php -l api/attendance/periods.php
           php -l api/attendance/history.php
           php -l api/attendance/register.php
