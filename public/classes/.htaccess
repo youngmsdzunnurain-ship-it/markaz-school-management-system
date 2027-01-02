@@ -1,2 +1,13 @@
-# MARKAZ internal router classes must never be served directly.
-Require all denied
+# The classes directory also contains the private front-controller class.
+# Serve its safe directory entry point when the host does not apply the root
+# clean-URL rewrite rules. Never expose the router source or other PHP files.
+Options -Indexes
+DirectoryIndex index.php
+
+<FilesMatch "^(?!index\\.php$).+\\.php$">
+    Require all denied
+</FilesMatch>
+
+<Files ".htaccess">
+    Require all denied
+</Files>
