@@ -105,6 +105,9 @@
             const menu = document.querySelector(menuSelector);
             if (!menu) return;
             found++;
+            /* A delayed shell/menu can appear after the no-menu fallback timer.
+               Once a real avatar menu exists, remove any temporary floating copy. */
+            document.querySelectorAll('.mk-theme-toggle-floating').forEach(button => button.remove());
             if (menu.querySelector('.mk-theme-toggle')) return;
             const toggle = build(false);
             if (menuSelector === '.profile-dropdown') toggle.classList.add('profile-dropdown-item');

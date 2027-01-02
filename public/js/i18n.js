@@ -68,6 +68,9 @@
                 const menu = document.querySelector(menuSelector);
                 if (!menu) return;
                 found++;
+                /* Remove a temporary corner switch if the avatar menu was
+                   rendered after the fallback timer fired. */
+                document.querySelectorAll('.mk-lang-floating').forEach(row => row.remove());
                 group(menu, logoutSelector);
             });
         return found > 0;
